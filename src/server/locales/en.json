@@ -78,6 +78,7 @@
     "regulation43Text": "regulation 43",
     "opensInNewTab": "opens in new tab",
     "warningIconFallback": "Warning",
+    "errorPrefix": "Error",
     "continue": "Continue",
     "errorSummary": {
       "title": "There is a problem"

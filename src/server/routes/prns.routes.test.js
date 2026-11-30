@@ -2332,7 +2332,13 @@ describe('prn routes', () => {
       expect($('.govuk-error-summary__list a').text().trim()).toBe(
         'Dewiswch ie neu na'
       )
-      expect($('.govuk-error-message').text()).toContain('Dewiswch ie neu na')
+      expect($('.govuk-error-message').text().replace(/\s+/g, ' ').trim()).toBe(
+        'Gwall: Dewiswch ie neu na'
+      )
+      expect($('title').text().trim()).toMatch(
+        /^Gwall: Ydych chi'n siŵr yr hoffech chi wrthod y PRN yma\? \|/
+      )
+      expect(result).not.toEqual(expect.stringContaining('Error:'))
       expect(result).not.toEqual(expect.stringContaining('Select yes or no'))
     })
 
@@ -2743,7 +2749,13 @@ describe('prn routes', () => {
       expect($('.govuk-error-summary__list a').text().trim()).toBe(
         'Dewiswch ie neu na'
       )
-      expect($('.govuk-error-message').text()).toContain('Dewiswch ie neu na')
+      expect($('.govuk-error-message').text().replace(/\s+/g, ' ').trim()).toBe(
+        'Gwall: Dewiswch ie neu na'
+      )
+      expect($('title').text().trim()).toMatch(
+        /^Gwall: Ydych chi'n siŵr yr hoffech chi wrthod y PRN yma\? \|/
+      )
+      expect(result).not.toEqual(expect.stringContaining('Error:'))
       expect(result).not.toEqual(expect.stringContaining('Select yes or no'))
     })
 

@@ -53,6 +53,14 @@
       "figmaUrl": ""
     },
     {
+      "translationKey": "common.errorPrefix",
+      "parentKey": "producer-prns-prn-confirm-reject",
+      "section": "Confirmation page shown to a producer before rejecting a PRN or PERN.",
+      "english": "Error",
+      "welsh": "Gwall",
+      "figmaUrl": ""
+    },
+    {
       "translationKey": "prns.confirmReject.errors.chooseOption",
       "parentKey": "producer-prns-prn-confirm-reject",
       "section": "Confirmation page shown to a producer before rejecting a PRN or PERN.",

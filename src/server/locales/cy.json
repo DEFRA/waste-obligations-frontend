@@ -54,6 +54,7 @@
   "common": {
     "serviceName": "Riportio data pecynwaith",
     "warningIconFallback": "Rhybudd",
+    "errorPrefix": "Gwall",
     "regulation43Text": "rheoliad 43",
     "continue": "Bwrw ymlaen",
     "opensInNewTab": "yn agor mewn tab newydd",
