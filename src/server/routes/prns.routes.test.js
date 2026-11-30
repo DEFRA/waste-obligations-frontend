@@ -2303,6 +2303,9 @@ describe('prn routes', () => {
       expect(statusCode).toBe(statusCodes.ok)
       const { load } = await import('cheerio')
       const $ = load(result)
+      expect($('title').text().trim()).toMatch(
+        /^Ydych chi'n siŵr yr hoffech chi wrthod y PERN yma\? \|/
+      )
       expect($('.govuk-fieldset__legend').text().trim()).toBe(
         "Ydych chi'n siŵr yr hoffech chi wrthod y PERN yma?"
       )
@@ -2605,6 +2608,10 @@ describe('prn routes', () => {
       )
       expect(result).toEqual(expect.stringContaining('Nage, mynd yn ôl'))
       expect($('.govuk-button').text().trim()).toBe('Parhau')
+      expect(result).not.toEqual(expect.stringContaining('reject this PRN'))
+      expect(result).not.toEqual(
+        expect.stringContaining('You will not be able to accept it later')
+      )
     })
 
     test('prefixes the Back link for a reverse proxy', async () => {
@@ -2683,6 +2690,24 @@ describe('prn routes', () => {
       expect(statusCode).toBe(statusCodes.ok)
       expect(result).toEqual(expect.stringContaining('govuk-error-summary'))
       expect(result).toEqual(expect.stringContaining('Select yes or no'))
+    })
+
+    test('POST with nothing chosen shows the error in Welsh when Welsh is chosen', async () => {
+      const { result, statusCode } = await injectAuthedPostForm(
+        server,
+        { url: `${url}&lang=cy` },
+        authHeaders
+      )
+
+      expect(updatePrnStatusMock).not.toHaveBeenCalled()
+      expect(statusCode).toBe(statusCodes.ok)
+      const { load } = await import('cheerio')
+      const $ = load(result)
+      expect($('.govuk-error-summary__list a').text().trim()).toBe(
+        'Dewiswch ie neu na'
+      )
+      expect($('.govuk-error-message').text()).toContain('Dewiswch ie neu na')
+      expect(result).not.toEqual(expect.stringContaining('Select yes or no'))
     })
 
     test('POST without a valid CSRF crumb is rejected and does not touch the API', async () => {
