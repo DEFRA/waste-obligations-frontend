@@ -623,14 +623,14 @@
       "goBackLink": "Nage, mynd yn ôl"
     },
     "confirmReject": {
-      "pageTitle": "Are you sure you want to reject this {{type}}?",
-      "heading": "Are you sure you want to reject this {{type}}?",
-      "warning": "You will not be able to accept it later",
-      "yesOption": "Yes, reject this {{type}}",
-      "noOption": "No, go back",
-      "continueButton": "Continue",
+      "pageTitle": "Ydych chi'n siŵr yr hoffech chi wrthod y {{type}} yma?",
+      "heading": "Ydych chi'n siŵr yr hoffech chi wrthod y {{type}} yma?",
+      "warning": "Fyddwch chi ddim yn gallu ei derbyn yn nes ymlaen",
+      "yesOption": "Ydw, gwrthodwch y {{type}} yma",
+      "noOption": "Nage, mynd yn ôl",
+      "continueButton": "Parhau",
       "errors": {
-        "chooseOption": "You must choose an option"
+        "chooseOption": "Dewiswch ie neu na"
       }
     },
     "chooseYear": {

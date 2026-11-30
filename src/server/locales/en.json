@@ -846,7 +846,7 @@
       "noOption": "No, go back",
       "continueButton": "Continue",
       "errors": {
-        "chooseOption": "You must choose an option"
+        "chooseOption": "Select yes or no"
       }
     },
     "chooseYear": {

@@ -236,10 +236,8 @@ describe.each(journeys)(
               prn: request.pre.prn,
               backLink: `${prnBase}?year=2026`,
               formErrors: {
-                summary: [
-                  { text: 'You must choose an option', href: '#confirmReject' }
-                ],
-                message: 'You must choose an option'
+                summary: [{ text: 'Select yes or no', href: '#confirmReject' }],
+                message: 'Select yes or no'
               }
             })
           )
@@ -259,7 +257,7 @@ describe.each(journeys)(
           '_shared/prns/views/prn-confirm-reject',
           expect.objectContaining({
             formErrors: expect.objectContaining({
-              message: 'You must choose an option'
+              message: 'Select yes or no'
             })
           })
         )
