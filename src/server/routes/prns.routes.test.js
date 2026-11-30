@@ -2603,10 +2603,15 @@ describe('prn routes', () => {
       expect($('.govuk-warning-text__text').text()).toContain(
         'Fyddwch chi ddim yn gallu ei derbyn yn nes ymlaen'
       )
-      expect(result).toEqual(
-        expect.stringContaining('Ydw, gwrthodwch y PRN yma')
-      )
-      expect(result).toEqual(expect.stringContaining('Nage, mynd yn ôl'))
+      expect(
+        $('input[name="confirmReject"]')
+          .map((_, radio) =>
+            $(`label[for="${$(radio).attr('id')}"]`)
+              .text()
+              .trim()
+          )
+          .get()
+      ).toEqual(['Ydw, gwrthodwch y PRN yma', 'Nage, mynd yn ôl'])
       expect($('.govuk-button').text().trim()).toBe('Parhau')
       expect(result).not.toEqual(expect.stringContaining('reject this PRN'))
       expect(result).not.toEqual(
