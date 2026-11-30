@@ -2287,6 +2287,9 @@ describe('prn routes', () => {
       expect(result).not.toEqual(
         expect.stringContaining('You will not be able to accept it later')
       )
+      expect(result).not.toEqual(expect.stringContaining('Are you sure'))
+      expect(result).not.toEqual(expect.stringContaining('No, go back'))
+      expect($('main').text()).not.toContain('Continue')
     })
 
     test('uses PERN in the Welsh wording when the note type is PERN', async () => {
@@ -2617,6 +2620,35 @@ describe('prn routes', () => {
       expect(result).not.toEqual(
         expect.stringContaining('You will not be able to accept it later')
       )
+      expect(result).not.toEqual(expect.stringContaining('Are you sure'))
+      expect(result).not.toEqual(expect.stringContaining('No, go back'))
+      expect($('main').text()).not.toContain('Continue')
+    })
+
+    test('uses PERN in the Welsh title and heading when the note type is PERN', async () => {
+      getPrnMock.mockResolvedValue(
+        buildPrn({ status: 'AwaitingAcceptance', type: 'PERN' })
+      )
+
+      const { result, statusCode } = await injectAuthed(
+        server,
+        { method: 'GET', url: `${url}&lang=cy` },
+        authHeaders
+      )
+
+      expect(statusCode).toBe(statusCodes.ok)
+      const { load } = await import('cheerio')
+      const $ = load(result)
+      expect($('title').text().trim()).toMatch(
+        /^Ydych chi'n siŵr yr hoffech chi wrthod y PERN yma\? \|/
+      )
+      expect($('.govuk-fieldset__legend').text().trim()).toBe(
+        "Ydych chi'n siŵr yr hoffech chi wrthod y PERN yma?"
+      )
+      expect(result).toEqual(
+        expect.stringContaining('Ydw, gwrthodwch y PERN yma')
+      )
+      expect(result).not.toEqual(expect.stringContaining('y PRN yma'))
     })
 
     test('prefixes the Back link for a reverse proxy', async () => {
