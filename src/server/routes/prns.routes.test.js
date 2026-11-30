@@ -6,6 +6,7 @@ import { EPR_PACKAGING_BASIC_USER_SERVICE_ROLE } from '#/server/auth/constants.j
 import { statusCodes } from '#/server/common/constants/status-codes.js'
 import { now } from '#/server/common/helpers/clock.js'
 import { getComplianceYear } from '#/server/common/helpers/compliance-year.js'
+import { translate } from '#/server/common/helpers/i18n/translate.js'
 import {
   authenticate,
   cookieHeadersFromResponse,
@@ -2329,6 +2330,10 @@ describe('prn routes', () => {
       expect(statusCode).toBe(statusCodes.ok)
       const { load } = await import('cheerio')
       const $ = load(result)
+      expect($('.govuk-error-summary__title').text().trim()).toBe(
+        translate('cy', 'common.errorSummary.title')
+      )
+      expect(result).not.toEqual(expect.stringContaining('There is a problem'))
       expect($('.govuk-error-summary__list a').text().trim()).toBe(
         'Dewiswch ie neu na'
       )
@@ -2746,6 +2751,10 @@ describe('prn routes', () => {
       expect(statusCode).toBe(statusCodes.ok)
       const { load } = await import('cheerio')
       const $ = load(result)
+      expect($('.govuk-error-summary__title').text().trim()).toBe(
+        translate('cy', 'common.errorSummary.title')
+      )
+      expect(result).not.toEqual(expect.stringContaining('There is a problem'))
       expect($('.govuk-error-summary__list a').text().trim()).toBe(
         'Dewiswch ie neu na'
       )
