@@ -1278,6 +1278,60 @@ describe('obligations routes', () => {
     })
   })
 
+  describe('links to the Packaging PRN and PERN search', () => {
+    const searchUrl = `${config.get('eprPackaging.homeUrl')}/view-awaiting-acceptance`
+
+    function linkHref(html, text) {
+      const escaped = text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+      const match = html.match(
+        new RegExp(`<a [^>]*href="([^"]*)"[^>]*>\\s*${escaped}\\s*</a>`)
+      )
+      return match?.[1]
+    }
+
+    test.each([
+      [
+        'producer Manage Obligations page',
+        `/producer/${organisationId}/obligations?year=${currentYear}`,
+        'View all PRNs and PERNs'
+      ],
+      [
+        'scheme Manage Obligations page',
+        `/cso/${schemeId}/obligations?year=${currentYear}`,
+        'View all PRNs and PERNs'
+      ],
+      [
+        'producer 2025 certificate record',
+        `/producer/${organisationId}/obligations/compliance-record`,
+        'View PRNs and PERNs issued in 2025'
+      ],
+      [
+        'scheme 2025 statement record',
+        `/cso/${schemeId}/obligations/compliance-record`,
+        'View PRNs and PERNs issued in 2025'
+      ],
+      [
+        'producer Manage Obligations page in Welsh',
+        `/producer/${organisationId}/obligations?year=${currentYear}&lang=cy`,
+        'Gweld yr holl PERNs a PRNs'
+      ],
+      [
+        'producer 2025 certificate record in Welsh',
+        `/producer/${organisationId}/obligations/compliance-record?lang=cy`,
+        'Gweld PRNs a PERNs a roddwyd yn 2025'
+      ]
+    ])('the %s links to the search', async (_label, url, text) => {
+      const { result, statusCode } = await injectAuthed(
+        server,
+        { method: 'GET', url },
+        authHeaders
+      )
+
+      expect(statusCode).toBe(statusCodes.ok)
+      expect(linkHref(result, text)).toBe(searchUrl)
+    })
+  })
+
   describe('producer obligations home alternative content', () => {
     const url = `/producer/${organisationId}/obligations?year=${currentYear}`
     const regularCopy = 'view your progress towards meeting your'
