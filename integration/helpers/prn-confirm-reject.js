@@ -35,10 +35,10 @@ export async function expectChooseOptionError(page) {
   await expect(summary).toBeFocused()
   await expect(summary.getByText('There is a problem')).toBeVisible()
   await expect(
-    summary.getByRole('link', { name: 'You must choose an option' })
+    summary.getByRole('link', { name: 'Select yes or no' })
   ).toHaveAttribute('href', '#confirmReject')
   await expect(page.locator('.govuk-error-message')).toHaveText(
-    'Error: You must choose an option'
+    'Error: Select yes or no'
   )
 }
 

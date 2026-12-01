@@ -6,6 +6,7 @@ import { EPR_PACKAGING_BASIC_USER_SERVICE_ROLE } from '#/server/auth/constants.j
 import { statusCodes } from '#/server/common/constants/status-codes.js'
 import { now } from '#/server/common/helpers/clock.js'
 import { getComplianceYear } from '#/server/common/helpers/compliance-year.js'
+import { translate } from '#/server/common/helpers/i18n/translate.js'
 import {
   authenticate,
   cookieHeadersFromResponse,
@@ -2254,6 +2255,98 @@ describe('prn routes', () => {
       expect(result).not.toEqual(expect.stringContaining('this PRN'))
     })
 
+    test('shows the title, heading, warning, radios and Continue in Welsh when Welsh is chosen', async () => {
+      const { result, statusCode } = await injectAuthed(
+        server,
+        { method: 'GET', url: `${url}&lang=cy` },
+        authHeaders
+      )
+
+      expect(statusCode).toBe(statusCodes.ok)
+      const { load } = await import('cheerio')
+      const $ = load(result)
+      expect($('title').text().trim()).toMatch(
+        /^Ydych chi'n siŵr yr hoffech chi wrthod y PRN yma\? \|/
+      )
+      expect($('.govuk-fieldset__legend').text().trim()).toBe(
+        "Ydych chi'n siŵr yr hoffech chi wrthod y PRN yma?"
+      )
+      expect($('.govuk-warning-text__text').text()).toContain(
+        'Fyddwch chi ddim yn gallu ei derbyn yn nes ymlaen'
+      )
+      expect(
+        $('input[name="confirmReject"]')
+          .map((_, radio) =>
+            $(`label[for="${$(radio).attr('id')}"]`)
+              .text()
+              .trim()
+          )
+          .get()
+      ).toEqual(['Ydw, gwrthodwch y PRN yma', 'Nage, mynd yn ôl'])
+      expect($('.govuk-button').text().trim()).toBe('Parhau')
+      expect(result).not.toEqual(expect.stringContaining('reject this PRN'))
+      expect(result).not.toEqual(
+        expect.stringContaining('You will not be able to accept it later')
+      )
+      expect(result).not.toEqual(expect.stringContaining('Are you sure'))
+      expect(result).not.toEqual(expect.stringContaining('No, go back'))
+      expect($('main').text()).not.toContain('Continue')
+    })
+
+    test('uses PERN in the Welsh wording when the note type is PERN', async () => {
+      getPrnMock.mockResolvedValue(
+        buildPrn({ status: 'AwaitingAcceptance', type: 'PERN' })
+      )
+
+      const { result, statusCode } = await injectAuthed(
+        server,
+        { method: 'GET', url: `${url}&lang=cy` },
+        authHeaders
+      )
+
+      expect(statusCode).toBe(statusCodes.ok)
+      const { load } = await import('cheerio')
+      const $ = load(result)
+      expect($('title').text().trim()).toMatch(
+        /^Ydych chi'n siŵr yr hoffech chi wrthod y PERN yma\? \|/
+      )
+      expect($('.govuk-fieldset__legend').text().trim()).toBe(
+        "Ydych chi'n siŵr yr hoffech chi wrthod y PERN yma?"
+      )
+      expect(result).toEqual(
+        expect.stringContaining('Ydw, gwrthodwch y PERN yma')
+      )
+      expect(result).not.toEqual(expect.stringContaining('y PRN yma'))
+    })
+
+    test('POST with nothing chosen shows the error in Welsh when Welsh is chosen', async () => {
+      const { result, statusCode } = await injectAuthedPostForm(
+        server,
+        { url: `${url}&lang=cy` },
+        authHeaders
+      )
+
+      expect(updatePrnStatusMock).not.toHaveBeenCalled()
+      expect(statusCode).toBe(statusCodes.ok)
+      const { load } = await import('cheerio')
+      const $ = load(result)
+      expect($('.govuk-error-summary__title').text().trim()).toBe(
+        translate('cy', 'common.errorSummary.title')
+      )
+      expect(result).not.toEqual(expect.stringContaining('There is a problem'))
+      expect($('.govuk-error-summary__list a').text().trim()).toBe(
+        'Dewiswch ie neu na'
+      )
+      expect($('.govuk-error-message').text().replace(/\s+/g, ' ').trim()).toBe(
+        'Gwall: Dewiswch ie neu na'
+      )
+      expect($('title').text().trim()).toMatch(
+        /^Gwall: Ydych chi'n siŵr yr hoffech chi wrthod y PRN yma\? \|/
+      )
+      expect(result).not.toEqual(expect.stringContaining('Error:'))
+      expect(result).not.toEqual(expect.stringContaining('Select yes or no'))
+    })
+
     test('prefixes the Back link for a reverse proxy', async () => {
       const { result, statusCode } = await injectAuthed(
         server,
@@ -2403,11 +2496,11 @@ describe('prn routes', () => {
         'There is a problem'
       )
       const summaryLink = $('.govuk-error-summary__list a')
-      expect(summaryLink.text().trim()).toBe('You must choose an option')
+      expect(summaryLink.text().trim()).toBe('Select yes or no')
       expect(summaryLink.attr('href')).toBe('#confirmReject')
       expect($('#confirmReject').attr('name')).toBe('confirmReject')
       expect($('.govuk-error-message').text().replace(/\s+/g, ' ').trim()).toBe(
-        'Error: You must choose an option'
+        'Error: Select yes or no'
       )
       expect($('.govuk-form-group--error')).toHaveLength(1)
       expect($('input[name="confirmReject"][checked]')).toHaveLength(0)
@@ -2505,6 +2598,70 @@ describe('prn routes', () => {
       expect($('.govuk-back-link').attr('href')).toBe(prnHref)
     })
 
+    test('shows the title, heading, warning, radios and Continue in Welsh when Welsh is chosen', async () => {
+      const { result, statusCode } = await injectAuthed(
+        server,
+        { method: 'GET', url: `${url}&lang=cy` },
+        authHeaders
+      )
+
+      expect(statusCode).toBe(statusCodes.ok)
+      const { load } = await import('cheerio')
+      const $ = load(result)
+      expect($('title').text().trim()).toMatch(
+        /^Ydych chi'n siŵr yr hoffech chi wrthod y PRN yma\? \|/
+      )
+      expect($('.govuk-fieldset__legend').text().trim()).toBe(
+        "Ydych chi'n siŵr yr hoffech chi wrthod y PRN yma?"
+      )
+      expect($('.govuk-warning-text__text').text()).toContain(
+        'Fyddwch chi ddim yn gallu ei derbyn yn nes ymlaen'
+      )
+      expect(
+        $('input[name="confirmReject"]')
+          .map((_, radio) =>
+            $(`label[for="${$(radio).attr('id')}"]`)
+              .text()
+              .trim()
+          )
+          .get()
+      ).toEqual(['Ydw, gwrthodwch y PRN yma', 'Nage, mynd yn ôl'])
+      expect($('.govuk-button').text().trim()).toBe('Parhau')
+      expect(result).not.toEqual(expect.stringContaining('reject this PRN'))
+      expect(result).not.toEqual(
+        expect.stringContaining('You will not be able to accept it later')
+      )
+      expect(result).not.toEqual(expect.stringContaining('Are you sure'))
+      expect(result).not.toEqual(expect.stringContaining('No, go back'))
+      expect($('main').text()).not.toContain('Continue')
+    })
+
+    test('uses PERN in the Welsh title and heading when the note type is PERN', async () => {
+      getPrnMock.mockResolvedValue(
+        buildPrn({ status: 'AwaitingAcceptance', type: 'PERN' })
+      )
+
+      const { result, statusCode } = await injectAuthed(
+        server,
+        { method: 'GET', url: `${url}&lang=cy` },
+        authHeaders
+      )
+
+      expect(statusCode).toBe(statusCodes.ok)
+      const { load } = await import('cheerio')
+      const $ = load(result)
+      expect($('title').text().trim()).toMatch(
+        /^Ydych chi'n siŵr yr hoffech chi wrthod y PERN yma\? \|/
+      )
+      expect($('.govuk-fieldset__legend').text().trim()).toBe(
+        "Ydych chi'n siŵr yr hoffech chi wrthod y PERN yma?"
+      )
+      expect(result).toEqual(
+        expect.stringContaining('Ydw, gwrthodwch y PERN yma')
+      )
+      expect(result).not.toEqual(expect.stringContaining('y PRN yma'))
+    })
+
     test('prefixes the Back link for a reverse proxy', async () => {
       const { result, statusCode } = await injectAuthed(
         server,
@@ -2580,9 +2737,35 @@ describe('prn routes', () => {
       expect(updatePrnStatusMock).not.toHaveBeenCalled()
       expect(statusCode).toBe(statusCodes.ok)
       expect(result).toEqual(expect.stringContaining('govuk-error-summary'))
-      expect(result).toEqual(
-        expect.stringContaining('You must choose an option')
+      expect(result).toEqual(expect.stringContaining('Select yes or no'))
+    })
+
+    test('POST with nothing chosen shows the error in Welsh when Welsh is chosen', async () => {
+      const { result, statusCode } = await injectAuthedPostForm(
+        server,
+        { url: `${url}&lang=cy` },
+        authHeaders
       )
+
+      expect(updatePrnStatusMock).not.toHaveBeenCalled()
+      expect(statusCode).toBe(statusCodes.ok)
+      const { load } = await import('cheerio')
+      const $ = load(result)
+      expect($('.govuk-error-summary__title').text().trim()).toBe(
+        translate('cy', 'common.errorSummary.title')
+      )
+      expect(result).not.toEqual(expect.stringContaining('There is a problem'))
+      expect($('.govuk-error-summary__list a').text().trim()).toBe(
+        'Dewiswch ie neu na'
+      )
+      expect($('.govuk-error-message').text().replace(/\s+/g, ' ').trim()).toBe(
+        'Gwall: Dewiswch ie neu na'
+      )
+      expect($('title').text().trim()).toMatch(
+        /^Gwall: Ydych chi'n siŵr yr hoffech chi wrthod y PRN yma\? \|/
+      )
+      expect(result).not.toEqual(expect.stringContaining('Error:'))
+      expect(result).not.toEqual(expect.stringContaining('Select yes or no'))
     })
 
     test('POST without a valid CSRF crumb is rejected and does not touch the API', async () => {

@@ -9,7 +9,8 @@
 {% set p = pageI18n(locale, 'prns.confirmReject') %}
 {% set heading = p.t('heading', { type: prn.type }) %}
 {% set title = p.t('pageTitle', { type: prn.type }) %}
-{% set pageTitle = ('Error: ' + title) if formErrors else title %}
+{% set errorPrefix = t(locale, 'common.errorPrefix') %}
+{% set pageTitle = (errorPrefix + ': ' + title) if formErrors else title %}
 
 {% block content %}
   <div class="govuk-grid-row">
@@ -46,7 +47,7 @@
             { value: "yes", text: p.t('yesOption', { type: prn.type }) },
             { value: "no", text: p.t('noOption') }
           ],
-          errorMessage: { text: formErrors.message } if formErrors
+          errorMessage: { text: formErrors.message, visuallyHiddenText: errorPrefix } if formErrors
         }) }}
 
         {{ govukButton({ text: p.t('continueButton') }) }}

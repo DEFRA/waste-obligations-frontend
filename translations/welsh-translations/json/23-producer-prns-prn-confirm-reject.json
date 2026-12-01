@@ -9,7 +9,7 @@
       "parentKey": "producer-prns-prn-confirm-reject",
       "section": "Confirmation page shown to a producer before rejecting a PRN or PERN.",
       "english": "Are you sure you want to reject this {{type}}?",
-      "welsh": "",
+      "welsh": "Ydych chi'n siŵr yr hoffech chi wrthod y {{type}} yma?",
       "figmaUrl": "https://www.figma.com/design/T6jnQSPgRrAAYGSykX5Fca/Multi-year-and-Dec-Waste?node-id=4538-103574"
     },
     {
@@ -17,7 +17,7 @@
       "parentKey": "producer-prns-prn-confirm-reject",
       "section": "Confirmation page shown to a producer before rejecting a PRN or PERN.",
       "english": "Are you sure you want to reject this {{type}}?",
-      "welsh": "",
+      "welsh": "Ydych chi'n siŵr yr hoffech chi wrthod y {{type}} yma?",
       "figmaUrl": ""
     },
     {
@@ -25,7 +25,7 @@
       "parentKey": "producer-prns-prn-confirm-reject",
       "section": "Confirmation page shown to a producer before rejecting a PRN or PERN.",
       "english": "You will not be able to accept it later",
-      "welsh": "",
+      "welsh": "Fyddwch chi ddim yn gallu ei derbyn yn nes ymlaen",
       "figmaUrl": ""
     },
     {
@@ -33,7 +33,7 @@
       "parentKey": "producer-prns-prn-confirm-reject",
       "section": "Confirmation page shown to a producer before rejecting a PRN or PERN.",
       "english": "Yes, reject this {{type}}",
-      "welsh": "",
+      "welsh": "Ydw, gwrthodwch y {{type}} yma",
       "figmaUrl": ""
     },
     {
@@ -41,7 +41,7 @@
       "parentKey": "producer-prns-prn-confirm-reject",
       "section": "Confirmation page shown to a producer before rejecting a PRN or PERN.",
       "english": "No, go back",
-      "welsh": "",
+      "welsh": "Nage, mynd yn ôl",
       "figmaUrl": ""
     },
     {
@@ -49,15 +49,23 @@
       "parentKey": "producer-prns-prn-confirm-reject",
       "section": "Confirmation page shown to a producer before rejecting a PRN or PERN.",
       "english": "Continue",
-      "welsh": "",
+      "welsh": "Parhau",
+      "figmaUrl": ""
+    },
+    {
+      "translationKey": "common.errorPrefix",
+      "parentKey": "producer-prns-prn-confirm-reject",
+      "section": "Confirmation page shown to a producer before rejecting a PRN or PERN.",
+      "english": "Error",
+      "welsh": "Gwall",
       "figmaUrl": ""
     },
     {
       "translationKey": "prns.confirmReject.errors.chooseOption",
       "parentKey": "producer-prns-prn-confirm-reject",
       "section": "Confirmation page shown to a producer before rejecting a PRN or PERN.",
-      "english": "You must choose an option",
-      "welsh": "",
+      "english": "Select yes or no",
+      "welsh": "Dewiswch ie neu na",
       "figmaUrl": ""
     }
   ]
