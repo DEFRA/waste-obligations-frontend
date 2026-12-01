@@ -1319,6 +1319,16 @@ describe('obligations routes', () => {
         'producer 2025 certificate record in Welsh',
         `/producer/${organisationId}/obligations/compliance-record?lang=cy`,
         'Gweld PRNs a PERNs a roddwyd yn 2025'
+      ],
+      [
+        'scheme Manage Obligations page in Welsh',
+        `/cso/${schemeId}/obligations?year=${currentYear}&lang=cy`,
+        'Gweld yr holl PERNs a PRNs'
+      ],
+      [
+        'scheme 2025 statement record in Welsh',
+        `/cso/${schemeId}/obligations/compliance-record?lang=cy`,
+        'Gweld PRNs a PERNs a roddwyd yn 2025'
       ]
     ])('the %s links to the search', async (_label, url, text) => {
       const { result, statusCode } = await injectAuthed(
