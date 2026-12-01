@@ -78,7 +78,7 @@ describe('#catchAll', () => {
   const mockErrorLogger = vi.fn()
   const mockStack = 'Mock error stack'
   const errorPage = 'error/index'
-  const homeUrl = `${config.get('eprPackaging.homeUrl')}?lang=en`
+  const homeUrl = config.get('eprPackaging.homeUrl')
   const mockRequest = (statusCode, path = '/other') => ({
     path,
     method: 'get',
@@ -371,11 +371,11 @@ describe('service error page homepage link', () => {
     expect(new URL(homeUrl).searchParams.get('lang')).toBe('cy')
   })
 
-  test('Should tell Packaging to show English on the homepage link', () => {
+  test('Should not add a language to the English homepage link', () => {
     catchAll(request(), mockToolkit)
 
     const { homeUrl } = mockToolkit.view.mock.calls.at(-1)[1]
-    expect(homeUrl).toBe(`${config.get('eprPackaging.homeUrl')}?lang=en`)
+    expect(homeUrl).toBe(config.get('eprPackaging.homeUrl'))
   })
 })
 

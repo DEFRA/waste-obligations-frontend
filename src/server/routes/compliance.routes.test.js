@@ -563,7 +563,7 @@ describe('compliance routes', () => {
           )
           expect(
             $('#main-content .govuk-grid-column-two-thirds a').attr('href')
-          ).toBe(`${config.get('eprPackaging.homeUrl')}?lang=en`)
+          ).toBe(config.get('eprPackaging.homeUrl'))
         }
       )
     }
@@ -853,7 +853,7 @@ describe('compliance routes', () => {
       returnedCertificatePage.result
     )?.[0]
 
-    expect(backLink).toContain(`href="${entryReferer}?lang=en"`)
+    expect(backLink).toContain(`href="${entryReferer}"`)
     expect(backLink).not.toContain('/certificate/submit')
   })
 
@@ -1336,7 +1336,7 @@ describe('compliance routes', () => {
         .eq(1)
         .find('a')
         .attr('href')
-    ).toBe(`${config.get('eprPackaging.homeUrl')}?lang=en`)
+    ).toBe(config.get('eprPackaging.homeUrl'))
   })
 
   test('GET /cso/{schemeId}/compliance/statement shows continue when no submission exists', async () => {
@@ -1443,7 +1443,7 @@ describe('compliance routes', () => {
       expect.stringContaining(
         'href="https://localhost:7084/report-data/manage-your-recycling-obligations?year=' +
           currentYear +
-          '&amp;lang=en"'
+          '"'
       )
     )
     expect(result).toEqual(expect.stringContaining('>Cancel</a>'))
@@ -1668,7 +1668,7 @@ describe('compliance routes', () => {
         .eq(1)
         .find('a')
         .attr('href')
-    ).toBe(`${config.get('eprPackaging.homeUrl')}?lang=en`)
+    ).toBe(config.get('eprPackaging.homeUrl'))
   })
 
   test('GET /cso/{schemeId}/compliance/statement/{complianceDeclarationId}/success renders success page', async () => {
@@ -1922,7 +1922,7 @@ describe('compliance routes', () => {
         expect(statusCode).toBe(statusCodes.ok)
         expect(result).toEqual(
           expect.stringContaining(
-            `href="${azureManageObligationsUrl}?year=${currentYear}&amp;lang=en"`
+            `href="${azureManageObligationsUrl}?year=${currentYear}"`
           )
         )
         expect(result).not.toEqual(

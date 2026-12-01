@@ -237,7 +237,7 @@ describe.each(journeys)(
       )
 
       expect(model.obligationsLink).toBe(
-        `${config.get('eprPackaging.manageYourRecyclingObligationsUrl')}?year=2026&lang=en`
+        `${config.get('eprPackaging.manageYourRecyclingObligationsUrl')}?year=2026`
       )
     })
 
@@ -252,7 +252,7 @@ describe.each(journeys)(
       )
 
       expect(model.obligationsLink).toBe(
-        `${config.get('eprPackaging.manageYourRecyclingObligationsUrl')}?year=2027&lang=en`
+        `${config.get('eprPackaging.manageYourRecyclingObligationsUrl')}?year=2027`
       )
     })
 

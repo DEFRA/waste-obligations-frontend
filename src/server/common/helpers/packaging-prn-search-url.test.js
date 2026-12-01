@@ -33,7 +33,7 @@ describe('packagingPrnSearchUrl', () => {
     config.set('eprPackaging.homeUrl', previousHomeUrl)
   })
 
-  test('opens the search for the year, in English, with this page to come back to', () => {
+  test('opens the search for the year, with no language for English, and this page to come back to', () => {
     const url = new URL(
       packagingPrnSearchUrl(buildRequest({ search: '?year=2026' }), {
         year: 2026
@@ -45,7 +45,6 @@ describe('packagingPrnSearchUrl', () => {
     )
     expect(Object.fromEntries(url.searchParams)).toEqual({
       year: '2026',
-      lang: 'en',
       returnUrl: `https://waste-obligations.test.cdp-int.defra.cloud${PAGE_PATH}?year=2026`
     })
   })
@@ -66,7 +65,7 @@ describe('packagingPrnSearchUrl', () => {
     const url = new URL(packagingPrnSearchUrl(buildRequest()))
 
     expect(url.searchParams.has('year')).toBe(false)
-    expect(url.searchParams.get('lang')).toBe('en')
+    expect(url.searchParams.has('lang')).toBe(false)
   })
 
   test('comes back through the reverse proxy path the user is on', () => {

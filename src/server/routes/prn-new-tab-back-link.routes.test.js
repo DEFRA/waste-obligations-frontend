@@ -98,9 +98,7 @@ describe('back link when a page is opened in a new tab', () => {
   test('falls back to home when the session has no earlier page', async () => {
     const { result } = await browser(await authenticate(server))(listUrl)
 
-    expect(backLinkHref(result)).toBe(
-      `${config.get('eprPackaging.homeUrl')}?lang=en`
-    )
+    expect(backLinkHref(result)).toBe(config.get('eprPackaging.homeUrl'))
   })
 
   test('shows the not found page without a back link for an unknown PRN', async () => {

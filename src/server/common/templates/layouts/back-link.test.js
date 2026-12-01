@@ -28,7 +28,7 @@ describe('back link through the real server', () => {
 
     expect($('a.govuk-back-link')).toHaveLength(1)
     expect($('a.govuk-back-link').attr('href')).toBe(
-      `${config.get('eprPackaging.homeUrl')}?lang=en`
+      config.get('eprPackaging.homeUrl')
     )
   })
 

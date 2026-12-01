@@ -41,7 +41,9 @@ export function packagingPrnSearchUrl(request, { year } = {}) {
   if (year) {
     url.searchParams.set('year', String(year))
   }
-  url.searchParams.set('lang', getLocale(request))
+  if (getLocale(request) === 'cy') {
+    url.searchParams.set('lang', 'cy')
+  }
 
   const returnUrl = currentPageUrl(request)
   if (returnUrl) {
