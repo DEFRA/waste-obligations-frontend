@@ -30,7 +30,7 @@
         {{ govukButton({
             text: p.t("obligationProgressButton" if obligationsYear else "obligationProgressButtonNoYear", { year: obligationsYear }),
             classes: "govuk-button--secondary",
-            href: obligationsLink if obligationsLinkOnCdp else eprPackaging.manageYourRecyclingObligationsUrl
+            href: obligationsLink if obligationsLinkOnCdp else packagingObligationsLink
         })}}
       {% endif %}
       </div>

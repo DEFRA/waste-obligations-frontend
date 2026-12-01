@@ -1,5 +1,6 @@
 import { REGULATION_43_URL } from '#/config/constants.js'
 import { getLocale } from '#/server/common/helpers/i18n/get-locale.js'
+import { packagingLink } from '#/server/common/helpers/packaging-link.js'
 import { resolveBackLinkHref } from '#/server/common/helpers/navigation/back-link.js'
 import { withForwardedPrefix } from '#/server/common/helpers/proxy/forwarded-prefix.js'
 import { getRegulatorDetails } from '#/server/routes/_shared/compliance/regulator.js'
@@ -100,6 +101,10 @@ export const prnSingleController = {
           : csoObligationsChooseYearPath(schemeId)
       ),
       obligationsLinkOnCdp: config.get('features.manageObligations'),
+      packagingObligationsLink: packagingLink(
+        config.get('eprPackaging.manageYourRecyclingObligationsUrl'),
+        { locale, year: obligationsYear }
+      ),
       regulatorName: regulator.nameWithArticle,
       regulatorEmail: regulator.email,
       regulation43Url: REGULATION_43_URL

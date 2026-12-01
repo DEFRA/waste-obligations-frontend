@@ -62,6 +62,21 @@ describe('#buildNavigation', () => {
     })
   })
 
+  test('tells Packaging to show Welsh on Home and Manage account for a Welsh user', () => {
+    const request = mockRequest({
+      path: '/producer/org/compliance/certificate',
+      query: { lang: 'cy' }
+    })
+    request.yar.set('credentials', { profile: { id: 'user-1' } })
+
+    const [home, manageAccount] = buildNavigation(request)
+
+    expect(home.href).toBe('https://localhost:7084/report-data?lang=cy')
+    expect(manageAccount.href).toBe(
+      'https://localhost:7084/manage-account?lang=cy'
+    )
+  })
+
   test('returns Home, Manage account, and Sign out links when authenticated', () => {
     const request = mockRequest({
       path: '/producer/org/compliance/certificate'
@@ -71,11 +86,11 @@ describe('#buildNavigation', () => {
     expect(buildNavigation(request)).toEqual([
       {
         text: 'Home',
-        href: 'https://localhost:7084/report-data'
+        href: 'https://localhost:7084/report-data?lang=en'
       },
       {
         text: 'Manage account',
-        href: 'https://localhost:7084/manage-account'
+        href: 'https://localhost:7084/manage-account?lang=en'
       },
       {
         text: 'Sign out',

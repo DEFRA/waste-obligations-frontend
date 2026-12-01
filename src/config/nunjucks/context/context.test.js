@@ -87,7 +87,7 @@ describe('context and cache', () => {
           googleTagManagerKey: '',
           googleAnalyticsMeasurementId: '',
           eprPackaging: {
-            homeUrl: 'https://localhost:7084/report-data',
+            homeUrl: 'https://localhost:7084/report-data?lang=en',
             accessibilityUrl:
               'https://www.gov.uk/guidance/extended-producer-responsibility-for-packaging-accessibility-statement',
             feedbackUrl:
@@ -110,20 +110,20 @@ describe('context and cache', () => {
           navigation: [
             {
               text: 'Home',
-              href: 'https://localhost:7084/report-data'
+              href: 'https://localhost:7084/report-data?lang=en'
             },
             {
               text: 'Manage account',
-              href: 'https://localhost:7084/manage-account'
+              href: 'https://localhost:7084/manage-account?lang=en'
             },
             {
               text: 'Sign out',
               href: '/sign-out'
             }
           ],
-          backLink: 'https://localhost:7084/report-data',
+          backLink: 'https://localhost:7084/report-data?lang=en',
           serviceName: 'waste-obligations-frontend',
-          serviceUrl: 'https://localhost:7084/report-data'
+          serviceUrl: 'https://localhost:7084/report-data?lang=en'
         })
       })
 
@@ -226,7 +226,7 @@ describe('context and cache', () => {
           googleTagManagerKey: '',
           googleAnalyticsMeasurementId: '',
           eprPackaging: {
-            homeUrl: 'https://localhost:7084/report-data',
+            homeUrl: 'https://localhost:7084/report-data?lang=en',
             accessibilityUrl:
               'https://www.gov.uk/guidance/extended-producer-responsibility-for-packaging-accessibility-statement',
             feedbackUrl:
@@ -249,20 +249,20 @@ describe('context and cache', () => {
           navigation: [
             {
               text: 'Home',
-              href: 'https://localhost:7084/report-data'
+              href: 'https://localhost:7084/report-data?lang=en'
             },
             {
               text: 'Manage account',
-              href: 'https://localhost:7084/manage-account'
+              href: 'https://localhost:7084/manage-account?lang=en'
             },
             {
               text: 'Sign out',
               href: '/sign-out'
             }
           ],
-          backLink: 'https://localhost:7084/report-data',
+          backLink: 'https://localhost:7084/report-data?lang=en',
           serviceName: 'waste-obligations-frontend',
-          serviceUrl: 'https://localhost:7084/report-data'
+          serviceUrl: 'https://localhost:7084/report-data?lang=en'
         })
       })
     })

@@ -1289,7 +1289,7 @@ describe('prn routes', () => {
         )
         expect(result).toEqual(
           expect.stringContaining(
-            `href="${config.get('eprPackaging.homeUrl')}"`
+            `href="${config.get('eprPackaging.homeUrl')}?lang=en"`
           )
         )
       }
@@ -2402,7 +2402,7 @@ describe('prn routes', () => {
         )
         expect(result).toEqual(
           expect.stringContaining(
-            `href="${config.get('eprPackaging.homeUrl')}"`
+            `href="${config.get('eprPackaging.homeUrl')}?lang=en"`
           )
         )
       }
@@ -3153,7 +3153,7 @@ describe('prn routes', () => {
 
         expect(statusCode).toBe(statusCodes.ok)
         expect(obligations.attr('href')).toBe(
-          config.get('eprPackaging.manageYourRecyclingObligationsUrl')
+          `${config.get('eprPackaging.manageYourRecyclingObligationsUrl')}?year=2026&lang=en`
         )
         expect(
           getNonPrefixedServiceLinkHrefs(result, FORWARDED_PREFIX)
@@ -3310,7 +3310,7 @@ describe('prn routes', () => {
 
       test('links View recycling obligations to Azure when the CDP obligations page is disabled', async () => {
         expect(await obligationsButtonHref(false)).toBe(
-          config.get('eprPackaging.manageYourRecyclingObligationsUrl')
+          `${config.get('eprPackaging.manageYourRecyclingObligationsUrl')}?lang=en`
         )
       })
     })
@@ -3713,7 +3713,7 @@ describe('prn routes', () => {
         )
         expect(response.result).toEqual(
           expect.stringContaining(
-            `href="${config.get('eprPackaging.homeUrl')}"`
+            `href="${config.get('eprPackaging.homeUrl')}?lang=en"`
           )
         )
         expect(updatePrnStatusesMock).not.toHaveBeenCalled()
@@ -3879,12 +3879,20 @@ describe('prn routes', () => {
         /40 tonnes<\/p>\s*<p[^>]*>accepted towards your recycling obligation for steel</
       )
       // AC4: CDP has no search page yet, so this goes to the Azure one,
-      // unfiltered.
-      expect(confirmation.result).toMatch(
-        new RegExp(
-          `<a class="govuk-link" href="${config.get('eprPackaging.homeUrl')}/view-awaiting-acceptance">\\s*Search PRNs and PERNs\\s*</a>`
-        )
+      // unfiltered, for the year, in the user's language, with the way back.
+      const search = new URL(
+        confirmation.result
+          .match(
+            /<a class="govuk-link" href="([^"]*)">\s*Search PRNs and PERNs\s*<\/a>/
+          )[1]
+          .replaceAll('&amp;', '&')
       )
+      expect(`${search.origin}${search.pathname}`).toBe(
+        `${config.get('eprPackaging.homeUrl')}/view-awaiting-acceptance`
+      )
+      expect(search.searchParams.get('year')).toBe('2026')
+      expect(search.searchParams.get('lang')).toBe('en')
+      expect(search.searchParams.has('filterBy')).toBe(false)
 
       // The language switcher reloads the same page with ?lang=cy, so the
       // confirmation must survive a second render.

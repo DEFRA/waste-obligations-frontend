@@ -3,6 +3,7 @@ import { paths } from '../../paths.js'
 import { getLocale } from '#/server/common/helpers/i18n/get-locale.js'
 import { appendLangQuery } from '#/server/common/helpers/i18n/locale-url.js'
 import { translate } from '#/server/common/helpers/i18n/translate.js'
+import { packagingLink } from '#/server/common/helpers/packaging-link.js'
 import { withForwardedPrefix } from '#/server/common/helpers/proxy/forwarded-prefix.js'
 
 function isAuthenticated(request) {
@@ -32,11 +33,13 @@ export function buildNavigation(request) {
   return [
     {
       text: translate(locale, 'common.nav.home'),
-      href: config.get('eprPackaging.homeUrl')
+      href: packagingLink(config.get('eprPackaging.homeUrl'), { locale })
     },
     {
       text: translate(locale, 'common.nav.manageAccount'),
-      href: config.get('eprPackaging.manageAccountUrl')
+      href: packagingLink(config.get('eprPackaging.manageAccountUrl'), {
+        locale
+      })
     },
     {
       text: translate(locale, 'common.nav.signOut'),

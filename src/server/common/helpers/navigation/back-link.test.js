@@ -99,13 +99,19 @@ describe('resolveBackLinkHref', () => {
     })
 
     expect(resolveBackLinkHref(request)).toBe(
-      'https://localhost:7084/report-data/manage-your-recycling-obligations'
+      'https://localhost:7084/report-data/manage-your-recycling-obligations?lang=en'
+    )
+  })
+
+  test('takes a Welsh user back to Packaging in Welsh', () => {
+    expect(resolveBackLinkHref(mockRequest({ query: { lang: 'cy' } }))).toBe(
+      'https://localhost:7084/report-data?lang=cy'
     )
   })
 
   test('falls back to EPR packaging home when no safe previous page exists', () => {
     expect(resolveBackLinkHref(mockRequest())).toBe(
-      'https://localhost:7084/report-data'
+      'https://localhost:7084/report-data?lang=en'
     )
   })
 
@@ -140,7 +146,7 @@ describe('resolveBackLinkHref', () => {
           yar: request.yar
         })
       )
-    ).toBe('https://localhost:7084/report-data')
+    ).toBe('https://localhost:7084/report-data?lang=en')
   })
 
   test('keeps the external landing page as back after in-app navigation', () => {
@@ -184,7 +190,7 @@ describe('resolveBackLinkHref', () => {
           yar: request.yar
         })
       )
-    ).toBe(entryReferer)
+    ).toBe(`${entryReferer}?lang=en`)
   })
 
   test('falls back when navigation history lookup throws', () => {
@@ -217,7 +223,7 @@ describe('resolveBackLinkHref', () => {
     })
 
     expect(resolveBackLinkHref(request)).toBe(
-      'https://localhost:7084/report-data'
+      'https://localhost:7084/report-data?lang=en'
     )
   })
 
@@ -238,7 +244,7 @@ describe('resolveBackLinkHref', () => {
     })
 
     expect(resolveBackLinkHref(request)).toBe(
-      'https://localhost:7084/report-data'
+      'https://localhost:7084/report-data?lang=en'
     )
 
     vi.restoreAllMocks()
@@ -267,7 +273,7 @@ describe('resolveBackLinkHref', () => {
     })
 
     expect(resolveBackLinkHref(request)).toBe(
-      'https://localhost:7084/report-data'
+      'https://localhost:7084/report-data?lang=en'
     )
   })
 
@@ -283,7 +289,7 @@ describe('resolveBackLinkHref', () => {
     ])
 
     expect(resolveBackLinkHref(request)).toBe(
-      'https://localhost:7084/report-data'
+      'https://localhost:7084/report-data?lang=en'
     )
   })
 
@@ -299,7 +305,7 @@ describe('resolveBackLinkHref', () => {
     ])
 
     expect(resolveBackLinkHref(request)).toBe(
-      'https://localhost:7084/report-data'
+      'https://localhost:7084/report-data?lang=en'
     )
   })
 
@@ -315,7 +321,7 @@ describe('resolveBackLinkHref', () => {
     ])
 
     expect(resolveBackLinkHref(request)).toBe(
-      'https://localhost:7084/report-data'
+      'https://localhost:7084/report-data?lang=en'
     )
   })
 })

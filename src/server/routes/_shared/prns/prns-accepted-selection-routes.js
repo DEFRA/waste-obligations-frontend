@@ -12,6 +12,8 @@ import { materialI18nKey } from '#/server/routes/producer/compliance/certificate
 import { csoPrnsPath, producerPrnsPath } from './prns-paths.js'
 import { prnsCheckSelectionRouteOptions } from './prns-route-options.js'
 import { withQuery } from '#/server/common/helpers/paths.js'
+import { packagingLink } from '#/server/common/helpers/packaging-link.js'
+import { packagingPrnSearchUrl } from '#/server/common/helpers/packaging-prn-search-url.js'
 import {
   pickListQuery,
   getAcceptedPrnsFromSession
@@ -114,10 +116,11 @@ export function buildPrnsAcceptedSelectionRoute({
         // year accepted into as ?year=YYYY so it shows the same year.
         obligationsLink: config.get('features.manageObligations')
           ? withForwardedPrefix(request, paths.obligations(id, year))
-          : withQuery(
+          : packagingLink(
               config.get('eprPackaging.manageYourRecyclingObligationsUrl'),
-              { year }
-            )
+              { locale, year }
+            ),
+        prnSearchHref: packagingPrnSearchUrl(request, { year })
       })
     }
   }

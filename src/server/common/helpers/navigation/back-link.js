@@ -12,6 +12,8 @@ import {
   removeStoredNavigationPath,
   setStoredNavigationPreviousUrl
 } from './navigation-history-store.js'
+import { packagingLink } from '#/server/common/helpers/packaging-link.js'
+import { getLocale } from '#/server/common/helpers/i18n/get-locale.js'
 
 export function getCurrentRequestPath(request) {
   const path = request?.path ?? '/'
@@ -149,7 +151,7 @@ function formatBackLinkHref(request, pathOrUrl) {
   return null
 }
 
-export function resolveBackLinkHref(
+function resolveBackLinkTarget(
   request,
   { fallbackUrl = config.get('eprPackaging.homeUrl') } = {}
 ) {
@@ -178,6 +180,18 @@ export function resolveBackLinkHref(
   }
 
   return withForwardedPrefix(request, fallbackUrl)
+}
+
+/**
+ * Where Back goes. A link back to the Packaging service carries the user's
+ * language, so Packaging opens in the same one.
+ */
+export function resolveBackLinkHref(request, options) {
+  const href = resolveBackLinkTarget(request, options)
+
+  return isAbsoluteUrl(href)
+    ? packagingLink(href, { locale: getLocale(request) })
+    : href
 }
 
 export function shouldRecordNavigationHistory(request, response) {
