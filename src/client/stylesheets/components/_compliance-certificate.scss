@@ -58,7 +58,10 @@ $app-certificate-grid-row-gap: govuk-spacing(9);
   border-bottom: 4px solid #ca3535;
 }
 
-.app-certificate-table-scroll {
+// A wide table scrolls sideways inside its own box on smaller screens, so the
+// page itself stays the width of the screen.
+.app-certificate-table-scroll,
+.app-table-scroll {
   margin-bottom: 0;
 
   @include govuk-media-query($until: desktop) {

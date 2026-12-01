@@ -142,6 +142,24 @@ describe('prn routes', () => {
   describe('producer PRNs list', () => {
     const url = `/producer/${organisationId}/prns?year=2026`
 
+    test('puts the table in a labelled region that scrolls on its own, so a wide table does not widen the page', async () => {
+      const { load } = await import('cheerio')
+      const { result } = await injectAuthed(
+        server,
+        { method: 'GET', url },
+        authHeaders
+      )
+      const region = load(result)('.app-table-scroll')
+
+      expect(region).toHaveLength(1)
+      expect(region.attr('role')).toBe('region')
+      expect(region.attr('tabindex')).toBe('0')
+      expect(region.attr('aria-label')).toBe(
+        'A list of PRNs and PERNs to select from.'
+      )
+      expect(region.find('table')).toHaveLength(1)
+    })
+
     test('renders the awaiting-acceptance table for the organisation', async () => {
       vi.useFakeTimers()
       vi.setSystemTime(new Date('2026-06-01T12:00:00Z'))
