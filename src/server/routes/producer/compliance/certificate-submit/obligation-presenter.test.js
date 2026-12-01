@@ -324,6 +324,62 @@ describe('presentObligationsForCertificateSubmit page locale', () => {
       }
     })
   })
+  describe('a year the API returns nothing for, on the Manage Obligations table', () => {
+    // The PRN backend has no calculation for some years (past its last one),
+    // and the API then returns no obligations at all.
+    const present = (obligations) =>
+      presentObligationsForCertificateSubmit(obligations, {
+        dashWhenNoData: true,
+        missingAsNoDataYet: true
+      })
+
+    test('shows every material as no data yet, not glass as met', () => {
+      const { overallStatus, obligationsRows, glassRows } = present([])
+
+      expect(overallStatus).toBe('NoDataYet')
+      expect(obligationsRows.map((row) => row.material)).toEqual([
+        'Aluminium',
+        'GlassAggregate',
+        'Paper',
+        'Plastic',
+        'Steel',
+        'Wood',
+        'Totals'
+      ])
+      for (const row of [...obligationsRows, ...glassRows]) {
+        expect(row.status, row.material).toBe('NoDataYet')
+        expect(row.obligationToMeet, row.material).toBeNull()
+        expect(row.outstanding, row.material).toBeNull()
+        expect(row.awaitingAcceptance, row.material).toBe(0)
+        expect(row.accepted, row.material).toBe(0)
+      }
+    })
+
+    test('fills in only the materials the API left out', () => {
+      const { obligationsRows } = present([
+        {
+          material: 'Plastic',
+          recyclingTarget: 0.5,
+          tonnages: {
+            awaitingAcceptance: 1,
+            accepted: 2,
+            outstanding: 3,
+            obligated: 5
+          },
+          status: 'NotMet'
+        }
+      ])
+
+      const plastic = obligationsRows.find((row) => row.material === 'Plastic')
+      const steel = obligationsRows.find((row) => row.material === 'Steel')
+      expect(plastic).toMatchObject({ obligationToMeet: 5, status: 'NotMet' })
+      expect(steel).toMatchObject({
+        obligationToMeet: null,
+        status: 'NoDataYet'
+      })
+    })
+  })
+
   describe('a material with under one tonne of POM', () => {
     const zeroTonnages = {
       awaitingAcceptance: 0,

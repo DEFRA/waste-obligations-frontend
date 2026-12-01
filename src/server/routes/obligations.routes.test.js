@@ -684,6 +684,20 @@ describe('obligations routes', () => {
       expect(result).toContain('aria-hidden="true">-</span>')
     })
 
+    test('tags every material as No data yet when the API returns no obligations for the year', async () => {
+      getOrganisationObligationsMock.mockResolvedValue({ obligations: [] })
+
+      const { result } = await injectAuthed(
+        server,
+        { method: 'GET', url: producerUrl },
+        authHeaders
+      )
+
+      expect(result.match(/No data yet/g)).toHaveLength(10)
+      expect(result).not.toContain('govuk-tag--green')
+      expect(result).not.toContain('govuk-tag--red')
+    })
+
     test('shows the future year for a compliance scheme', async () => {
       const { result, statusCode } = await injectAuthed(
         server,
