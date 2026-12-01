@@ -189,9 +189,21 @@ function resolveBackLinkTarget(
 export function resolveBackLinkHref(request, options) {
   const href = resolveBackLinkTarget(request, options)
 
-  return isAbsoluteUrl(href)
+  return isPackagingUrl(href)
     ? packagingLink(href, { locale: getLocale(request) })
     : href
+}
+
+function isPackagingUrl(href) {
+  if (!isAbsoluteUrl(href)) {
+    return false
+  }
+
+  try {
+    return isAllowedExternalBackUrl(new URL(href))
+  } catch {
+    return false
+  }
 }
 
 export function shouldRecordNavigationHistory(request, response) {

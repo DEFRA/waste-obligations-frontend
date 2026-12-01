@@ -77,7 +77,6 @@ export function context(request) {
         'eprPackaging.manageYourRecyclingObligationsUrl'
       ),
       privacyUrl: config.get('eprPackaging.privacyUrl'),
-      searchPrnsUrl: `${config.get(EPR_PACKAGING_HOME_URL)}/view-awaiting-acceptance`,
       supportEmail: config.get('eprPackaging.supportEmail'),
       supportTelephone: config.get('eprPackaging.supportTelephone')
     },
