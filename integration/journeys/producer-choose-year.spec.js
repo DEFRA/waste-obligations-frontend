@@ -51,6 +51,46 @@ test.describe('Producer choose a year', () => {
     ).toBeVisible()
   })
 
+  test('Back on each year page follows the year rules, whichever page came before', async ({
+    page
+  }) => {
+    const year = INTEGRATION_OBLIGATION_YEAR
+    const chooseYearPath = `${producerObligationsPath()}/choose-year`
+    const chooseYearUrl = new RegExp(`${chooseYearPath}$`)
+    const backLink = page.getByRole('link', { name: 'Back', exact: true })
+    // Account home is the packaging service's own page, outside this service.
+    const accountHome = /^https?:\/\/[^/]+\/report-data$/
+
+    await visitAuthenticatedPath(page, chooseYearPath)
+    await expect(backLink).toHaveAttribute('href', accountHome)
+
+    await page.getByRole('radio', { name: '2025' }).check()
+    await page.getByRole('button', { name: 'Continue' }).click()
+    await expect(
+      page.getByRole('heading', {
+        name: 'Your certificate of compliance record for 2025',
+        level: 1
+      })
+    ).toBeVisible()
+
+    await backLink.click()
+    await expect(page).toHaveURL(chooseYearUrl)
+    await expect(backLink).toHaveAttribute('href', accountHome)
+
+    await page.getByRole('radio', { name: String(year) }).check()
+    await page.getByRole('button', { name: 'Continue' }).click()
+    await expect(
+      page.getByRole('heading', {
+        name: `Manage your ${year} recycling obligations`,
+        level: 1
+      })
+    ).toBeVisible()
+
+    await backLink.click()
+    await expect(page).toHaveURL(chooseYearUrl)
+    await expect(backLink).toHaveAttribute('href', accountHome)
+  })
+
   test('choosing 2025 shows the certificate of compliance record for 2025', async ({
     page
   }) => {

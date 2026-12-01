@@ -3,8 +3,10 @@ import { withForwardedPrefix } from '#/server/common/helpers/proxy/forwarded-pre
 import { obligationMaterialSlug } from '#/server/routes/_shared/obligations/obligation-materials.js'
 import {
   csoObligationMaterialPath,
+  csoObligationsChooseYearPath,
   csoObligationsPrnsCsvPath,
   producerObligationMaterialPath,
+  producerObligationsChooseYearPath,
   producerObligationsPrnsCsvPath
 } from '#/server/routes/_shared/obligations/obligations-paths.js'
 import {
@@ -100,4 +102,16 @@ export function buildDownloadPrnsPath(
     : csoObligationsPrnsCsvPath
 
   return withForwardedPrefix(request, csvPath(pathId, obligationYear))
+}
+
+/**
+ * The 'Choose a year' page for the organisation or scheme: where Back goes
+ * from a year's pages, whichever page the user saw before. Prefix-aware.
+ */
+export function buildChooseYearHref(request, { isProducer, pathId }) {
+  const chooseYearPath = isProducer
+    ? producerObligationsChooseYearPath
+    : csoObligationsChooseYearPath
+
+  return withForwardedPrefix(request, chooseYearPath(pathId))
 }

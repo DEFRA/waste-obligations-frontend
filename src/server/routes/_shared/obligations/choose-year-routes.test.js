@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
+import { config } from '#/config/config.js'
 import { buildObligationsChooseYearRoutes } from './choose-year-routes.js'
 import { producerObligationsParamsSchema } from './schema.js'
 import {
@@ -96,6 +97,21 @@ describe.each(journeys)(
       ])
       expect(model.yearItems.some((item) => item.checked)).toBe(false)
       expect(model.formErrors).toBeNull()
+    })
+
+    test('goes back to account home, on the page and on its error', () => {
+      const getH = buildH()
+      const postH = buildH()
+
+      getController.handler(buildRequest(), getH)
+      postController.handler(buildRequest({ obligationYear: '' }), postH)
+
+      expect(getH.view.mock.calls[0][1].backLink).toBe(
+        config.get('eprPackaging.homeUrl')
+      )
+      expect(postH.view.mock.calls[0][1].backLink).toBe(
+        config.get('eprPackaging.homeUrl')
+      )
     })
 
     test('POST keeps the chosen year, and GET then shows it selected', () => {
