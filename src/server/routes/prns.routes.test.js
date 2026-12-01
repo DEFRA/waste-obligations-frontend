@@ -3124,6 +3124,36 @@ describe('prn routes', () => {
       }
     })
 
+    test('links View recycling obligations to Azure in Welsh, for the year, when the CDP obligations page is disabled', async () => {
+      const previousManageObligationsFlag = config.get(
+        'features.manageObligations'
+      )
+      config.set('features.manageObligations', false)
+
+      try {
+        const { load } = await import('cheerio')
+        getPrnMock.mockResolvedValue(
+          buildPrn({ status: 'Rejected', obligationYear: 2026 })
+        )
+        const azureUrl = config.get(
+          'eprPackaging.manageYourRecyclingObligationsUrl'
+        )
+        const { result, statusCode } = await injectAuthed(
+          server,
+          { method: 'GET', url: `${prnPath}?year=2026&lang=cy` },
+          authHeaders
+        )
+        const $ = load(result)
+
+        expect(statusCode).toBe(statusCodes.ok)
+        expect($(`a.govuk-button[href^="${azureUrl}"]`).attr('href')).toBe(
+          `${azureUrl}?year=2026&lang=cy`
+        )
+      } finally {
+        config.set('features.manageObligations', previousManageObligationsFlag)
+      }
+    })
+
     test('links View recycling obligations to Azure when the CDP obligations page is disabled', async () => {
       const previousManageObligationsFlag = config.get(
         'features.manageObligations'
