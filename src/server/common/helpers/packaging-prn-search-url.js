@@ -4,6 +4,14 @@ import { getLocale } from '#/server/common/helpers/i18n/get-locale.js'
 
 const SEARCH_PAGE = 'view-awaiting-acceptance'
 
+function withoutTrailingSlashes(url) {
+  let end = url.length
+  while (end > 0 && url[end - 1] === '/') {
+    end--
+  }
+  return url.slice(0, end)
+}
+
 function currentPageUrl(request) {
   try {
     return absoluteServiceUrl(
@@ -27,7 +35,7 @@ function currentPageUrl(request) {
  * @returns {string}
  */
 export function packagingPrnSearchUrl(request, { year } = {}) {
-  const homeUrl = config.get('eprPackaging.homeUrl').replace(/\/+$/, '')
+  const homeUrl = withoutTrailingSlashes(config.get('eprPackaging.homeUrl'))
   const url = new URL(`${homeUrl}/${SEARCH_PAGE}`)
 
   if (year) {

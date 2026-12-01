@@ -95,7 +95,10 @@ describe('packagingPrnSearchUrl', () => {
   })
 
   test('copes with a trailing slash on the Packaging home URL', () => {
-    config.set('eprPackaging.homeUrl', 'https://packaging.example/report-data/')
+    config.set(
+      'eprPackaging.homeUrl',
+      'https://packaging.example/report-data//'
+    )
 
     expect(packagingPrnSearchUrl(buildRequest())).toMatch(
       /^https:\/\/packaging\.example\/report-data\/view-awaiting-acceptance\?/
