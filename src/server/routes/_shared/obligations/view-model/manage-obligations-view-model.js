@@ -4,6 +4,7 @@ import {
   isFutureYearWindow
 } from '#/server/common/helpers/compliance-year.js'
 import { getLocale } from '#/server/common/helpers/i18n/get-locale.js'
+import { packagingPrnSearchUrl } from '#/server/common/helpers/packaging-prn-search-url.js'
 import {
   isApprovedOrDelegatedUser,
   isBasicUser
@@ -148,6 +149,7 @@ export function buildManageObligationsViewModel({
     glassTableRows,
     acceptRejectPath: buildAcceptRejectPath(request, routeContext),
     downloadPrnsPath: buildDownloadPrnsPath(request, routeContext),
+    prnSearchHref: packagingPrnSearchUrl(request, { year: obligationYear }),
     submitCertificatePath: buildSubmitCertificatePath(request, routeContext),
     ...buildPageLinks(request, pathId, isProducer, obligationYear),
     submittedDeclaration,

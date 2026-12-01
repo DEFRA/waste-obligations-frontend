@@ -1,4 +1,5 @@
 import { getLocale } from '#/server/common/helpers/i18n/get-locale.js'
+import { packagingPrnSearchUrl } from '#/server/common/helpers/packaging-prn-search-url.js'
 import { withForwardedPrefix } from '#/server/common/helpers/proxy/forwarded-prefix.js'
 import { renderValidationFailAction } from '#/server/common/helpers/validation-fail-action.js'
 import { getRegulatorDetails } from '#/server/routes/_shared/compliance/regulator.js'
@@ -48,6 +49,8 @@ export function buildComplianceRecordRoute({
       return h.view(COMPLIANCE_RECORD_VIEW, {
         year: COMPLIANCE_RECORD_YEAR,
         downloadPrnsHref: withForwardedPrefix(request, downloadPrnsPath(id)),
+        // No year: Packaging sends 2025 to its compliance certificate page, not the search
+        prnSearchHref: packagingPrnSearchUrl(request),
         isProducer,
         regulatorName: regulator.name,
         isWales: businessCountry === WALES,
