@@ -21,7 +21,12 @@ export const loggerOptions = {
   enabled: logConfig.enabled,
   ignorePaths: ['/health', '/health/all'],
   redact: {
-    paths: logConfig.redact,
+    paths: [
+      ...logConfig.redact,
+      'req.query',
+      'req.headers.referer',
+      'req.headers.referrer'
+    ],
     remove: true
   },
   level: logConfig.level,

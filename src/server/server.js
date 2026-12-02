@@ -12,6 +12,7 @@ import { setupProxy } from './common/helpers/proxy/setup-proxy.js'
 import { requestTracing } from './plugins/request-tracing.js'
 import { loadTestRequestContext } from './plugins/load-test-request-context.js'
 import { requestLogger } from './plugins/request-logger.js'
+import { requestRouteReference } from './plugins/request-route-reference.js'
 import { sessionCache } from './plugins/session-cache.js'
 import { apiServices } from './plugins/api-services.js'
 import { redisServices } from './plugins/redis-services.js'
@@ -85,6 +86,7 @@ export async function createServer({
 
   await server.register([
     requestLogger,
+    requestRouteReference,
     requestTracing,
     loadTestRequestContext,
     metrics,
