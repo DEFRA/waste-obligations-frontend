@@ -114,6 +114,20 @@ describe.each(journeys)(
       )
     })
 
+    test('goes back to account home without the reverse-proxy prefix, as it is another service', () => {
+      const h = buildH()
+      const request = {
+        ...buildRequest(),
+        headers: { 'x-forwarded-prefix': '/manage-recycling-obligations' }
+      }
+
+      getController.handler(request, h)
+
+      expect(h.view.mock.calls[0][1].backLink).toBe(
+        config.get('eprPackaging.homeUrl')
+      )
+    })
+
     test('POST keeps the chosen year, and GET then shows it selected', () => {
       const session = new Map()
 
