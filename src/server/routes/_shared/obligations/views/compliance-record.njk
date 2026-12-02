@@ -26,7 +26,7 @@
         <div class="app-obligations-card__body">
           <h2 class="govuk-heading-m">{{ p.t('prnsHeading', { year: year }) }}</h2>
           <p class="govuk-body">
-            <a class="govuk-link govuk-link--no-visited-state" href="#">{{ p.t('viewLink', { year: year }) }}</a>
+            <a class="govuk-link govuk-link--no-visited-state" href="{{ prnSearchHref }}">{{ p.t('viewLink', { year: year }) }}</a>
           </p>
           <p class="govuk-body">
             <a class="govuk-link govuk-link--no-visited-state" href="{{ downloadPrnsHref }}">{{ p.t('downloadLink', { year: year }) }}</a>

@@ -103,6 +103,20 @@ describe('resolveBackLinkHref', () => {
     )
   })
 
+  test('adds no language to an address outside Packaging', () => {
+    expect(
+      resolveBackLinkHref(mockRequest(), {
+        fallbackUrl: 'https://elsewhere.example/page'
+      })
+    ).toBe('https://elsewhere.example/page')
+  })
+
+  test('takes a Welsh user back to Packaging in Welsh', () => {
+    expect(resolveBackLinkHref(mockRequest({ query: { lang: 'cy' } }))).toBe(
+      'https://localhost:7084/report-data?lang=cy'
+    )
+  })
+
   test('falls back to EPR packaging home when no safe previous page exists', () => {
     expect(resolveBackLinkHref(mockRequest())).toBe(
       'https://localhost:7084/report-data'

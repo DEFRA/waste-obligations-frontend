@@ -684,6 +684,20 @@ describe('obligations routes', () => {
       expect(result).toContain('aria-hidden="true">-</span>')
     })
 
+    test('tags every material as No data yet when the API returns no obligations for the year', async () => {
+      getOrganisationObligationsMock.mockResolvedValue({ obligations: [] })
+
+      const { result } = await injectAuthed(
+        server,
+        { method: 'GET', url: producerUrl },
+        authHeaders
+      )
+
+      expect(result.match(/No data yet/g)).toHaveLength(10)
+      expect(result).not.toContain('govuk-tag--green')
+      expect(result).not.toContain('govuk-tag--red')
+    })
+
     test('shows the future year for a compliance scheme', async () => {
       const { result, statusCode } = await injectAuthed(
         server,
@@ -1276,6 +1290,99 @@ describe('obligations routes', () => {
 
       expect(statusCode).toBe(statusCodes.forbidden)
     })
+  })
+
+  describe('links to the Packaging PRN and PERN search', () => {
+    let previousAllowedHosts
+
+    beforeAll(() => {
+      previousAllowedHosts = config.get('auth.azureAdB2c.allowedHosts')
+      config.set('auth.azureAdB2c.allowedHosts', ['localhost'])
+    })
+
+    afterAll(() => {
+      config.set('auth.azureAdB2c.allowedHosts', previousAllowedHosts)
+    })
+
+    function linkHref(html, text) {
+      const escaped = text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+      const match = html.match(
+        new RegExp(`<a [^>]*href="([^"]*)"[^>]*>\\s*${escaped}\\s*</a>`)
+      )
+      return match?.[1]?.replaceAll('&amp;', '&')
+    }
+
+    test.each([
+      [
+        'producer Manage Obligations page',
+        `/producer/${organisationId}/obligations?year=${currentYear}`,
+        'View all PRNs and PERNs',
+        { year: `${currentYear}` }
+      ],
+      [
+        'scheme Manage Obligations page',
+        `/cso/${schemeId}/obligations?year=${currentYear}`,
+        'View all PRNs and PERNs',
+        { year: `${currentYear}` }
+      ],
+      [
+        'producer 2025 certificate record',
+        `/producer/${organisationId}/obligations/compliance-record`,
+        'View PRNs and PERNs issued in 2025',
+        {}
+      ],
+      [
+        'scheme 2025 statement record',
+        `/cso/${schemeId}/obligations/compliance-record`,
+        'View PRNs and PERNs issued in 2025',
+        {}
+      ],
+      [
+        'producer Manage Obligations page in Welsh',
+        `/producer/${organisationId}/obligations?year=${currentYear}&lang=cy`,
+        'Gweld yr holl PERNs a PRNs',
+        { year: `${currentYear}`, lang: 'cy' }
+      ],
+      [
+        'producer 2025 certificate record in Welsh',
+        `/producer/${organisationId}/obligations/compliance-record?lang=cy`,
+        'Gweld PRNs a PERNs a roddwyd yn 2025',
+        { lang: 'cy' }
+      ],
+      [
+        'scheme Manage Obligations page in Welsh',
+        `/cso/${schemeId}/obligations?year=${currentYear}&lang=cy`,
+        'Gweld yr holl PERNs a PRNs',
+        { year: `${currentYear}`, lang: 'cy' }
+      ],
+      [
+        'scheme 2025 statement record in Welsh',
+        `/cso/${schemeId}/obligations/compliance-record?lang=cy`,
+        'Gweld PRNs a PERNs a roddwyd yn 2025',
+        { lang: 'cy' }
+      ]
+    ])(
+      'the %s links to the search, with the way back to it',
+      async (_label, url, text, expectedParams) => {
+        const { result, statusCode } = await injectAuthed(
+          server,
+          { method: 'GET', url, headers: { host: 'localhost:3000' } },
+          authHeaders
+        )
+
+        expect(statusCode).toBe(statusCodes.ok)
+        const href = new URL(linkHref(result, text))
+        const { returnUrl, ...params } = Object.fromEntries(href.searchParams)
+        const back = new URL(returnUrl)
+
+        expect(`${href.origin}${href.pathname}`).toBe(
+          'https://localhost:7084/report-data/view-awaiting-acceptance'
+        )
+        expect(params).toEqual(expectedParams)
+        expect(back.origin).toBe('http://localhost:3000')
+        expect(`${back.pathname}${back.search}`).toBe(url)
+      }
+    )
   })
 
   describe('producer obligations home alternative content', () => {

@@ -230,11 +230,54 @@ function deriveOverallStatus(rows) {
   return 'NoDataYet'
 }
 
+// Every material the PRN backend reports for a year it has calculated.
+const OBLIGATION_MATERIALS = [
+  'Aluminium',
+  'Glass',
+  'GlassRemelt',
+  'Paper',
+  'Plastic',
+  'Steel',
+  'Wood'
+]
+
+/**
+ * A material the API left out (it returns nothing for a year the PRN backend
+ * has no calculation for) has no data yet, as the backend reports it for a year
+ * it hasn't calculated, rather than being met with nothing to meet.
+ */
+function withMissingMaterialsAsNoDataYet(list) {
+  const present = new Set(list.map((obligation) => obligation.material))
+
+  return [
+    ...list,
+    ...OBLIGATION_MATERIALS.filter((material) => !present.has(material)).map(
+      (material) => ({
+        material,
+        tonnages: {
+          awaitingAcceptance: 0,
+          accepted: 0,
+          obligated: null,
+          outstanding: null
+        },
+        status: 'NoDataYet'
+      })
+    )
+  ]
+}
+
 export function presentObligationsForCertificateSubmit(
   obligations,
-  { locale = 'en', pageLocaleBase = null, dashWhenNoData = false } = {}
+  {
+    locale = 'en',
+    pageLocaleBase = null,
+    dashWhenNoData = false,
+    missingAsNoDataYet = false
+  } = {}
 ) {
-  const list = obligations ?? []
+  const list = missingAsNoDataYet
+    ? withMissingMaterialsAsNoDataYet(obligations ?? [])
+    : (obligations ?? [])
   const sumOptions = { dashWhenNoData }
 
   const glassDataRows = GLASS_BREAKDOWN_MATERIALS.map((material) =>

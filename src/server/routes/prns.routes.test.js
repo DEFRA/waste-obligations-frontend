@@ -142,6 +142,24 @@ describe('prn routes', () => {
   describe('producer PRNs list', () => {
     const url = `/producer/${organisationId}/prns?year=2026`
 
+    test('puts the table in a labelled region that scrolls on its own, so a wide table does not widen the page', async () => {
+      const { load } = await import('cheerio')
+      const { result } = await injectAuthed(
+        server,
+        { method: 'GET', url },
+        authHeaders
+      )
+      const region = load(result)('.app-table-scroll')
+
+      expect(region).toHaveLength(1)
+      expect(region.attr('role')).toBe('region')
+      expect(region.attr('tabindex')).toBe('0')
+      expect(region.attr('aria-label')).toBe(
+        'A list of PRNs and PERNs to select from.'
+      )
+      expect(region.find('table')).toHaveLength(1)
+    })
+
     test('renders the awaiting-acceptance table for the organisation', async () => {
       vi.useFakeTimers()
       vi.setSystemTime(new Date('2026-06-01T12:00:00Z'))
@@ -3124,6 +3142,36 @@ describe('prn routes', () => {
       }
     })
 
+    test('links View recycling obligations to Azure in Welsh, for the year, when the CDP obligations page is disabled', async () => {
+      const previousManageObligationsFlag = config.get(
+        'features.manageObligations'
+      )
+      config.set('features.manageObligations', false)
+
+      try {
+        const { load } = await import('cheerio')
+        getPrnMock.mockResolvedValue(
+          buildPrn({ status: 'Rejected', obligationYear: 2026 })
+        )
+        const azureUrl = config.get(
+          'eprPackaging.manageYourRecyclingObligationsUrl'
+        )
+        const { result, statusCode } = await injectAuthed(
+          server,
+          { method: 'GET', url: `${prnPath}?year=2026&lang=cy` },
+          authHeaders
+        )
+        const $ = load(result)
+
+        expect(statusCode).toBe(statusCodes.ok)
+        expect($(`a.govuk-button[href^="${azureUrl}"]`).attr('href')).toBe(
+          `${azureUrl}?year=2026&lang=cy`
+        )
+      } finally {
+        config.set('features.manageObligations', previousManageObligationsFlag)
+      }
+    })
+
     test('links View recycling obligations to Azure when the CDP obligations page is disabled', async () => {
       const previousManageObligationsFlag = config.get(
         'features.manageObligations'
@@ -3153,7 +3201,7 @@ describe('prn routes', () => {
 
         expect(statusCode).toBe(statusCodes.ok)
         expect(obligations.attr('href')).toBe(
-          config.get('eprPackaging.manageYourRecyclingObligationsUrl')
+          `${config.get('eprPackaging.manageYourRecyclingObligationsUrl')}?year=2026`
         )
         expect(
           getNonPrefixedServiceLinkHrefs(result, FORWARDED_PREFIX)
@@ -3879,12 +3927,20 @@ describe('prn routes', () => {
         /40 tonnes<\/p>\s*<p[^>]*>accepted towards your recycling obligation for steel</
       )
       // AC4: CDP has no search page yet, so this goes to the Azure one,
-      // unfiltered.
-      expect(confirmation.result).toMatch(
-        new RegExp(
-          `<a class="govuk-link" href="${config.get('eprPackaging.homeUrl')}/view-awaiting-acceptance">\\s*Search PRNs and PERNs\\s*</a>`
-        )
+      // unfiltered, for the year, with the way back.
+      const search = new URL(
+        confirmation.result
+          .match(
+            /<a class="govuk-link" href="([^"]*)">\s*Search PRNs and PERNs\s*<\/a>/
+          )[1]
+          .replaceAll('&amp;', '&')
       )
+      expect(`${search.origin}${search.pathname}`).toBe(
+        `${config.get('eprPackaging.homeUrl')}/view-awaiting-acceptance`
+      )
+      expect(search.searchParams.get('year')).toBe('2026')
+      expect(search.searchParams.has('lang')).toBe(false)
+      expect(search.searchParams.has('filterBy')).toBe(false)
 
       // The language switcher reloads the same page with ?lang=cy, so the
       // confirmation must survive a second render.

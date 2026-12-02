@@ -1441,7 +1441,9 @@ describe('compliance routes', () => {
     )
     expect(result).toEqual(
       expect.stringContaining(
-        'href="https://localhost:7084/report-data/manage-your-recycling-obligations"'
+        'href="https://localhost:7084/report-data/manage-your-recycling-obligations?year=' +
+          currentYear +
+          '"'
       )
     )
     expect(result).toEqual(expect.stringContaining('>Cancel</a>'))
@@ -1919,7 +1921,9 @@ describe('compliance routes', () => {
 
         expect(statusCode).toBe(statusCodes.ok)
         expect(result).toEqual(
-          expect.stringContaining(`href="${azureManageObligationsUrl}"`)
+          expect.stringContaining(
+            `href="${azureManageObligationsUrl}?year=${currentYear}"`
+          )
         )
         expect(result).not.toEqual(
           expect.stringContaining(`href="${obligationsPath()}"`)

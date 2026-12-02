@@ -91,9 +91,9 @@ describe('buildCertificateSubmitViewModel', () => {
 
     expect(model).toMatchObject({
       year: 2026,
-      manageObligationsHref: config.get(
+      manageObligationsHref: `${config.get(
         'eprPackaging.manageYourRecyclingObligationsUrl'
-      ),
+      )}?year=2026`,
       pageTitle: 'Check and submit your certificate of compliance',
       nameOnAccount: 'Jane Doe',
       fullNameInput: '',

@@ -88,6 +88,6 @@ describe('manageObligationsHref', () => {
           year: 2026
         }
       )
-    ).toBe(AZURE_MANAGE_OBLIGATIONS_URL)
+    ).toBe(`${AZURE_MANAGE_OBLIGATIONS_URL}?year=2026`)
   })
 })

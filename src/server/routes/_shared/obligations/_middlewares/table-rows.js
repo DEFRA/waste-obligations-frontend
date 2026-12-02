@@ -140,7 +140,8 @@ export function buildObligationTables(
     {
       locale,
       pageLocaleBase,
-      dashWhenNoData: true
+      dashWhenNoData: true,
+      missingAsNoDataYet: true
     }
   )
 

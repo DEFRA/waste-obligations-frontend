@@ -2,6 +2,7 @@ import { config } from '#/config/config.js'
 import { getLocale } from '#/server/common/helpers/i18n/get-locale.js'
 import { appendLangQuery } from '#/server/common/helpers/i18n/locale-url.js'
 import { withForwardedPrefix } from '#/server/common/helpers/proxy/forwarded-prefix.js'
+import { packagingLink } from '#/server/common/helpers/packaging-link.js'
 
 import {
   csoObligationsHomePath,
@@ -23,7 +24,10 @@ import {
  */
 export function manageObligationsHref(request, { userType, id, year }) {
   if (!config.get('features.manageObligations')) {
-    return config.get('eprPackaging.manageYourRecyclingObligationsUrl')
+    return packagingLink(
+      config.get('eprPackaging.manageYourRecyclingObligationsUrl'),
+      { locale: getLocale(request), year }
+    )
   }
 
   const path =

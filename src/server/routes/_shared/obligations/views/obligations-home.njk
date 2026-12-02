@@ -150,7 +150,7 @@
                 </p>
                 {% endif %}
                 <p class="govuk-body">
-                  <a class="govuk-link govuk-link--no-visited-state" href="#">{{ p.t('searchLink') }}</a>
+                  <a class="govuk-link govuk-link--no-visited-state" href="{{ prnSearchHref }}">{{ p.t('searchLink') }}</a>
                 </p>
                 <p class="govuk-body">
                   <a class="govuk-link govuk-link--no-visited-state" href="{{ downloadPrnsPath }}">{{ p.t('downloadLink', { year: obligationYear }) }}</a>

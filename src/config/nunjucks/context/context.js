@@ -14,6 +14,7 @@ import { buildNavigation } from './build-navigation.js'
 import { resolveBackLinkHref } from '#/server/common/helpers/navigation/back-link.js'
 import { createLogger } from '#/server/common/helpers/logging/logger.js'
 import { getLocale } from '#/server/common/helpers/i18n/get-locale.js'
+import { packagingLink } from '#/server/common/helpers/packaging-link.js'
 import {
   getAnalyticsCookiePath,
   withForwardedPrefix
@@ -63,16 +64,19 @@ export function context(request) {
     googleAnalyticsMeasurementId,
     locale: getLocale(request),
     serviceName: config.get('serviceName'),
-    serviceUrl: config.get(EPR_PACKAGING_HOME_URL),
+    serviceUrl: packagingLink(config.get(EPR_PACKAGING_HOME_URL), {
+      locale: getLocale(request)
+    }),
     eprPackaging: {
-      homeUrl: config.get(EPR_PACKAGING_HOME_URL),
+      homeUrl: packagingLink(config.get(EPR_PACKAGING_HOME_URL), {
+        locale: getLocale(request)
+      }),
       accessibilityUrl: config.get('eprPackaging.accessibilityUrl'),
       feedbackUrl: config.get('eprPackaging.feedbackUrl'),
       manageYourRecyclingObligationsUrl: config.get(
         'eprPackaging.manageYourRecyclingObligationsUrl'
       ),
       privacyUrl: config.get('eprPackaging.privacyUrl'),
-      searchPrnsUrl: `${config.get(EPR_PACKAGING_HOME_URL)}/view-awaiting-acceptance`,
       supportEmail: config.get('eprPackaging.supportEmail'),
       supportTelephone: config.get('eprPackaging.supportTelephone')
     },

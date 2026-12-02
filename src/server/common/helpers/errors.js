@@ -1,7 +1,7 @@
 import { config } from '#/config/config.js'
 import { paths } from '#/config/paths.js'
 import { logAzureAdB2cAuthFailure } from '#/server/auth/azure-ad-b2c.js'
-import { appendLangQuery } from '#/server/common/helpers/i18n/locale-url.js'
+import { packagingLink } from '#/server/common/helpers/packaging-link.js'
 import { getLocale } from '#/server/common/helpers/i18n/get-locale.js'
 import {
   logApplicationError,
@@ -100,7 +100,7 @@ export function catchAll(request, h) {
       heading: error.heading,
       message: error.message,
       statusCode: error.statusCode,
-      homeUrl: appendLangQuery(config.get('eprPackaging.homeUrl'), locale)
+      homeUrl: packagingLink(config.get('eprPackaging.homeUrl'), { locale })
     })
     .code(statusCode)
 }
