@@ -3,6 +3,7 @@
 {% set buttonGroupClass = ("prn" if isPrn else "pern") ~ "-buttons govuk-button-group" %}
 
 {%if isStatusEditable%}
+  {% if canAcceptOrReject %}
   <div class="{{buttonGroupClass}}">
       {{ govukButton({
           text: p.t("acceptThisPrn") if isPrn else p.t("acceptThisPern"),
@@ -14,6 +15,7 @@
           href: gotoPrnConfirmReject
       })}}
     </div>
+  {% endif %}
     {{ downloadPdfButton({
         text: downloadText,
         attributes: downloadAttributes

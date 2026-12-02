@@ -1,6 +1,9 @@
 import { renderValidationFailAction } from '#/server/common/helpers/validation-fail-action.js'
 import { currentOrganisation } from '#/server/common/routes/middleware/current-organisation.js'
-import { approvedUser } from '#/server/common/routes/middleware/approved-user.js'
+import {
+  allUsers,
+  approvedUser
+} from '#/server/common/routes/middleware/approved-user.js'
 import { currentComplianceScheme } from '#/server/routes/_shared/compliance/_middlewares/current-compliance-scheme.js'
 import {
   prnsParamsSchema,
@@ -9,6 +12,19 @@ import {
   prnIdParamsSchema
 } from './schema.js'
 
+// Viewing notes is open to basic users too; accepting and rejecting them is not.
+// A page shows the accept and reject options unless its access check let in a
+// user who can only view (allUsers sets request.pre.approvedUser to false).
+export function canAcceptOrRejectPrns(request) {
+  return request.pre?.approvedUser !== false
+}
+
+export function viewSinglePrn(...handlers) {
+  return [currentOrganisation, allUsers, ...handlers]
+}
+export function viewProducerPrns(...handlers) {
+  return [currentOrganisation, allUsers, ...handlers]
+}
 export function singlePrn(...handlers) {
   return [currentOrganisation, approvedUser, ...handlers]
 }
@@ -19,6 +35,12 @@ export function selectProducerPrns(...handlers) {
 // CSO routes carry `{schemeId}` in the path, not `{organisationId}`, so they
 // authorise access via the compliance scheme the user operates rather than a
 // direct organisation enrolment.
+export function viewSingleSchemePrn(...handlers) {
+  return [currentComplianceScheme, allUsers, ...handlers]
+}
+export function viewSchemePrns(...handlers) {
+  return [currentComplianceScheme, allUsers, ...handlers]
+}
 export function singleSchemePrn(...handlers) {
   return [currentComplianceScheme, approvedUser, ...handlers]
 }

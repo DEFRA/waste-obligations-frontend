@@ -19,8 +19,9 @@ import {
 } from '#/server/routes/_shared/prns/available-acceptance-years.js'
 import { now } from '#/server/common/helpers/clock.js'
 import {
-  singlePrn,
-  prnRouteOptions
+  viewSinglePrn,
+  prnRouteOptions,
+  canAcceptOrRejectPrns
 } from '#/server/routes/_shared/prns/prns-route-options.js'
 import * as complianceMiddlewares from '#/server/routes/_shared/compliance/_middlewares/index.js'
 import * as producerPrnMiddlewares from '#/server/routes/producer/_middlewares/index.js'
@@ -35,7 +36,7 @@ export const prnSingleController = {
   path: '/producer/{organisationId}/prns/{prnId}',
   options: {
     ...prnRouteOptions,
-    pre: singlePrn(
+    pre: viewSinglePrn(
       complianceMiddlewares.organisation,
       producerPrnMiddlewares.prn
     )
@@ -64,6 +65,7 @@ export const prnSingleController = {
       year,
       prn,
       isStatusEditable: isPrnStatusEditable(prn),
+      canAcceptOrReject: canAcceptOrRejectPrns(request),
       isAcceptanceConfirmation,
       isRejectionConfirmation,
       tonnageInWords: digitsAsWords(prn?.tonnage),
