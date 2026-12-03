@@ -3,6 +3,7 @@ import { packagingPrnSearchUrl } from '#/server/common/helpers/packaging-prn-sea
 import { withForwardedPrefix } from '#/server/common/helpers/proxy/forwarded-prefix.js'
 import { renderValidationFailAction } from '#/server/common/helpers/validation-fail-action.js'
 import { getRegulatorDetails } from '#/server/routes/_shared/compliance/regulator.js'
+import { buildChooseYearHref } from './_middlewares/page-links.js'
 import { COMPLIANCE_RECORD_YEAR } from './selectable-years.js'
 
 const WALES = 'GB-WLS'
@@ -51,6 +52,7 @@ export function buildComplianceRecordRoute({
         downloadPrnsHref: withForwardedPrefix(request, downloadPrnsPath(id)),
         // No year: Packaging sends 2025 to its compliance certificate page, not the search
         prnSearchHref: packagingPrnSearchUrl(request),
+        backLink: buildChooseYearHref(request, { isProducer, pathId: id }),
         isProducer,
         regulatorName: regulator.name,
         isWales: businessCountry === WALES,

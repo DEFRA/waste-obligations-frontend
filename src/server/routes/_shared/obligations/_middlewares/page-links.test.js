@@ -3,6 +3,7 @@ import { describe, test, expect, beforeEach, afterEach } from 'vitest'
 import { config } from '#/config/config.js'
 import {
   buildAcceptRejectPath,
+  buildChooseYearHref,
   buildDownloadPrnsPath,
   buildMaterialHref,
   buildOrganisationFields,
@@ -170,6 +171,20 @@ describe('buildDownloadPrnsPath', () => {
   test('links a scheme to its CSV for the year, with the forwarded prefix', () => {
     expect(buildDownloadPrnsPath(proxiedRequest, csoContext)).toBe(
       `${PREFIX}/cso/scheme-1/obligations/prns.csv?year=2026`
+    )
+  })
+})
+
+describe('buildChooseYearHref', () => {
+  test("links a producer to its 'Choose a year' page", () => {
+    expect(buildChooseYearHref(plainRequest, producerContext)).toBe(
+      '/producer/org-1/obligations/choose-year'
+    )
+  })
+
+  test("links a scheme to its 'Choose a year' page, with the forwarded prefix", () => {
+    expect(buildChooseYearHref(proxiedRequest, csoContext)).toBe(
+      `${PREFIX}/cso/scheme-1/obligations/choose-year`
     )
   })
 })

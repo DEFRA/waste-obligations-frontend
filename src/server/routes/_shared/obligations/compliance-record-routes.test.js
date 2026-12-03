@@ -63,6 +63,18 @@ describe('buildComplianceRecordRoute', () => {
     expect(model.downloadPrnsHref).toBe(`/producer/${id}/csv`)
   })
 
+  test("goes back to the producer's 'Choose a year' page", () => {
+    const [, model] = render(build(true))
+
+    expect(model.backLink).toBe(`/producer/${id}/obligations/choose-year`)
+  })
+
+  test("goes back to the scheme's 'Choose a year' page", () => {
+    const [, model] = render(build(false))
+
+    expect(model.backLink).toBe(`/cso/${id}/obligations/choose-year`)
+  })
+
   test('marks the page as the scheme version for a compliance scheme', () => {
     const [, model] = render(build(false))
 

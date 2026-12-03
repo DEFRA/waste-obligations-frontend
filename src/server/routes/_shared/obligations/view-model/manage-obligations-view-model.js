@@ -4,6 +4,7 @@ import {
   isFutureYearWindow
 } from '#/server/common/helpers/compliance-year.js'
 import { getLocale } from '#/server/common/helpers/i18n/get-locale.js'
+import { resolvePackagingEntryBackLink } from '#/server/common/helpers/navigation/back-link.js'
 import { packagingPrnSearchUrl } from '#/server/common/helpers/packaging-prn-search-url.js'
 import {
   isApprovedOrDelegatedUser,
@@ -15,6 +16,7 @@ import {
   DEFAULT_GLASS_REMELT_TARGET_PERCENT,
   PAGE_LOCALE_BASE,
   buildAcceptRejectPath,
+  buildChooseYearHref,
   buildDeadlineStatus,
   buildDownloadPrnsPath,
   buildMaterialHref,
@@ -150,6 +152,11 @@ export function buildManageObligationsViewModel({
     acceptRejectPath: buildAcceptRejectPath(request, routeContext),
     downloadPrnsPath: buildDownloadPrnsPath(request, routeContext),
     prnSearchHref: packagingPrnSearchUrl(request, { year: obligationYear }),
+    // Back goes to Choose a year whichever page the user saw before, except
+    // for a user who came straight from Packaging: they return to account home.
+    backLink:
+      resolvePackagingEntryBackLink(request) ??
+      buildChooseYearHref(request, routeContext),
     submitCertificatePath: buildSubmitCertificatePath(request, routeContext),
     ...buildPageLinks(request, pathId, isProducer, obligationYear),
     submittedDeclaration,

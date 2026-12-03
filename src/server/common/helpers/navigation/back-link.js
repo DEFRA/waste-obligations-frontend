@@ -15,6 +15,8 @@ import {
 import { packagingLink } from '#/server/common/helpers/packaging-link.js'
 import { getLocale } from '#/server/common/helpers/i18n/get-locale.js'
 
+const PACKAGING_HOME_URL_CONFIG_KEY = 'eprPackaging.homeUrl'
+
 export function getCurrentRequestPath(request) {
   const path = request?.path ?? '/'
   const search = request?.url?.search ?? ''
@@ -80,7 +82,7 @@ function removeForwardedPrefix(request, path) {
 
 function isAllowedExternalBackUrl(candidateUrl) {
   const allowedUrls = [
-    config.get('eprPackaging.homeUrl'),
+    config.get(PACKAGING_HOME_URL_CONFIG_KEY),
     config.get('eprPackaging.manageYourRecyclingObligationsUrl'),
     config.get('eprPackaging.manageAccountUrl')
   ].filter(Boolean)
@@ -153,7 +155,7 @@ function formatBackLinkHref(request, pathOrUrl) {
 
 function resolveBackLinkTarget(
   request,
-  { fallbackUrl = config.get('eprPackaging.homeUrl') } = {}
+  { fallbackUrl = config.get(PACKAGING_HOME_URL_CONFIG_KEY) } = {}
 ) {
   const currentPath = getCurrentRequestPath(request)
   const { previousUrl, currentInHistory } = getNavigationHistoryStateSafe(
@@ -192,6 +194,46 @@ export function resolveBackLinkHref(request, options) {
   return isPackagingUrl(href)
     ? packagingLink(href, { locale: getLocale(request) })
     : href
+}
+
+/**
+ * Account home, when this request came from the Packaging service. Browsers
+ * send only the origin of another site as the referrer, so the exact Packaging
+ * page is not known: account home is where Back goes. Null when the request
+ * came from anywhere else, including this service's own pages under the
+ * forwarded prefix.
+ *
+ * @param {object} request
+ * @returns {string | null}
+ */
+export function resolvePackagingEntryBackLink(request) {
+  const referer = getRefererUrl(request)
+  const homeUrl = config.get(PACKAGING_HOME_URL_CONFIG_KEY)
+
+  if (!referer) {
+    return null
+  }
+
+  try {
+    if (referer.origin !== new URL(homeUrl).origin) {
+      return null
+    }
+  } catch {
+    return null
+  }
+
+  // Behind a path prefix this service can share Packaging's host, and its own
+  // pages then send a same-origin referrer under that prefix.
+  const prefix = getForwardedPrefix(request)
+
+  if (
+    prefix &&
+    (referer.pathname === prefix || referer.pathname.startsWith(`${prefix}/`))
+  ) {
+    return null
+  }
+
+  return packagingLink(homeUrl, { locale: getLocale(request) })
 }
 
 function isPackagingUrl(href) {
