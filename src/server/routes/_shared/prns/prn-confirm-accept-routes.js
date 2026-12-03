@@ -2,9 +2,11 @@ import { now } from '#/server/common/helpers/clock.js'
 import { withQuery } from '#/server/common/helpers/paths.js'
 import { withForwardedPrefix } from '#/server/common/helpers/proxy/forwarded-prefix.js'
 import { prnRouteOptions } from './prns-route-options.js'
-import { isPrnStatusEditable } from './prn-status.js'
 import { submitPrnStatusUpdate } from './prn-status-update.js'
-import { resolveAvailableAcceptanceYears } from './available-acceptance-years.js'
+import {
+  isPrnActionable,
+  resolveAvailableAcceptanceYears
+} from './available-acceptance-years.js'
 
 // Marks the page reached immediately after a successful accept, so the
 // download link sits in the green confirmation banner rather than at the base.
@@ -148,7 +150,7 @@ export function buildPrnConfirmAcceptRoutes({
     handler(request, h) {
       const context = buildContext(request, { paramKey, prnPath })
 
-      if (!isPrnStatusEditable(context.prn)) {
+      if (!isPrnActionable(context.prn, { now: now() })) {
         return h.redirect(context.prnHref)
       }
 
@@ -172,7 +174,7 @@ export function buildPrnConfirmAcceptRoutes({
     async handler(request, h) {
       const context = buildContext(request, { paramKey, prnPath })
 
-      if (!isPrnStatusEditable(context.prn)) {
+      if (!isPrnActionable(context.prn, { now: now() })) {
         return h.redirect(context.prnHref)
       }
 

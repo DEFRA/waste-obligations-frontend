@@ -3,7 +3,8 @@
 {% set buttonGroupClass = ("prn" if isPrn else "pern") ~ "-buttons govuk-button-group" %}
 
 {%if isStatusEditable%}
-  {% if canAcceptOrReject %}
+  {# An expired note keeps its download, but can no longer be accepted or rejected. #}
+  {% if canAcceptOrReject and not isExpired %}
   <div class="{{buttonGroupClass}}">
       {{ govukButton({
           text: p.t("acceptThisPrn") if isPrn else p.t("acceptThisPern"),
