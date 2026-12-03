@@ -28,7 +28,10 @@ test.describe('CSoC manage obligations', () => {
         level: 1
       })
     ).toBeVisible()
-    await expect(page.getByText('Scheme Operator Ltd')).toBeVisible()
+    await expect(
+      page.getByText('Compliance scheme: Example Compliance Scheme')
+    ).toBeVisible()
+    await expect(page.getByText('Scheme Operator Ltd')).toHaveCount(0)
     await expect(page.getByText('Environment Agency')).toBeVisible()
     await expect(
       page.getByText('Number of PRNs and PERNs awaiting acceptance.')
