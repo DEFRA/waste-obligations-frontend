@@ -163,7 +163,7 @@
                   }) }}
                   {{ recyclingNoteRow({
                     label: p.t("statusMeaning"),
-                    value: p.t("pdf.rejectedMeaning", { prnOrPern: "prn" if isPrn else "pern" })
+                    value: p.t("pdf.rejectedMeaning", { prnOrPern: prn.type })
                   }) }}
                 </div>
                 {% endif %}

@@ -3122,13 +3122,29 @@ describe('prn routes', () => {
       expect($('[data-prn-print]').attr('data-prn-number')).toBe('EX2617420')
       expect($('.prn-pdf-only').text()).toContain('Awaiting cancellation')
       expect($('.prn-pdf-only').text()).toContain(
-        'The producer or compliance scheme rejected this prn. The reprocessor or exporter has not yet cancelled it.'
+        'The producer or compliance scheme rejected this PRN. The reprocessor or exporter has not yet cancelled it.'
       )
       expect(textOf($('.prn-hide-in-pdf .govuk-tag'))).toBe('Rejected')
       expect($('.prn-hide-in-pdf .govuk-tag').hasClass('govuk-tag--red')).toBe(
         true
       )
       expect($('.prn-view').text()).toMatch(/December Waste\?\s*no/)
+    })
+
+    test("names a rejected PERN in capitals in the PDF's status meaning", async () => {
+      const { load } = await import('cheerio')
+      getPrnMock.mockResolvedValue(
+        buildPrn({ status: 'Rejected', type: 'PERN' })
+      )
+      const { result } = await injectAuthed(
+        server,
+        { method: 'GET', url: `${prnPath}?year=2026` },
+        authHeaders
+      )
+
+      expect(load(result)('.prn-pdf-only').text()).toContain(
+        'The producer or compliance scheme rejected this PERN.'
+      )
     })
 
     test('shows the rejection banner only immediately after rejecting', async () => {
