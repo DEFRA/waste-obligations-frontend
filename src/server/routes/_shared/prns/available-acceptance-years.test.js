@@ -6,6 +6,7 @@ import {
   decemberWasteFlashText,
   hasAcceptanceYearChoice,
   isDecemberWasteWindow,
+  isPrnActionable,
   isPrnExpired,
   resolveAvailableAcceptanceYears,
   resolveSelectionAcceptanceYear,
@@ -620,4 +621,30 @@ describe('isPrnExpired', () => {
       ).toBe(false)
     }
   )
+})
+
+describe('isPrnActionable', () => {
+  const now = new Date('2026-06-01T12:00:00Z')
+
+  test.each([
+    [
+      'a note awaiting acceptance in the current year',
+      { status: 'AwaitingAcceptance', obligationYear: 2026 },
+      true
+    ],
+    [
+      'a note awaiting acceptance whose year has locked',
+      { status: 'AwaitingAcceptance', obligationYear: 2025 },
+      false
+    ],
+    [
+      'an accepted note of the current year',
+      { status: 'Accepted', obligationYear: 2026 },
+      false
+    ]
+  ])('is %s -> %s', (_label, prn, expected) => {
+    expect(isPrnActionable({ decemberWaste: false, ...prn }, { now })).toBe(
+      expected
+    )
+  })
 })
