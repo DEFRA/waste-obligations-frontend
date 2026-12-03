@@ -1060,6 +1060,15 @@ describe('prn routes', () => {
         .replace(/\s+/g, ' ')
         .trim()
 
+    test.each([
+      ['producer', 'Example Operator Ltd'],
+      ['cso', 'Test Compliance Scheme']
+    ])('names the %s that holds the note', async (account, name) => {
+      const $ = await openNote(account)
+
+      expect(rowText($, 'Packaging producer or compliance scheme')).toBe(name)
+    })
+
     describe.each(['producer', 'cso'])('%s', (account) => {
       test('a PERN is headed and titled as an export recycling note', async () => {
         const $ = await openNote(account, { type: 'PERN' })

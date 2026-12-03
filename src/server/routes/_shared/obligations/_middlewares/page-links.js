@@ -37,10 +37,10 @@ export function buildPageLinks(request, pathId, isProducer, obligationYear) {
 /**
  * Organisation name for the header: the business for a producer, the scheme for a CSO.
  */
-export function buildOrganisationFields(organisation, isProducer) {
+export function buildOrganisationFields(organisation, isProducer, schemeName) {
   return {
     organisationName: isProducer ? organisation?.name : null,
-    complianceSchemeName: isProducer ? null : organisation?.name
+    complianceSchemeName: isProducer ? null : schemeName
   }
 }
 

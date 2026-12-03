@@ -142,6 +142,23 @@ describe('obligations routes', () => {
     config.set('features.showPrns', previousShowPrnsFlag)
   })
 
+  describe('compliance scheme obligations home', () => {
+    test("names the compliance scheme, not its operator's organisation", async () => {
+      const { result, statusCode } = await injectAuthed(
+        server,
+        {
+          method: 'GET',
+          url: `/cso/${schemeId}/obligations?year=${currentYear}`
+        },
+        authHeaders
+      )
+
+      expect(statusCode).toBe(statusCodes.ok)
+      expect(result).toMatch(/Compliance scheme:\s+Test Compliance Scheme/)
+      expect(result).not.toContain('Example Operator Ltd')
+    })
+  })
+
   describe('producer obligations home', () => {
     const url = `/producer/${organisationId}/obligations?year=${currentYear}`
 

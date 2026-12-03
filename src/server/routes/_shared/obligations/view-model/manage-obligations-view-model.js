@@ -1,3 +1,4 @@
+import { complianceSchemeName } from '#/server/routes/_shared/compliance/compliance-scheme-name.js'
 import { now } from '#/server/common/helpers/clock.js'
 import {
   getComplianceYear,
@@ -132,7 +133,11 @@ export function buildManageObligationsViewModel({
     localeBase: PAGE_LOCALE_BASE,
     obligationYear,
     deadlineYear,
-    ...buildOrganisationFields(organisation, isProducer),
+    ...buildOrganisationFields(
+      organisation,
+      isProducer,
+      complianceSchemeName(request)
+    ),
     regulatorName: name,
     regulatorNameWithArticle: nameWithArticle,
     awaitingAcceptanceCount: request.pre.awaitingAcceptancePrns?.total ?? 0,

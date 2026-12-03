@@ -288,6 +288,9 @@ describe('buildManageObligationsViewModel', () => {
 
   test('builds CSO view model with compliance scheme name', () => {
     const request = buildRequest({ userType: 'cso' })
+    request.pre.currentComplianceScheme = {
+      scheme: { name: 'Greener Scheme' }
+    }
 
     const result = buildManageObligationsViewModel({
       request,
@@ -296,7 +299,7 @@ describe('buildManageObligationsViewModel', () => {
     })
 
     expect(result.organisationName).toBeNull()
-    expect(result.complianceSchemeName).toBe('Green Compliance Scheme')
+    expect(result.complianceSchemeName).toBe('Greener Scheme')
     expect(result.isProducer).toBe(false)
     expect(result.acceptRejectPath).toBe('/cso/scheme-uuid-1/prns?year=2026')
     expect(result.downloadPrnsPath).toBe(

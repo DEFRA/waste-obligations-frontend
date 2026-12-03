@@ -121,10 +121,12 @@ describe('manage-obligations page links', () => {
       })
     })
 
-    test('names the scheme for a CSO', () => {
-      expect(buildOrganisationFields(organisation, false)).toEqual({
+    test('names the scheme, not its operator, for a CSO', () => {
+      expect(
+        buildOrganisationFields(organisation, false, 'Green Scheme')
+      ).toEqual({
         organisationName: null,
-        complianceSchemeName: 'Best Foods Ltd'
+        complianceSchemeName: 'Green Scheme'
       })
     })
 

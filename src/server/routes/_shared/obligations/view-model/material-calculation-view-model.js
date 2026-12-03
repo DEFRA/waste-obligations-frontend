@@ -1,3 +1,4 @@
+import { complianceSchemeName } from '#/server/routes/_shared/compliance/compliance-scheme-name.js'
 import { PRODUCER_RESPONSIBILITY_REGULATIONS_URL } from '#/config/constants.js'
 import { getMaterialTarget } from '#/config/material-targets.js'
 import { getLocale } from '#/server/common/helpers/i18n/get-locale.js'
@@ -172,11 +173,6 @@ export function buildMaterialCalculationViewModel({
     ? producerObligationsHomePath
     : csoObligationsHomePath
 
-  // The compliance scheme record names the scheme; the Waste Organisations
-  // record is for its operator organisation, which can have another name.
-  const schemeName =
-    request.pre.currentComplianceScheme?.scheme?.name ?? organisation?.name
-
   const regulatorCountry = regulatorCountryFor(
     isProducer,
     request,
@@ -196,7 +192,7 @@ export function buildMaterialCalculationViewModel({
       material: materialName
     }),
     organisationName: isProducer ? organisation?.name : null,
-    complianceSchemeName: isProducer ? null : schemeName,
+    complianceSchemeName: isProducer ? null : complianceSchemeName(request),
     isProducer,
     regulatorName: name,
     tableRows: buildManageObligationsTableRows(
