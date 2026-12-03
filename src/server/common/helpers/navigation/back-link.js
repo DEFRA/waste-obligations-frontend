@@ -15,6 +15,8 @@ import {
 import { packagingLink } from '#/server/common/helpers/packaging-link.js'
 import { getLocale } from '#/server/common/helpers/i18n/get-locale.js'
 
+const PACKAGING_HOME_URL_CONFIG_KEY = 'eprPackaging.homeUrl'
+
 export function getCurrentRequestPath(request) {
   const path = request?.path ?? '/'
   const search = request?.url?.search ?? ''
@@ -80,7 +82,7 @@ function removeForwardedPrefix(request, path) {
 
 function isAllowedExternalBackUrl(candidateUrl) {
   const allowedUrls = [
-    config.get('eprPackaging.homeUrl'),
+    config.get(PACKAGING_HOME_URL_CONFIG_KEY),
     config.get('eprPackaging.manageYourRecyclingObligationsUrl'),
     config.get('eprPackaging.manageAccountUrl')
   ].filter(Boolean)
@@ -153,7 +155,7 @@ function formatBackLinkHref(request, pathOrUrl) {
 
 function resolveBackLinkTarget(
   request,
-  { fallbackUrl = config.get('eprPackaging.homeUrl') } = {}
+  { fallbackUrl = config.get(PACKAGING_HOME_URL_CONFIG_KEY) } = {}
 ) {
   const currentPath = getCurrentRequestPath(request)
   const { previousUrl, currentInHistory } = getNavigationHistoryStateSafe(
@@ -206,7 +208,7 @@ export function resolveBackLinkHref(request, options) {
  */
 export function resolvePackagingEntryBackLink(request) {
   const referer = getRefererUrl(request)
-  const homeUrl = config.get('eprPackaging.homeUrl')
+  const homeUrl = config.get(PACKAGING_HOME_URL_CONFIG_KEY)
 
   if (!referer) {
     return null
