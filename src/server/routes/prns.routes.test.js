@@ -3147,6 +3147,22 @@ describe('prn routes', () => {
       )
     })
 
+    test("names a rejected PERN in the Welsh PDF's status meaning", async () => {
+      const { load } = await import('cheerio')
+      getPrnMock.mockResolvedValue(
+        buildPrn({ status: 'Rejected', type: 'PERN' })
+      )
+      const { result } = await injectAuthed(
+        server,
+        { method: 'GET', url: `${prnPath}?year=2026&lang=cy` },
+        authHeaders
+      )
+
+      expect(load(result)('.prn-pdf-only').text()).toContain(
+        'Cafodd y PERN yma ei wrthod'
+      )
+    })
+
     test('shows the rejection banner only immediately after rejecting', async () => {
       const { load } = await import('cheerio')
       getPrnMock.mockResolvedValue(
