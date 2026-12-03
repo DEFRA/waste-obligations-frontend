@@ -51,3 +51,10 @@
       {% endif %}
   {% endif %}
 
+  {% if prn.status == "Cancelled" %}
+    {{ downloadPdfButton({
+      text: p.t("downloadThisPrn") if isPrn else p.t("downloadThisPern"),
+      attributes: downloadAttributes
+    })}}
+  {% endif %}
+

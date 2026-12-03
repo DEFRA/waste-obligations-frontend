@@ -1128,6 +1128,101 @@ describe('prn routes', () => {
     })
   })
 
+  // A cancelled note can be downloaded as a PDF, like the other views.
+  describe('a cancelled note', () => {
+    const textOf = (element) => element.text().replace(/\s+/g, ' ').trim()
+
+    async function openCancelledNote(account, type, query = '') {
+      getPrnMock.mockResolvedValue(
+        buildPrn({ status: 'Cancelled', type, number: 'EX2617420' })
+      )
+      const base =
+        account === 'cso'
+          ? `/cso/${schemeId}/prns/${prnId}`
+          : `/producer/${organisationId}/prns/${prnId}`
+      const { result, statusCode } = await injectAuthed(
+        server,
+        { method: 'GET', url: `${base}?year=2026${query}` },
+        authHeaders
+      )
+      expect(statusCode).toBe(statusCodes.ok)
+      const { load } = await import('cheerio')
+      return load(result)
+    }
+
+    describe.each(['producer', 'cso'])('%s', (account) => {
+      test.each([
+        ['PRN', 'Download this PRN as a PDF'],
+        ['PERN', 'Download this PERN as a PDF']
+      ])(
+        'a cancelled %s has the PDF download at the base of the page, named after its number',
+        async (type, linkText) => {
+          const $ = await openCancelledNote(account, type)
+          const download = $('[data-prn-print]')
+
+          expect(download).toHaveLength(1)
+          expect(textOf(download)).toBe(linkText)
+          expect(download.attr('data-prn-number')).toBe('EX2617420')
+          expect(download.attr('type')).toBe('button')
+          expect($('.notification-banner')).toHaveLength(0)
+          // At the base: after the note's details, not in a banner above them.
+          const everything = $('*')
+          expect(everything.index(download)).toBeGreaterThan(
+            everything.index(
+              $('.prn-view fieldset, .pern-view fieldset').last()
+            )
+          )
+        }
+      )
+
+      test('a cancelled note offers no accept or reject', async () => {
+        const $ = await openCancelledNote(account, 'PRN')
+
+        expect($('.govuk-button').text()).not.toMatch(/Accept|Reject/)
+      })
+    })
+
+    test('the download is in Welsh on the Welsh page', async () => {
+      const $ = await openCancelledNote('producer', 'PRN', '&lang=cy')
+
+      expect(textOf($('[data-prn-print]'))).toBe("Lawrlwytho'r PRN yma fel PDF")
+    })
+
+    describe('with the PRN pages switched off', () => {
+      let flagOffServer
+      let flagOffAuthHeaders
+
+      beforeAll(async () => {
+        config.set('features.showPrns', false)
+        ;({ server: flagOffServer, authHeaders: flagOffAuthHeaders } =
+          await startAuthenticatedTestServer())
+      })
+
+      afterAll(async () => {
+        await stopTestServer(flagOffServer)
+        config.set('features.showPrns', true)
+      })
+
+      test.each(['producer', 'cso'])(
+        "the %s's cancelled note page is not there",
+        async (account) => {
+          const base =
+            account === 'cso'
+              ? `/cso/${schemeId}/prns/${prnId}`
+              : `/producer/${organisationId}/prns/${prnId}`
+          const { statusCode } = await injectAuthed(
+            flagOffServer,
+            { method: 'GET', url: `${base}?year=2026` },
+            flagOffAuthHeaders
+          )
+
+          expect(statusCode).toBe(statusCodes.notFound)
+          expect(getPrnMock).not.toHaveBeenCalled()
+        }
+      )
+    })
+  })
+
   describe('PRN detail year of issue', () => {
     test('shows the year the PRN was issued for, separate from the year it was accepted into', async () => {
       getPrnMock.mockResolvedValue(
