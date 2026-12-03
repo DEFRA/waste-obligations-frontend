@@ -157,6 +157,24 @@ describe('obligations routes', () => {
       expect(result).toMatch(/Compliance scheme:\s+Test Compliance Scheme/)
       expect(result).not.toContain('Example Operator Ltd')
     })
+
+    test.each([
+      ['next year', `year=${currentYear + 1}`, 'Compliance scheme:'],
+      ['Welsh', `year=${currentYear}&lang=cy`, 'Cynllun cydymffurfio:']
+    ])(
+      'names the compliance scheme on the %s page',
+      async (_, query, label) => {
+        const { result, statusCode } = await injectAuthed(
+          server,
+          { method: 'GET', url: `/cso/${schemeId}/obligations?${query}` },
+          authHeaders
+        )
+
+        expect(statusCode).toBe(statusCodes.ok)
+        expect(result).toMatch(new RegExp(`${label}\\s+Test Compliance Scheme`))
+        expect(result).not.toContain('Example Operator Ltd')
+      }
+    )
   })
 
   describe('producer obligations home', () => {
