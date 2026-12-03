@@ -3,6 +3,7 @@
 {% set buttonGroupClass = ("prn" if isPrn else "pern") ~ "-buttons govuk-button-group" %}
 
 {%if isStatusEditable%}
+  {% if canAcceptOrReject %}
   <div class="{{buttonGroupClass}}">
       {{ govukButton({
           text: p.t("acceptThisPrn") if isPrn else p.t("acceptThisPern"),
@@ -14,6 +15,7 @@
           href: gotoPrnConfirmReject
       })}}
     </div>
+  {% endif %}
     {{ downloadPdfButton({
         text: downloadText,
         attributes: downloadAttributes
@@ -22,10 +24,12 @@
 
   {% if prn.status == "Accepted" or prn.status == "Rejected" %}
     <div class="{{buttonGroupClass}}">
-      {{ govukButton({
-          text: p.t("acceptOrRejectMoreButton" if acceptOrRejectMoreYear else "acceptOrRejectMoreButtonNoYear", { year: acceptOrRejectMoreYear }),
-          href: acceptOrRejectMoreLink
-      })}}
+      {% if canAcceptOrReject %}
+        {{ govukButton({
+            text: p.t("acceptOrRejectMoreButton" if acceptOrRejectMoreYear else "acceptOrRejectMoreButtonNoYear", { year: acceptOrRejectMoreYear }),
+            href: acceptOrRejectMoreLink
+        })}}
+      {% endif %}
       {% if prn.status == "Rejected" or showObligationsLink %}
         {{ govukButton({
             text: p.t("obligationProgressButton" if obligationsYear else "obligationProgressButtonNoYear", { year: obligationsYear }),

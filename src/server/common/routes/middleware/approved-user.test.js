@@ -6,7 +6,7 @@ import {
   EPR_PACKAGING_DELEGATED_PERSON_SERVICE_ROLE,
   EPR_PACKAGING_BASIC_USER_SERVICE_ROLE
 } from '#/server/auth/constants.js'
-import { approvedUser } from './approved-user.js'
+import { allUsers, approvedUser } from './approved-user.js'
 
 function mockRequest({ user, path = '/unknown/restricted' } = {}) {
   return {
@@ -111,6 +111,34 @@ describe('approvedUser middleware', () => {
     expect(() => approvedUser.method(request)).toThrow()
     expect(request.logger.warn).toHaveBeenCalledWith(
       expect.stringContaining('restricted compliance page')
+    )
+  })
+})
+
+describe('allUsers middleware', () => {
+  test.each([
+    ['approved', EPR_PACKAGING_APPROVED_PERSON_SERVICE_ROLE, true],
+    ['delegated', EPR_PACKAGING_DELEGATED_PERSON_SERVICE_ROLE, true],
+    ['basic', EPR_PACKAGING_BASIC_USER_SERVICE_ROLE, false]
+  ])(
+    'lets %s users in, recording whether they can act (%s)',
+    (_label, serviceRole, canAct) => {
+      const request = mockRequest({ user: { id: 'user-1', serviceRole } })
+
+      expect(allUsers.method(request)).toBe(canAct)
+      expect(request.logger.warn).not.toHaveBeenCalled()
+    }
+  )
+
+  test('throws forbidden for a user with no recognised service role', () => {
+    const request = mockRequest({
+      user: { id: 'user-1', serviceRole: 'Unknown' }
+    })
+
+    expect(() => allUsers.method(request)).toThrow(
+      expect.objectContaining({
+        output: expect.objectContaining({ statusCode: 403 })
+      })
     )
   })
 })

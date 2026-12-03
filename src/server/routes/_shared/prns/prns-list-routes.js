@@ -10,7 +10,10 @@ import {
   producerCheckSelectedPrnsPath,
   producerPrnsSelectionPath
 } from './prns-paths.js'
-import { prnsRouteOptions } from './prns-route-options.js'
+import {
+  canAcceptOrRejectPrns,
+  prnsRouteOptions
+} from './prns-route-options.js'
 import { prnsListPayloadSchema } from './schema.js'
 import {
   getSelectedPrnIds,
@@ -89,7 +92,8 @@ function renderList(request, h, { paramKey, userType }, formErrors = null) {
       pageSize,
       total,
       now: now(),
-      selectedPrnIds: getSelectedPrnIdsFromSession(request, userType, id)
+      selectedPrnIds: getSelectedPrnIdsFromSession(request, userType, id),
+      canAcceptOrReject: canAcceptOrRejectPrns(request)
     })
   })
 }
@@ -225,16 +229,23 @@ function handleSelectionPost(request, h, { paramKey, userType }) {
  * @param {string} options.path
  * @param {'organisationId'|'schemeId'} options.paramKey
  * @param {'producer'|'cso'} options.userType
- * @param {Array} options.pre
+ * @param {Array} [options.viewPre] Route `pre` handlers for viewing the list (defaults to `pre`).
+ * @param {Array} options.pre Route `pre` handlers for selecting and accepting.
  * @returns {[object, object, object]} `[getController, postController, selectionController]`
  */
-export function buildPrnsListRoutes({ path, paramKey, userType, pre }) {
+export function buildPrnsListRoutes({
+  path,
+  paramKey,
+  userType,
+  viewPre,
+  pre
+}) {
   const context = { paramKey, userType }
 
   const getController = {
     method: 'GET',
     path,
-    options: { ...prnsRouteOptions, pre },
+    options: { ...prnsRouteOptions, pre: viewPre ?? pre },
     handler: (request, h) => handleListGet(request, h, context)
   }
 

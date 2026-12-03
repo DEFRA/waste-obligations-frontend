@@ -77,6 +77,25 @@ describe('buildPrnsViewModel', () => {
     expect(model.rows[0].number.html).toContain('PRN123')
   })
 
+  test('offers nothing to select to a user who can only view notes', () => {
+    const model = buildPrnsViewModel({
+      prns: [buildPrn(), buildPrn({ id: 'prn-2', number: 'PRN456' })],
+      pathId,
+      userType: 'producer',
+      locale: 'en',
+      now,
+      selectedPrnIds: ['prn-2'],
+      canAcceptOrReject: false
+    })
+
+    expect(model.showAcceptSelectedButton).toBe(false)
+    expect(model.rows.map((row) => row.canMultiSelect)).toEqual([false, false])
+    expect(model.rows[1].number.html).not.toContain('type="checkbox"')
+    expect(model.rows[1].number.html).toBe(
+      `<a class="govuk-link" href="/producer/${pathId}/prns/prn-2?year=2026">PRN456</a>`
+    )
+  })
+
   test('ticks the rows whose PRNs are selected, and only those', () => {
     const model = buildPrnsViewModel({
       prns: [buildPrn(), buildPrn({ id: 'prn-2', number: 'PRN456' })],

@@ -4647,8 +4647,14 @@ describe('prn routes', () => {
     })
   })
 
+  // Basic users can read notes but not accept or reject them.
   describe('basic user permissions', () => {
     let basicUserAuthHeaders
+
+    const accounts = [
+      { label: 'producer', base: `/producer/${organisationId}` },
+      { label: 'CSO', base: `/cso/${schemeId}` }
+    ]
 
     beforeAll(async () => {
       basicUserAuthHeaders = await authenticate(server, {
@@ -4660,38 +4666,211 @@ describe('prn routes', () => {
       server.app.backendAccountApi = createMockBackendAccountApiService()
     })
 
-    test.each([
-      ['producer PRNs list', `/producer/${organisationId}/prns?year=2026`],
-      [
-        'producer PRN detail',
-        `/producer/${organisationId}/prns/${prnId}?year=2026`
-      ],
-      [
-        'producer PRN confirm-accept',
-        `/producer/${organisationId}/prns/${prnId}/confirm-accept?year=2026`
-      ],
-      [
-        'producer PRN confirm-reject',
-        `/producer/${organisationId}/prns/${prnId}/confirm-reject?year=2026`
-      ],
-      ['CSO PRNs list', `/cso/${schemeId}/prns?year=2026`],
-      ['CSO PRN detail', `/cso/${schemeId}/prns/${prnId}?year=2026`],
-      [
-        'CSO PRN confirm-accept',
-        `/cso/${schemeId}/prns/${prnId}/confirm-accept?year=2026`
-      ],
-      [
-        'CSO PRN confirm-reject',
-        `/cso/${schemeId}/prns/${prnId}/confirm-reject?year=2026`
-      ]
-    ])('returns 403 for basic users on the %s page', async (_label, url) => {
-      const { statusCode } = await injectAuthed(
-        server,
-        { method: 'GET', url },
-        basicUserAuthHeaders
-      )
+    beforeEach(() => {
+      // The account API answers every request with a basic user's role
+      server.app.backendAccountApi = createMockBackendAccountApiService({
+        serviceRole: EPR_PACKAGING_BASIC_USER_SERVICE_ROLE
+      })
+      // A date when the awaiting note can be ticked by an approved user
+      vi.useFakeTimers({ toFake: ['Date'] })
+      vi.setSystemTime(new Date('2026-06-15T12:00:00Z'))
+    })
 
-      expect(statusCode).toBe(statusCodes.forbidden)
+    // A POST with a valid CSRF token, so a refusal comes from the role check.
+    async function postWithCrumb(url, payload, headers) {
+      const page = await injectAuthed(
+        server,
+        { method: 'GET', url: `${url.split('/prns')[0]}/prns?year=2026` },
+        headers
+      )
+      const cookies = mergeCookieHeaders(
+        headers,
+        cookieHeadersFromResponse(page)
+      )
+      const crumb = cookies.cookie
+        .split('; ')
+        .find((part) => part.startsWith(`${CSRF_COOKIE_NAME}=`))
+        ?.split('=')[1]
+
+      return server.inject({
+        method: 'POST',
+        url,
+        payload: { ...payload, [CSRF_COOKIE_NAME]: crumb },
+        headers: cookies
+      })
+    }
+
+    describe.each(accounts)('$label', ({ base }) => {
+      test('opens the PRNs list without the means to select or accept', async () => {
+        const { result, statusCode } = await injectAuthed(
+          server,
+          { method: 'GET', url: `${base}/prns?year=2026` },
+          basicUserAuthHeaders
+        )
+
+        expect(statusCode).toBe(statusCodes.ok)
+        expect(result).toEqual(expect.stringContaining('PRN123'))
+        expect(result).not.toEqual(
+          expect.stringContaining('name="selectedPrnIds"')
+        )
+        expect(result).not.toEqual(
+          expect.stringContaining('Accept selected PRNs and PERNs')
+        )
+        expect(result).not.toEqual(
+          expect.stringContaining('id="selected-prns"')
+        )
+      })
+
+      test('the PRNs list still offers selection to an approved user', async () => {
+        server.app.backendAccountApi = createMockBackendAccountApiService()
+
+        const { result, statusCode } = await injectAuthed(
+          server,
+          { method: 'GET', url: `${base}/prns?year=2026` },
+          authHeaders
+        )
+
+        expect(statusCode).toBe(statusCodes.ok)
+        expect(result).toEqual(expect.stringContaining('name="selectedPrnIds"'))
+        expect(result).toEqual(
+          expect.stringContaining('Accept selected PRNs and PERNs')
+        )
+      })
+
+      test('opens a PRN awaiting acceptance with its download and without accept or reject', async () => {
+        const { result, statusCode } = await injectAuthed(
+          server,
+          { method: 'GET', url: `${base}/prns/${prnId}?year=2026` },
+          basicUserAuthHeaders
+        )
+
+        expect(statusCode).toBe(statusCodes.ok)
+        expect(result).toEqual(expect.stringContaining('PRN123'))
+        expect(result).toEqual(
+          expect.stringContaining('data-prn-number="PRN123"')
+        )
+        expect(result).not.toEqual(expect.stringContaining('Accept this PRN'))
+        expect(result).not.toEqual(expect.stringContaining('Reject this PRN'))
+        expect(result).not.toEqual(expect.stringContaining('/confirm-accept'))
+        expect(result).not.toEqual(expect.stringContaining('/confirm-reject'))
+      })
+
+      test('a PRN awaiting acceptance still offers accept and reject to an approved user', async () => {
+        server.app.backendAccountApi = createMockBackendAccountApiService()
+
+        const { result } = await injectAuthed(
+          server,
+          { method: 'GET', url: `${base}/prns/${prnId}?year=2026` },
+          authHeaders
+        )
+
+        expect(result).toEqual(expect.stringContaining('Accept this PRN'))
+        expect(result).toEqual(expect.stringContaining('Reject this PRN'))
+        expect(result).toEqual(
+          expect.stringContaining('data-prn-number="PRN123"')
+        )
+      })
+
+      test('opens an accepted PERN with its download', async () => {
+        getPrnMock.mockResolvedValue(
+          buildPrn({ type: 'PERN', status: 'Accepted' })
+        )
+
+        const { result, statusCode } = await injectAuthed(
+          server,
+          { method: 'GET', url: `${base}/prns/${prnId}?year=2026` },
+          basicUserAuthHeaders
+        )
+
+        expect(statusCode).toBe(statusCodes.ok)
+        expect(result).toEqual(
+          expect.stringContaining('Download this PERN as a PDF')
+        )
+        expect(result).not.toEqual(
+          expect.stringContaining('Accept or reject more PRNs and PERNs')
+        )
+      })
+
+      test('an accepted PERN still offers an approved user more to accept or reject', async () => {
+        server.app.backendAccountApi = createMockBackendAccountApiService()
+        getPrnMock.mockResolvedValue(
+          buildPrn({ type: 'PERN', status: 'Accepted' })
+        )
+
+        const { result } = await injectAuthed(
+          server,
+          { method: 'GET', url: `${base}/prns/${prnId}?year=2026` },
+          authHeaders
+        )
+
+        expect(result).toEqual(
+          expect.stringContaining('Accept or reject more PRNs and PERNs')
+        )
+      })
+
+      test.each([
+        ['choose a year', `/prns/${prnId}/choose-year?year=2026`],
+        ['confirm accept', `/prns/${prnId}/confirm-accept?year=2026`],
+        ['confirm reject', `/prns/${prnId}/confirm-reject?year=2026`],
+        ['check selection', '/prns/check-selection?year=2026'],
+        ['accepted selection', '/prns/accepted-selection?year=2026']
+      ])('refuses the %s page', async (_label, path) => {
+        const { result, statusCode } = await injectAuthed(
+          server,
+          { method: 'GET', url: `${base}${path}` },
+          basicUserAuthHeaders
+        )
+
+        expect(statusCode).toBe(statusCodes.forbidden)
+        expect(result).toEqual(
+          expect.stringContaining(
+            'You do not have permission to access this page'
+          )
+        )
+      })
+
+      test.each([
+        ['accept selected', '/prns?year=2026', { selectedPrnIds: [prnId] }],
+        [
+          'save the selection',
+          '/prns/selection?year=2026',
+          { selectedPrnIds: [prnId] }
+        ],
+        [
+          'choose a year',
+          `/prns/${prnId}/choose-year?year=2026`,
+          { acceptYear: '2026' }
+        ],
+        ['confirm accept', `/prns/${prnId}/confirm-accept?year=2026`, {}],
+        ['confirm reject', `/prns/${prnId}/confirm-reject?year=2026`, {}],
+        [
+          'check selection',
+          '/prns/check-selection?year=2026',
+          { accept: 'true' }
+        ]
+      ])('refuses to %s', async (_label, path, payload) => {
+        const { statusCode } = await postWithCrumb(
+          `${base}${path}`,
+          payload,
+          basicUserAuthHeaders
+        )
+
+        expect(statusCode).toBe(statusCodes.forbidden)
+        expect(updatePrnStatusMock).not.toHaveBeenCalled()
+        expect(updatePrnStatusesMock).not.toHaveBeenCalled()
+      })
+
+      test('an approved user can save the selection with the same request', async () => {
+        server.app.backendAccountApi = createMockBackendAccountApiService()
+
+        const { statusCode } = await postWithCrumb(
+          `${base}/prns/selection?year=2026`,
+          { selectedPrnIds: [prnId] },
+          authHeaders
+        )
+
+        expect(statusCode).not.toBe(statusCodes.forbidden)
+      })
     })
   })
   describe('producer PRN choose-year', () => {

@@ -34,7 +34,8 @@ export const approvedUser = {
 }
 
 // Lets approved, delegated and basic users through. Only a user with no
-// recognised service role is refused.
+// recognised service role is refused. request.pre.approvedUser is false for a
+// basic user, who can view but not act.
 export const allUsers = {
   assign: 'approvedUser',
   method: (request) => {
@@ -47,6 +48,6 @@ export const allUsers = {
       throw Boom.forbidden()
     }
 
-    return true
+    return isApprovedOrDelegatedUser(user)
   }
 }

@@ -132,14 +132,15 @@ function buildRow({
   locale,
   request,
   now,
-  selectedPrnIds
+  selectedPrnIds,
+  canAcceptOrReject
 }) {
   const year = request?.query?.year ?? prn.obligationYear
   const viewHref = withForwardedPrefix(
     request,
     prnDetailPath(userType, pathId, prn.id, year)
   )
-  const canMultiSelect = canMultiSelectPrn(prn, { now })
+  const canMultiSelect = canAcceptOrReject && canMultiSelectPrn(prn, { now })
 
   return {
     canMultiSelect,
@@ -178,6 +179,7 @@ function buildRow({
  * @param {number} [options.pageSize]
  * @param {number} [options.total]
  * @param {Array<string>} [options.selectedPrnIds] the PRNs to show ticked
+ * @param {boolean} [options.canAcceptOrReject] false for a user who can only view notes: nothing can be ticked
  */
 export function buildPrnsViewModel({
   prns = [],
@@ -189,7 +191,8 @@ export function buildPrnsViewModel({
   page,
   pageSize,
   total,
-  selectedPrnIds = []
+  selectedPrnIds = [],
+  canAcceptOrReject = true
 } = {}) {
   const columns = COLUMN_KEYS.map((key) => ({
     key,
@@ -203,7 +206,8 @@ export function buildPrnsViewModel({
       locale,
       request,
       now,
-      selectedPrnIds
+      selectedPrnIds,
+      canAcceptOrReject
     })
   )
   const count = rows.length

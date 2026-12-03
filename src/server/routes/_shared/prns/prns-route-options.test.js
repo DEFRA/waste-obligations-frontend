@@ -3,15 +3,23 @@ import { describe, expect, test } from 'vitest'
 import { renderValidationFailAction } from '#/server/common/helpers/validation-fail-action.js'
 import { currentOrganisation } from '#/server/common/routes/middleware/current-organisation.js'
 import { currentComplianceScheme } from '#/server/routes/_shared/compliance/_middlewares/current-compliance-scheme.js'
-import { approvedUser } from '#/server/common/routes/middleware/approved-user.js'
 import {
+  allUsers,
+  approvedUser
+} from '#/server/common/routes/middleware/approved-user.js'
+import {
+  canAcceptOrRejectPrns,
   prnsRouteOptions,
   prnRouteOptions,
   prnsCheckSelectionRouteOptions,
   selectProducerPrns,
   singlePrn,
   selectSchemePrns,
-  singleSchemePrn
+  singleSchemePrn,
+  viewProducerPrns,
+  viewSchemePrns,
+  viewSinglePrn,
+  viewSingleSchemePrn
 } from './prns-route-options.js'
 import {
   prnsParamsSchema,
@@ -63,6 +71,29 @@ describe('pre-handler chains', () => {
       handlerOne,
       handlerTwo
     ])
+  })
+})
+
+describe('viewing chains, open to basic users', () => {
+  test.each([
+    ['viewSinglePrn', viewSinglePrn, currentOrganisation],
+    ['viewProducerPrns', viewProducerPrns, currentOrganisation],
+    ['viewSingleSchemePrn', viewSingleSchemePrn, currentComplianceScheme],
+    ['viewSchemePrns', viewSchemePrns, currentComplianceScheme]
+  ])('%s prepends the access check and allUsers', (_name, chain, access) => {
+    const handler = () => {}
+
+    expect(chain(handler)).toEqual([access, allUsers, handler])
+  })
+})
+
+describe('canAcceptOrRejectPrns', () => {
+  test.each([
+    ['an approved or delegated user', { approvedUser: true }, true],
+    ['a basic user let in to view', { approvedUser: false }, false],
+    ['a route without the access result', {}, false]
+  ])('is %s -> %s', (_label, pre, expected) => {
+    expect(canAcceptOrRejectPrns({ pre })).toBe(expected)
   })
 })
 

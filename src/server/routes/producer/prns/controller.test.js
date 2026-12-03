@@ -1,7 +1,10 @@
 import { describe, expect, test } from 'vitest'
 
 import { currentOrganisation } from '#/server/common/routes/middleware/current-organisation.js'
-import { approvedUser } from '#/server/common/routes/middleware/approved-user.js'
+import {
+  allUsers,
+  approvedUser
+} from '#/server/common/routes/middleware/approved-user.js'
 import * as complianceMiddlewares from '#/server/routes/_shared/compliance/_middlewares/index.js'
 import * as producerPrnMiddlewares from '#/server/routes/producer/_middlewares/index.js'
 import { prnsRouteOptions } from '#/server/routes/_shared/prns/prns-route-options.js'
@@ -28,7 +31,7 @@ describe('producer PRNs list routes', () => {
       `${prnsListController.path}/selection`
     )
     expect(prnsSelectionController.options.pre).toEqual(
-      prnsListController.options.pre
+      prnsListPostController.options.pre
     )
   })
 
@@ -55,15 +58,21 @@ describe('producer PRNs list routes', () => {
     )
   })
 
-  test('runs currentOrganisation and approvedUser before loading the organisation and PRNs', () => {
+  test('lets basic users view the list: currentOrganisation and allUsers before loading the organisation and PRNs', () => {
     expect(prnsListController.options.pre).toEqual([
+      currentOrganisation,
+      allUsers,
+      complianceMiddlewares.organisation,
+      producerPrnMiddlewares.prns
+    ])
+  })
+
+  test('keeps selecting and accepting to approved and delegated users', () => {
+    expect(prnsListPostController.options.pre).toEqual([
       currentOrganisation,
       approvedUser,
       complianceMiddlewares.organisation,
       producerPrnMiddlewares.prns
     ])
-    expect(prnsListPostController.options.pre).toEqual(
-      prnsListController.options.pre
-    )
   })
 })
