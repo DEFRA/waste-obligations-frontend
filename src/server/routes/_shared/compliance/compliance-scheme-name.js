@@ -4,7 +4,7 @@
  */
 export function complianceSchemeName(request) {
   return (
-    request.pre.currentComplianceScheme?.scheme?.name ??
+    request.pre.currentComplianceScheme?.scheme?.name ||
     request.pre.organisation?.name
   )
 }

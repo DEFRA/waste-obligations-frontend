@@ -21,4 +21,10 @@ describe('complianceSchemeName', () => {
   test('falls back to the organisation name when the record has none', () => {
     expect(complianceSchemeName(buildRequest({}))).toBe('Operator Ltd')
   })
+
+  test('falls back to the organisation name when the record has an empty one', () => {
+    expect(complianceSchemeName(buildRequest({ name: '' }))).toBe(
+      'Operator Ltd'
+    )
+  })
 })
