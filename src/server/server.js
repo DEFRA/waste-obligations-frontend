@@ -12,6 +12,7 @@ import { setupProxy } from './common/helpers/proxy/setup-proxy.js'
 import { requestTracing } from './plugins/request-tracing.js'
 import { loadTestRequestContext } from './plugins/load-test-request-context.js'
 import { requestLogger } from './plugins/request-logger.js'
+import { requestRouteReference } from './plugins/request-route-reference.js'
 import { sessionCache } from './plugins/session-cache.js'
 import { apiServices } from './plugins/api-services.js'
 import { redisServices } from './plugins/redis-services.js'
@@ -31,20 +32,8 @@ import {
 } from './plugins/cookie-consent.js'
 import { metrics } from '@defra/cdp-metrics'
 
-export async function createServer({
-  authPlugin = azureAdB2cAuth,
-  apiServicesPlugin = apiServices
-} = {}) {
-  setupProxy()
-  const isDevelopment = config.get('isDevelopment')
-  const certsDir = path.resolve(config.get('root'), 'certs')
-  const tls = getDevelopmentTls({
-    isDevelopment,
-    certsDir,
-    fs
-  })
-
-  const server = hapi.server({
+function createHapiServer(tls) {
+  return hapi.server({
     host: config.get('host'),
     port: config.get('port'),
     tls,
@@ -82,9 +71,26 @@ export async function createServer({
       contextualize: applyForwardedPrefixToCookiePath
     }
   })
+}
+
+export async function createServer({
+  authPlugin = azureAdB2cAuth,
+  apiServicesPlugin = apiServices
+} = {}) {
+  setupProxy()
+  const isDevelopment = config.get('isDevelopment')
+  const certsDir = path.resolve(config.get('root'), 'certs')
+  const tls = getDevelopmentTls({
+    isDevelopment,
+    certsDir,
+    fs
+  })
+
+  const server = createHapiServer(tls)
 
   await server.register([
     requestLogger,
+    requestRouteReference,
     requestTracing,
     loadTestRequestContext,
     metrics,
