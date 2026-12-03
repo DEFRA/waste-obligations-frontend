@@ -6,6 +6,7 @@
 {% from "recycling-note-row/macro.njk" import recyclingNoteRow  %}
 {% from "notification-banner-block/macro.njk" import notificationBannerBlock %}
 {% from "prn-flash-label/macro.njk" import appPrnFlashLabel %}
+{% from "expired-note-inset/macro.njk" import expiredNoteInset %}
 
 {% set p = pageI18n(locale, 'prns.prn') %}
 
@@ -84,6 +85,17 @@
               attributes: downloadAttributes
             })
           }) }}
+          </div>
+        </div>
+      {% endif %}
+
+      {% if isExpired %}
+        <div class="govuk-grid-row">
+          <div class="govuk-grid-column-two-thirds">
+            {{ expiredNoteInset({
+              heading: p.t('expired.heading', { type: prn.type }),
+              text: p.t('expired.text', { type: prn.type })
+            }) }}
           </div>
         </div>
       {% endif %}

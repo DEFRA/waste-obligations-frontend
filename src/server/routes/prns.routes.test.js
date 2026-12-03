@@ -1137,6 +1137,150 @@ describe('prn routes', () => {
   })
 
   // A PERN is issued by an exporter, so its page and PDF use the export wording.
+  describe('a note that has expired', () => {
+    // 2025 locked at the end of 31 January 2026, so from then on a standard
+    // 2025 note awaiting acceptance can go into no year.
+    const AFTER_2025_DEADLINE = new Date('2026-06-01T12:00:00Z')
+    const expired = (overrides = {}) =>
+      buildPrn({ obligationYear: 2025, ...overrides })
+
+    const notePath = (account) =>
+      account === 'cso'
+        ? `/cso/${schemeId}/prns/${prnId}`
+        : `/producer/${organisationId}/prns/${prnId}`
+
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['Date'] })
+      vi.setSystemTime(AFTER_2025_DEADLINE)
+    })
+
+    async function openNote(account, prn) {
+      getPrnMock.mockResolvedValue(prn)
+      const { result, statusCode } = await injectAuthed(
+        server,
+        { method: 'GET', url: `${notePath(account)}?year=2026` },
+        authHeaders
+      )
+      expect(statusCode).toBe(statusCodes.ok)
+      const { load } = await import('cheerio')
+      return { $: load(result), result }
+    }
+
+    const insetText = ($) =>
+      $('[data-testid="expired-note-inset"]').text().replace(/\s+/g, ' ').trim()
+
+    describe.each(['producer', 'cso'])('%s', (account) => {
+      test.each([
+        ['PRN', 'Download this awaiting acceptance PRN as a PDF'],
+        ['PERN', 'Download this awaiting acceptance PERN as a PDF']
+      ])(
+        'an expired %s says so above the note, with its download and without accept or reject',
+        async (type, download) => {
+          const { $, result } = await openNote(account, expired({ type }))
+
+          expect(insetText($)).toBe(
+            `This ${type} has expired You cannot accept or reject this ${type} as the deadline to use it has passed.`
+          )
+          expect(
+            result.indexOf('data-testid="expired-note-inset"')
+          ).toBeLessThan(result.indexOf('<h1'))
+          expect(
+            $('[data-testid="expired-note-inset"]').hasClass('prn-hide-in-pdf')
+          ).toBe(true)
+          expect(result).not.toContain(`Accept this ${type}`)
+          expect(result).not.toContain(`Reject this ${type}`)
+          expect(result).not.toContain('/confirm-accept')
+          expect(result).not.toContain('/confirm-reject')
+          expect(result).not.toContain('/choose-year')
+          expect(result).toContain(download)
+          expect(
+            $('.recycling-note-row .govuk-tag').first().text().trim()
+          ).toBe('Awaiting acceptance')
+        }
+      )
+
+      test('a note of the current year is not expired and can be accepted or rejected', async () => {
+        const { $, result } = await openNote(
+          account,
+          buildPrn({ obligationYear: 2026 })
+        )
+
+        expect($('[data-testid="expired-note-inset"]')).toHaveLength(0)
+        expect(result).toContain('Accept this PRN')
+        expect(result).toContain('Reject this PRN')
+      })
+
+      test('December waste of the locked year can still go into the next', async () => {
+        vi.setSystemTime(new Date('2027-02-15T12:00:00Z'))
+
+        const { $, result } = await openNote(
+          account,
+          buildPrn({ obligationYear: 2026, decemberWaste: true })
+        )
+
+        expect($('[data-testid="expired-note-inset"]')).toHaveLength(0)
+        expect(result).toContain('Accept this PRN')
+        expect(result).toContain('Reject this PRN')
+      })
+
+      test('an accepted note of a locked year shows no expired message', async () => {
+        const { $ } = await openNote(account, expired({ status: 'Accepted' }))
+
+        expect($('[data-testid="expired-note-inset"]')).toHaveLength(0)
+      })
+
+      test.each([
+        ['GET', 'confirm-accept'],
+        ['POST', 'confirm-accept'],
+        ['GET', 'confirm-reject'],
+        ['POST', 'confirm-reject'],
+        ['GET', 'choose-year'],
+        ['POST', 'choose-year']
+      ])(
+        '%s %s for an expired note goes back to the note',
+        async (method, step) => {
+          const url = `${notePath(account)}/${step}?year=2026`
+          if (method === 'POST') {
+            // The form's CSRF token comes from a page that still opens: the
+            // reject question for a note of the current year.
+            getPrnMock.mockResolvedValueOnce(buildPrn())
+          }
+          getPrnMock.mockResolvedValue(expired())
+          const { headers, statusCode } =
+            method === 'GET'
+              ? await injectAuthed(server, { method, url }, authHeaders)
+              : await injectAuthedPostForm(
+                  server,
+                  {
+                    url,
+                    getUrl: `${notePath(account)}/confirm-reject?year=2026`,
+                    payload: { acceptYear: '2025', confirmReject: 'yes' }
+                  },
+                  authHeaders
+                )
+
+          expect(statusCode).toBe(statusCodes.redirect)
+          expect(headers.location).toBe(`${notePath(account)}?year=2026`)
+          expect(updatePrnStatusMock).not.toHaveBeenCalled()
+        }
+      )
+    })
+
+    test('the expired message is in English on the Welsh page until it is translated', async () => {
+      getPrnMock.mockResolvedValue(expired())
+      const { result } = await injectAuthed(
+        server,
+        { method: 'GET', url: `${notePath('producer')}?year=2026&lang=cy` },
+        authHeaders
+      )
+      const { load } = await import('cheerio')
+
+      expect(insetText(load(result))).toBe(
+        'This PRN has expired You cannot accept or reject this PRN as the deadline to use it has passed.'
+      )
+    })
+  })
+
   describe('PRN and PERN wording', () => {
     async function openNote(account, overrides, query = '') {
       getPrnMock.mockResolvedValue(buildPrn(overrides))
@@ -1556,6 +1700,9 @@ describe('prn routes', () => {
     })
 
     test('states the obligation year when the PRN carries one', async () => {
+      // While 2025 is still open, so the note can be accepted.
+      vi.useFakeTimers({ toFake: ['Date'] })
+      vi.setSystemTime(new Date('2025-06-01T12:00:00Z'))
       getPrnMock.mockResolvedValue(
         buildPrn({ status: 'AwaitingAcceptance', obligationYear: 2025 })
       )

@@ -6,6 +6,7 @@ import {
   decemberWasteFlashText,
   hasAcceptanceYearChoice,
   isDecemberWasteWindow,
+  isPrnExpired,
   resolveAvailableAcceptanceYears,
   resolveSelectionAcceptanceYear,
   shouldShowDecemberWasteFlash
@@ -543,4 +544,80 @@ describe('hasAcceptanceYearChoice', () => {
       )
     ).toBe(false)
   })
+})
+
+describe('isPrnExpired', () => {
+  const awaiting = (prn) => ({ status: 'AwaitingAcceptance', ...prn })
+
+  test.each([
+    [
+      'a standard note of last year, after its 31 January deadline',
+      { obligationYear: 2025, decemberWaste: false },
+      '2026-02-01T00:00:00Z'
+    ],
+    [
+      '2025 December waste, after the 2026 deadline',
+      { obligationYear: 2025, decemberWaste: true },
+      '2027-02-01T00:00:00Z'
+    ],
+    [
+      '2026 December waste, after the 2027 deadline',
+      { obligationYear: 2026, decemberWaste: true },
+      '2028-02-01T00:00:00Z'
+    ]
+  ])('is true for %s', (_label, prn, at) => {
+    expect(isPrnExpired(awaiting(prn), { now: new Date(at) })).toBe(true)
+  })
+
+  test.each([
+    [
+      'a standard note on its deadline day (31 January, UK time)',
+      { obligationYear: 2025, decemberWaste: false },
+      '2026-01-31T23:59:59Z'
+    ],
+    [
+      'a standard note of the current year',
+      { obligationYear: 2026, decemberWaste: false },
+      '2026-06-01T12:00:00Z'
+    ],
+    [
+      '2026 December waste in January 2027, with a choice of years',
+      { obligationYear: 2026, decemberWaste: true },
+      '2027-01-15T12:00:00Z'
+    ],
+    [
+      '2026 December waste once 2026 has locked, still open to 2027',
+      { obligationYear: 2026, decemberWaste: true },
+      '2027-02-01T00:00:00Z'
+    ],
+    [
+      '2025 December waste in 2026, open to the current year',
+      { obligationYear: 2025, decemberWaste: true },
+      '2026-06-01T12:00:00Z'
+    ],
+    [
+      'a note with no obligation year',
+      { decemberWaste: false },
+      '2027-06-01T12:00:00Z'
+    ],
+    [
+      'a note of a future year',
+      { obligationYear: 2028, decemberWaste: false },
+      '2027-06-01T12:00:00Z'
+    ]
+  ])('is false for %s', (_label, prn, at) => {
+    expect(isPrnExpired(awaiting(prn), { now: new Date(at) })).toBe(false)
+  })
+
+  test.each(['Accepted', 'Rejected', 'Cancelled', undefined])(
+    'is false for a note whose status is %s, which has nothing to accept',
+    (status) => {
+      expect(
+        isPrnExpired(
+          { status, obligationYear: 2025, decemberWaste: false },
+          { now: new Date('2027-06-01T12:00:00Z') }
+        )
+      ).toBe(false)
+    }
+  )
 })
