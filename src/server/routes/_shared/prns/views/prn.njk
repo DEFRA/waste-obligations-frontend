@@ -12,8 +12,10 @@
 {# After a status change (accept or reject) going back is not offered. #}
 {% set hideBackLink = isAcceptanceConfirmation or isRejectionConfirmation %}
 
-{% set pageTitle = p.t('pageHeading') %}
 {% set isPrn = prn.type == "PRN"%}
+{# A PERN is issued by an exporter, so it is named and described as an export note. #}
+{% set pageHeading = p.t('pageHeading' if isPrn else 'packagingExportRecyclingNote') %}
+{% set pageTitle = pageHeading %}
 {% set isSingleTonne = prn.tonnage == 1 %}
 
 {# isStatusEditable is supplied by the controller (isPrnStatusEditable); the
@@ -45,7 +47,7 @@
 {% if prn.status == "Rejected" %}
   {% set statusMeaningText = p.t("rejected.statusMeaning", { type: "PRN" if isPrn else "PERN" }) %}
 {% else %}
-  {% set statusMeaningText = p.t("statusMeaningText.common", { prnOrPern: prn.type, meaning: statusMeaning }) %}
+  {% set statusMeaningText = p.t("statusMeaningText.common" if isPrn else "statusMeaningText.commonPern", { prnOrPern: prn.type, meaning: statusMeaning }) %}
 {% endif %}
 {% set downloadAttributes = {
   "data-prn-print": "",
@@ -102,7 +104,7 @@
       <div class="govuk-grid-row">
         <div class="govuk-grid-column-full">
             {{ appHeading({
-                text: p.t('pageHeading')
+                text: pageHeading
               })
             }}
             <div class="govuk-inset-text app-inset-text">
@@ -170,11 +172,13 @@
                     value: prn.issuer.organisationName
                   })
               }}
+              {% if isPrn %}
               {{ recyclingNoteRow({
                     label: p.t("reprocessingSite"),
                     value: prn.reprocessingSite
                 })
               }}
+              {% endif %}
               {{ recyclingNoteRow({
                     label: p.t("authorisedBy"),
                     value: prn.authorisedBy.name

@@ -1034,6 +1034,91 @@ describe('prn routes', () => {
     })
   })
 
+  // A PERN is issued by an exporter, so its page and PDF use the export wording.
+  describe('PRN and PERN wording', () => {
+    async function openNote(account, overrides, query = '') {
+      getPrnMock.mockResolvedValue(buildPrn(overrides))
+      const base =
+        account === 'cso'
+          ? `/cso/${schemeId}/prns/${prnId}`
+          : `/producer/${organisationId}/prns/${prnId}`
+      const { result, statusCode } = await injectAuthed(
+        server,
+        { method: 'GET', url: `${base}?year=2026${query}` },
+        authHeaders
+      )
+      expect(statusCode).toBe(statusCodes.ok)
+      const { load } = await import('cheerio')
+      return load(result)
+    }
+
+    const rowText = ($, label) =>
+      $('.recycling-note-row')
+        .filter((_, row) => $(row).find('label').text().trim() === label)
+        .find('.govuk-grid-column-three-quarters')
+        .text()
+        .replace(/\s+/g, ' ')
+        .trim()
+
+    describe.each(['producer', 'cso'])('%s', (account) => {
+      test('a PERN is headed and titled as an export recycling note', async () => {
+        const $ = await openNote(account, { type: 'PERN' })
+
+        expect($('h1').text().trim()).toBe(
+          'Packaging Waste Export Recycling Note'
+        )
+        expect($('title').text()).toContain(
+          'Packaging Waste Export Recycling Note'
+        )
+      })
+
+      test.each([
+        ['AwaitingAcceptance', 'has not yet accepted the PERN.'],
+        ['Accepted', 'has accepted the PERN.'],
+        ['Cancelled', 'has cancelled the PERN.']
+      ])('a %s PERN says the exporter issued it', async (status, meaning) => {
+        const $ = await openNote(account, { type: 'PERN', status })
+
+        expect(rowText($, 'Status meaning')).toBe(
+          `The exporter issued the PERN to the producer or compliance scheme. The producer or compliance scheme ${meaning}`
+        )
+      })
+
+      test('a PERN has no reprocessing site', async () => {
+        const $ = await openNote(account, { type: 'PERN' })
+
+        expect(rowText($, 'Issued by')).toBe('Reprocessor Ltd')
+        expect(
+          $('.recycling-note-row label').filter(
+            (_, label) => $(label).text().trim() === 'Reprocessing site'
+          )
+        ).toHaveLength(0)
+        expect($.html()).not.toContain('Reprocessing Site A')
+      })
+
+      test('a PRN keeps the recycling note wording and its reprocessing site', async () => {
+        const $ = await openNote(account, { type: 'PRN' })
+
+        expect($('h1').text().trim()).toBe('Packaging recycling note')
+        expect(rowText($, 'Status meaning')).toBe(
+          'The reprocessor issued the PRN to the producer or compliance scheme. The producer or compliance scheme has not yet accepted the PRN.'
+        )
+        expect(rowText($, 'Reprocessing site')).toBe('Reprocessing Site A')
+      })
+    })
+
+    test('a PERN in Welsh is headed as an export recycling note', async () => {
+      const $ = await openNote('producer', { type: 'PERN' }, '&lang=cy')
+
+      expect($('h1').text().trim()).toBe(
+        'Nodyn Ailgylchu Allforio Gwastraff Pecynwaith'
+      )
+      expect($('.recycling-note-row label').text()).not.toContain(
+        'Safle ailbrosesu'
+      )
+    })
+  })
+
   describe('PRN detail year of issue', () => {
     test('shows the year the PRN was issued for, separate from the year it was accepted into', async () => {
       getPrnMock.mockResolvedValue(
