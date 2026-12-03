@@ -32,20 +32,8 @@ import {
 } from './plugins/cookie-consent.js'
 import { metrics } from '@defra/cdp-metrics'
 
-export async function createServer({
-  authPlugin = azureAdB2cAuth,
-  apiServicesPlugin = apiServices
-} = {}) {
-  setupProxy()
-  const isDevelopment = config.get('isDevelopment')
-  const certsDir = path.resolve(config.get('root'), 'certs')
-  const tls = getDevelopmentTls({
-    isDevelopment,
-    certsDir,
-    fs
-  })
-
-  const server = hapi.server({
+function createHapiServer(tls) {
+  return hapi.server({
     host: config.get('host'),
     port: config.get('port'),
     tls,
@@ -83,6 +71,22 @@ export async function createServer({
       contextualize: applyForwardedPrefixToCookiePath
     }
   })
+}
+
+export async function createServer({
+  authPlugin = azureAdB2cAuth,
+  apiServicesPlugin = apiServices
+} = {}) {
+  setupProxy()
+  const isDevelopment = config.get('isDevelopment')
+  const certsDir = path.resolve(config.get('root'), 'certs')
+  const tls = getDevelopmentTls({
+    isDevelopment,
+    certsDir,
+    fs
+  })
+
+  const server = createHapiServer(tls)
 
   await server.register([
     requestLogger,
