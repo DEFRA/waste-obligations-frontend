@@ -2,7 +2,7 @@ import { config } from '#/config/config.js'
 import { now } from '#/server/common/helpers/clock.js'
 import { getLocale } from '#/server/common/helpers/i18n/get-locale.js'
 import { translate } from '#/server/common/helpers/i18n/translate.js'
-import { withForwardedPrefix } from '#/server/common/helpers/proxy/forwarded-prefix.js'
+import { packagingLink } from '#/server/common/helpers/packaging-link.js'
 import { renderValidationFailAction } from '#/server/common/helpers/validation-fail-action.js'
 import {
   COMPLIANCE_RECORD_YEAR,
@@ -21,8 +21,11 @@ function chosenYearSessionKey(paramKey, id) {
 function renderPage(request, h, years, { chosenYear, formErrors = null } = {}) {
   return h.view(CHOOSE_YEAR_VIEW, {
     // The page is the way in from account home, so Back always returns there,
-    // not to a year page the user went on to.
-    backLink: withForwardedPrefix(request, config.get('eprPackaging.homeUrl')),
+    // not to a year page the user went on to. Account home is another service,
+    // so the link is not prefixed, and a Welsh user returns to it in Welsh.
+    backLink: packagingLink(config.get('eprPackaging.homeUrl'), {
+      locale: getLocale(request)
+    }),
     yearItems: years.map((year, index) => ({
       value: year,
       text: String(year),

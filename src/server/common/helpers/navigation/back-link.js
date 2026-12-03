@@ -194,6 +194,46 @@ export function resolveBackLinkHref(request, options) {
     : href
 }
 
+/**
+ * Account home, when this request came from the Packaging service. Browsers
+ * send only the origin of another site as the referrer, so the exact Packaging
+ * page is not known: account home is where Back goes. Null when the request
+ * came from anywhere else, including this service's own pages under the
+ * forwarded prefix.
+ *
+ * @param {object} request
+ * @returns {string | null}
+ */
+export function resolvePackagingEntryBackLink(request) {
+  const referer = getRefererUrl(request)
+  const homeUrl = config.get('eprPackaging.homeUrl')
+
+  if (!referer) {
+    return null
+  }
+
+  try {
+    if (referer.origin !== new URL(homeUrl).origin) {
+      return null
+    }
+  } catch {
+    return null
+  }
+
+  // Behind a path prefix this service can share Packaging's host, and its own
+  // pages then send a same-origin referrer under that prefix.
+  const prefix = getForwardedPrefix(request)
+
+  if (
+    prefix &&
+    (referer.pathname === prefix || referer.pathname.startsWith(`${prefix}/`))
+  ) {
+    return null
+  }
+
+  return packagingLink(homeUrl, { locale: getLocale(request) })
+}
+
 function isPackagingUrl(href) {
   if (!isAbsoluteUrl(href)) {
     return false

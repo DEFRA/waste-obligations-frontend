@@ -5,6 +5,7 @@ import {
   getCurrentRequestPath,
   recordNavigationHistory,
   resolveBackLinkHref,
+  resolvePackagingEntryBackLink,
   shouldRecordNavigationHistory
 } from './back-link.js'
 import * as navigationHistoryStore from './navigation-history-store.js'
@@ -331,6 +332,63 @@ describe('resolveBackLinkHref', () => {
     expect(resolveBackLinkHref(request)).toBe(
       'https://localhost:7084/report-data'
     )
+  })
+})
+
+describe('resolvePackagingEntryBackLink', () => {
+  const homeUrl = config.get('eprPackaging.homeUrl')
+  const { origin } = new URL(homeUrl)
+
+  test.each([
+    ['the Packaging origin', `${origin}/`],
+    ['a Packaging page', `${origin}/report-data`]
+  ])('is account home when the request came from %s', (_label, referer) => {
+    const request = mockRequest({ headers: { referer } })
+
+    expect(resolvePackagingEntryBackLink(request)).toBe(homeUrl)
+  })
+
+  test('is null for this service pages under the forwarded prefix on the Packaging host', () => {
+    const prefix = '/manage-recycling-obligations'
+    const request = mockRequest({
+      headers: {
+        referer: `${origin}${prefix}/producer/org/obligations`,
+        'x-forwarded-prefix': prefix
+      }
+    })
+
+    expect(resolvePackagingEntryBackLink(request)).toBeNull()
+  })
+
+  test('is account home from a Packaging page when the service runs under a prefix', () => {
+    const request = mockRequest({
+      headers: {
+        referer: `${origin}/`,
+        'x-forwarded-prefix': '/manage-recycling-obligations'
+      }
+    })
+
+    expect(resolvePackagingEntryBackLink(request)).toBe(homeUrl)
+  })
+
+  test('asks for Welsh for a Welsh user', () => {
+    const request = mockRequest({
+      headers: { referer: `${origin}/` },
+      query: { lang: 'cy' }
+    })
+
+    expect(resolvePackagingEntryBackLink(request)).toBe(`${homeUrl}?lang=cy`)
+  })
+
+  test.each([
+    ['there is no referrer', {}],
+    [
+      'it came from another site',
+      { referer: 'https://example.com/report-data' }
+    ],
+    ['the referrer is not a URL', { referer: 'not a url' }]
+  ])('is null when %s', (_label, headers) => {
+    expect(resolvePackagingEntryBackLink(mockRequest({ headers }))).toBeNull()
   })
 })
 

@@ -448,6 +448,35 @@ describe('buildManageObligationsViewModel', () => {
     expect(totalsCells.every((html) => !html.includes('href'))).toBe(true)
   })
 
+  describe('the back link', () => {
+    const homeUrl = config.get('eprPackaging.homeUrl')
+
+    function backLinkFor(referer) {
+      const request = buildRequest({ obligations: [plasticObligation] })
+      if (referer) request.headers.referer = referer
+
+      return buildManageObligationsViewModel({
+        request,
+        userType: 'producer',
+        obligationYear: 2026
+      }).backLink
+    }
+
+    test('goes to Choose a year when there is no referrer', () => {
+      expect(backLinkFor()).toBe('/producer/org-uuid-1/obligations/choose-year')
+    })
+
+    test('goes to Choose a year when the user came from a page of this service', () => {
+      expect(
+        backLinkFor('http://localhost:8010/producer/org-uuid-1/obligations')
+      ).toBe('/producer/org-uuid-1/obligations/choose-year')
+    })
+
+    test('goes to Packaging account home when the user came from Packaging', () => {
+      expect(backLinkFor(`${new URL(homeUrl).origin}/`)).toBe(homeUrl)
+    })
+  })
+
   test('puts the forwarded prefix on the material links', () => {
     const request = buildRequest({ obligations: [plasticObligation] })
     request.headers['x-forwarded-prefix'] = '/manage-recycling-obligations'

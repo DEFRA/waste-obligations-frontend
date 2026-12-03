@@ -128,6 +128,18 @@ describe.each(journeys)(
       )
     })
 
+    test('goes back to account home in Welsh for a Welsh user, on the page and on its error', () => {
+      const getH = buildH()
+      const postH = buildH()
+      const welshHome = `${config.get('eprPackaging.homeUrl')}?lang=cy`
+
+      getController.handler(buildRequest({}, 'cy'), getH)
+      postController.handler(buildRequest({ obligationYear: '' }, 'cy'), postH)
+
+      expect(getH.view.mock.calls[0][1].backLink).toBe(welshHome)
+      expect(postH.view.mock.calls[0][1].backLink).toBe(welshHome)
+    })
+
     test('POST keeps the chosen year, and GET then shows it selected', () => {
       const session = new Map()
 

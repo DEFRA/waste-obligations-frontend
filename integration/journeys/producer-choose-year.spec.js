@@ -58,8 +58,9 @@ test.describe('Producer choose a year', () => {
     const chooseYearPath = `${producerObligationsPath()}/choose-year`
     const chooseYearUrl = new RegExp(`${chooseYearPath}$`)
     const backLink = page.getByRole('link', { name: 'Back', exact: true })
-    // Account home is the packaging service's own page, outside this service.
-    const accountHome = /^https?:\/\/[^/]+\/report-data$/
+    // Account home is the packaging service's own page, outside this service:
+    // it may sit under a path prefix and carry a language query.
+    const accountHome = /^https?:\/\/[^/]+(\/[^?#]*)?\/report-data(\?[^#]*)?$/
 
     await visitAuthenticatedPath(page, chooseYearPath)
     await expect(backLink).toHaveAttribute('href', accountHome)

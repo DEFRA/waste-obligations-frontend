@@ -151,6 +151,45 @@ describe('back link on the year pages', () => {
       })
     })
 
+    test.each(prefixes)(
+      'goes back to account home from the obligations page when the user came from Packaging, $label',
+      async ({ prefix }) => {
+        const { send } = browser(prefix)
+        const homeUrl = config.get('eprPackaging.homeUrl')
+        const url = `${base}/obligations?year=${currentYear}`
+
+        const fromPackaging = await send({
+          method: 'GET',
+          url,
+          headers: { referer: `${new URL(homeUrl).origin}/` }
+        })
+        const fromHere = await send({ method: 'GET', url })
+
+        expect(fromPackaging.statusCode).toBe(200)
+        expect(backLinkHref(load(fromPackaging.result))).toBe(homeUrl)
+        expect(backLinkHref(load(fromHere.result))).toBe(
+          `${prefix}${chooseYearUrl}`
+        )
+      }
+    )
+
+    test('keeps Welsh on the account home back link, on the page and on its error', async () => {
+      const { visit, send } = browser('')
+      const welshHome = `${config.get('eprPackaging.homeUrl')}?lang=cy`
+
+      const page = await visit(`${chooseYearUrl}?lang=cy`)
+      expect(backLinkHref(page)).toBe(welshHome)
+
+      const response = await send({
+        method: 'POST',
+        url: `${chooseYearUrl}?lang=cy`,
+        payload: { [csrfCookieName]: extractCrumbFromHtml(page.html()) }
+      })
+
+      expect(response.statusCode).toBe(200)
+      expect(backLinkHref(load(response.result))).toBe(welshHome)
+    })
+
     test("keeps account home as the back link on the 'Select a year' error", async () => {
       const { visit, send } = browser('')
       const page = await visit(chooseYearUrl)
