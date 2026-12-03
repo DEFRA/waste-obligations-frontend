@@ -52,7 +52,7 @@ async function searchLinkUrl(page, name) {
 
 test.describe('Links to the Packaging PRN and PERN search', () => {
   for (const scenario of pages) {
-    test(`the ${scenario.name} links to the search for its year, with the way back to the page`, async ({
+    test(`the ${scenario.name} links to the search for its year`, async ({
       page
     }) => {
       await visitAuthenticatedPath(page, scenario.path)
@@ -62,8 +62,7 @@ test.describe('Links to the Packaging PRN and PERN search', () => {
       expect(`${url.origin}${url.pathname}`).toBe(PACKAGING_SEARCH)
       expect(url.searchParams.get('year')).toBe(scenario.year)
       expect(url.searchParams.has('lang')).toBe(false)
-      // The page's public address, through the reverse proxy when there is one
-      expect(url.searchParams.get('returnUrl')).toBe(page.url())
+      expect(url.searchParams.has('returnUrl')).toBe(false)
     })
 
     test(`the ${scenario.name} in Welsh asks the search for Welsh`, async ({
@@ -76,7 +75,7 @@ test.describe('Links to the Packaging PRN and PERN search', () => {
 
       expect(`${url.origin}${url.pathname}`).toBe(PACKAGING_SEARCH)
       expect(url.searchParams.get('lang')).toBe('cy')
-      expect(url.searchParams.get('returnUrl')).toBe(page.url())
+      expect(url.searchParams.has('returnUrl')).toBe(false)
     })
   }
 })

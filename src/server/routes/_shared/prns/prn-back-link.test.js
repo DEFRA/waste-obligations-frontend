@@ -24,10 +24,7 @@ describe('prnPageBackLink', () => {
     expect(prnPageBackLink(request, { year: 2026, fallbackUrl })).toBe(
       'https://packaging.example/search'
     )
-    expect(packagingPrnSearchUrl).toHaveBeenCalledWith(request, {
-      year: 2026,
-      returnHere: false
-    })
+    expect(packagingPrnSearchUrl).toHaveBeenCalledWith(request, { year: 2026 })
     expect(resolveBackLinkHref).not.toHaveBeenCalled()
   })
 

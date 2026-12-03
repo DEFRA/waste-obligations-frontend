@@ -105,17 +105,8 @@ function resolveAbsolutePostLogoutUrl(raw, request) {
   return url.href
 }
 
-/**
- * The absolute URL the browser uses for a path on this service: the validated
- * public host and protocol, and any reverse-proxy prefix. Throws for a host
- * outside `auth.azureAdB2c.allowedHosts`.
- */
-export function absoluteServiceUrl(request, path) {
-  return `${authenticationOrigin(request)}${withForwardedPrefix(request, path)}`
-}
-
 function resolveRelativePostLogoutUrl(path, request) {
-  return absoluteServiceUrl(request, path)
+  return `${authenticationOrigin(request)}${withForwardedPrefix(request, path)}`
 }
 
 function resolvePostLogoutPathInput(pathOrUrl) {

@@ -33,7 +33,7 @@ describe('packagingPrnSearchUrl', () => {
     config.set('eprPackaging.homeUrl', previousHomeUrl)
   })
 
-  test('opens the search for the year, with no language for English, and this page to come back to', () => {
+  test('opens the search for the year, with no language for English and no way back', () => {
     const url = new URL(
       packagingPrnSearchUrl(buildRequest({ search: '?year=2026' }), {
         year: 2026
@@ -43,10 +43,7 @@ describe('packagingPrnSearchUrl', () => {
     expect(`${url.origin}${url.pathname}`).toBe(
       'https://packaging.example/report-data/view-awaiting-acceptance'
     )
-    expect(Object.fromEntries(url.searchParams)).toEqual({
-      year: '2026',
-      returnUrl: `https://waste-obligations.test.cdp-int.defra.cloud${PAGE_PATH}?year=2026`
-    })
+    expect(Object.fromEntries(url.searchParams)).toEqual({ year: '2026' })
   })
 
   test('opens the search in Welsh for a Welsh user', () => {
@@ -68,50 +65,14 @@ describe('packagingPrnSearchUrl', () => {
     expect(url.searchParams.has('lang')).toBe(false)
   })
 
-  test('comes back through the reverse proxy path the user is on', () => {
-    const url = new URL(
-      packagingPrnSearchUrl(
-        buildRequest({
-          headers: {
-            'x-forwarded-host': 'rwd-tst1.azure.defra.cloud',
-            'x-forwarded-prefix': '/manage-recycling-obligations'
-          }
-        })
-      )
-    )
-
-    expect(url.searchParams.get('returnUrl')).toBe(
-      `https://rwd-tst1.azure.defra.cloud/manage-recycling-obligations${PAGE_PATH}`
-    )
-  })
-
-  test('leaves out the way back when asked not to return here', () => {
-    const url = new URL(
-      packagingPrnSearchUrl(buildRequest({ search: '?year=2026' }), {
-        year: 2026,
-        returnHere: false
-      })
-    )
-
-    expect(Object.fromEntries(url.searchParams)).toEqual({ year: '2026' })
-  })
-
-  test('leaves out the way back when the host is not one this service answers on', () => {
-    const url = new URL(
-      packagingPrnSearchUrl(buildRequest({ headers: { host: 'evil.example' } }))
-    )
-
-    expect(url.searchParams.has('returnUrl')).toBe(false)
-  })
-
   test('copes with a trailing slash on the Packaging home URL', () => {
     config.set(
       'eprPackaging.homeUrl',
       'https://packaging.example/report-data//'
     )
 
-    expect(packagingPrnSearchUrl(buildRequest())).toMatch(
-      /^https:\/\/packaging\.example\/report-data\/view-awaiting-acceptance\?/
+    expect(packagingPrnSearchUrl(buildRequest())).toBe(
+      'https://packaging.example/report-data/view-awaiting-acceptance'
     )
   })
 })
