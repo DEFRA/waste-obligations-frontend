@@ -770,7 +770,8 @@
         "accepted": "has accepted the {{prnOrPern}}.",
         "cancelled": "has cancelled the {{prnOrPern}}.",
         "awaitingAcceptance": "has not yet accepted the {{prnOrPern}}.",
-        "common": "The reprocessor issued the {{prnOrPern}} to the producer or compliance scheme. The producer or compliance scheme {{meaning}}"
+        "common": "The reprocessor issued the {{prnOrPern}} to the producer or compliance scheme. The producer or compliance scheme {{meaning}}",
+        "commonPern": "The exporter issued the {{prnOrPern}} to the producer or compliance scheme. The producer or compliance scheme {{meaning}}"
       },
       "issuedBy": "Issued by",
       "reprocessingSite": "Reprocessing site",
