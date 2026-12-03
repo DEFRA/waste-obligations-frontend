@@ -156,6 +156,10 @@
                       classes: "govuk-!-font-size-16 govuk-tag--red"
                     })
                   }) }}
+                  {{ recyclingNoteRow({
+                    label: p.t("statusMeaning"),
+                    value: p.t("pdf.rejectedMeaning", { prnOrPern: noteType })
+                  }) }}
                 </div>
                 {% endif %}
               {{ recyclingNoteRow({
