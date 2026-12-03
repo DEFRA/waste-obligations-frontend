@@ -123,6 +123,42 @@ export function resolveAvailableAcceptanceYears(
 }
 
 /**
+ * Whether a note awaiting acceptance has expired: the deadline of every year
+ * it could go into has passed, so it can no longer be accepted or rejected.
+ * Its status stays awaiting acceptance; there is no expired status.
+ *
+ * A note with no obligation year, or one for a year still to come, is not
+ * expired: it has no year yet rather than none left.
+ *
+ * @param {{ status?: string, obligationYear?: number, decemberWaste?: boolean }} prn
+ * @param {{ now?: Date }} [options]
+ * @returns {boolean}
+ */
+export function isPrnExpired(prn, { now = applicationNow() } = {}) {
+  const prnYear = prn?.obligationYear
+
+  return (
+    isPrnStatusEditable(prn) &&
+    Number.isInteger(prnYear) &&
+    prnYear <= getComplianceYear(now) &&
+    resolveAvailableAcceptanceYears(prn, { now }).length === 0
+  )
+}
+
+/**
+ * Whether the note can be accepted or rejected now: it is awaiting acceptance
+ * and has not expired. The PRN page and the accept, reject and choose-year
+ * steps all use this one rule.
+ *
+ * @param {{ status?: string, obligationYear?: number, decemberWaste?: boolean }} prn
+ * @param {{ now?: Date }} [options]
+ * @returns {boolean}
+ */
+export function isPrnActionable(prn, { now = applicationNow() } = {}) {
+  return isPrnStatusEditable(prn) && !isPrnExpired(prn, { now })
+}
+
+/**
  * Whether the PRN may be included in bulk multi-select accept.
  * Standard PRNs and December-waste year PRNs only.
  *

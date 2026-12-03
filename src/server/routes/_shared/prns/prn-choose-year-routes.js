@@ -3,8 +3,10 @@ import { withForwardedPrefix } from '#/server/common/helpers/proxy/forwarded-pre
 import { getLocale } from '#/server/common/helpers/i18n/get-locale.js'
 import { translate } from '#/server/common/helpers/i18n/translate.js'
 import { prnRouteOptions } from './prns-route-options.js'
-import { isPrnStatusEditable } from './prn-status.js'
-import { resolveAvailableAcceptanceYears } from './available-acceptance-years.js'
+import {
+  isPrnActionable,
+  resolveAvailableAcceptanceYears
+} from './available-acceptance-years.js'
 
 const CHOOSE_YEAR_VIEW = '_shared/prns/views/prn-choose-year'
 
@@ -90,7 +92,7 @@ export function buildPrnChooseYearRoutes({
   function redirectIfNotApplicable(h, context) {
     const { id, prnId, prn, year, prnHref, availableYears } = context
 
-    if (!isPrnStatusEditable(prn)) {
+    if (!isPrnActionable(prn, { now: now() })) {
       return h.redirect(prnHref)
     }
 

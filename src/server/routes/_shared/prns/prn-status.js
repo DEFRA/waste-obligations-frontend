@@ -1,10 +1,10 @@
 import { PRN_STATUS } from '#/server/services/schemas/waste-obligations.schemas.js'
 
 /**
- * Whether the "accept"/"reject" actions should be offered for a PRN. Drives both
- * the button gate in `views/prn.njk` (passed in as `isStatusEditable`) and the
- * guard on the confirm-accept and confirm-reject routes, so the rule lives in
- * exactly one place.
+ * Whether the PRN's status still allows it to be accepted or rejected. Passed
+ * to `views/prn.njk` as `isStatusEditable`. The confirm-accept, confirm-reject
+ * and choose-year routes use `isPrnActionable`, which adds that the note has
+ * not expired.
  *
  * Only `AwaitingAcceptance` is editable. Missing/unknown statuses are not —
  * the schema allows status to be omitted, and treating that as editable would

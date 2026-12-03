@@ -1,0 +1,14 @@
+{#
+  A note awaiting acceptance that can no longer be accepted or rejected: the
+  deadline of every year it could go into has passed. Shown above the note and
+  left out of its PDF.
+
+  params.heading  the bold first line
+  params.text     the sentence under it
+#}
+{% macro expiredNoteInset(params) %}
+  <div class="govuk-inset-text app-expired-note-inset prn-hide-in-pdf" data-testid="expired-note-inset">
+    <p class="govuk-heading-m">{{ params.heading }}</p>
+    <p class="govuk-body govuk-!-margin-bottom-0">{{ params.text }}</p>
+  </div>
+{% endmacro %}
