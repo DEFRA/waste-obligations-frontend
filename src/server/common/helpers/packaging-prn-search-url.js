@@ -32,9 +32,14 @@ function currentPageUrl(request) {
  * @param {import('@hapi/hapi').Request} request
  * @param {object} [options]
  * @param {number} [options.year]  The obligation year the user is looking at.
+ * @param {boolean} [options.returnHere]  Whether Packaging's Back link returns
+ *   to this page; false where the search must not lead back to it.
  * @returns {string}
  */
-export function packagingPrnSearchUrl(request, { year } = {}) {
+export function packagingPrnSearchUrl(
+  request,
+  { year, returnHere = true } = {}
+) {
   const homeUrl = withoutTrailingSlashes(config.get('eprPackaging.homeUrl'))
   const url = new URL(`${homeUrl}/${SEARCH_PAGE}`)
 
@@ -45,7 +50,7 @@ export function packagingPrnSearchUrl(request, { year } = {}) {
     url.searchParams.set('lang', 'cy')
   }
 
-  const returnUrl = currentPageUrl(request)
+  const returnUrl = returnHere ? currentPageUrl(request) : null
   if (returnUrl) {
     url.searchParams.set('returnUrl', returnUrl)
   }

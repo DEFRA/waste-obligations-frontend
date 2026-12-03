@@ -1036,15 +1036,27 @@ describe('prn routes', () => {
 
   // The Packaging PRN and PERN search links a note's page here with
   // from=search, and the page's Back link returns to that search.
+  // The search has no way back to the note, so Back to it carries no return URL,
+  // even on a host where the links to the search would otherwise add one.
   describe('a PRN opened from the Packaging search', () => {
     const PACKAGING_SEARCH =
       'https://localhost:7084/report-data/view-awaiting-acceptance'
+    let previousAllowedHosts
+
+    beforeAll(() => {
+      previousAllowedHosts = config.get('auth.azureAdB2c.allowedHosts')
+      config.set('auth.azureAdB2c.allowedHosts', ['localhost'])
+    })
+
+    afterAll(() => {
+      config.set('auth.azureAdB2c.allowedHosts', previousAllowedHosts)
+    })
 
     async function backLinkHref(url, headers = {}) {
       const { load } = await import('cheerio')
       const { result, statusCode } = await injectAuthed(
         server,
-        { method: 'GET', url, headers },
+        { method: 'GET', url, headers: { host: 'localhost:3000', ...headers } },
         authHeaders
       )
 

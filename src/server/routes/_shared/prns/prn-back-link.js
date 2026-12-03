@@ -17,7 +17,8 @@ const FROM_PACKAGING_SEARCH = 'search'
  */
 export function prnPageBackLink(request, { year, fallbackUrl }) {
   if (request.query.from === FROM_PACKAGING_SEARCH) {
-    return packagingPrnSearchUrl(request, { year })
+    // The search has no way back to the note.
+    return packagingPrnSearchUrl(request, { year, returnHere: false })
   }
   return resolveBackLinkHref(request, { fallbackUrl })
 }

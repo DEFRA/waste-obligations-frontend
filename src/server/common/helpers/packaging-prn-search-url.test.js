@@ -85,6 +85,17 @@ describe('packagingPrnSearchUrl', () => {
     )
   })
 
+  test('leaves out the way back when asked not to return here', () => {
+    const url = new URL(
+      packagingPrnSearchUrl(buildRequest({ search: '?year=2026' }), {
+        year: 2026,
+        returnHere: false
+      })
+    )
+
+    expect(Object.fromEntries(url.searchParams)).toEqual({ year: '2026' })
+  })
+
   test('leaves out the way back when the host is not one this service answers on', () => {
     const url = new URL(
       packagingPrnSearchUrl(buildRequest({ headers: { host: 'evil.example' } }))
