@@ -125,3 +125,17 @@ describe('page layout back link', () => {
     expect($('.app-subheader__language .language-toggle')).toHaveLength(1)
   })
 })
+
+describe('the footer help line', () => {
+  test.each([
+    ['en', 'Monday to Friday, 8am to 4:30pm'],
+    ['cy', 'Dydd Llun i ddydd Gwener, 8am i 4:30pm']
+  ])(
+    'gives the opening hours in %s as the Packaging service does',
+    (locale, hours) => {
+      const $ = render('routes/cookies/index.njk', { locale })
+
+      expect($('.govuk-footer').text()).toContain(hours)
+    }
+  )
+})
