@@ -84,6 +84,7 @@ describe.each(journeys)(
           clear: vi.fn((key) => store.delete(key))
         },
         pre: {
+          approvedUser: true,
           organisation: { name: 'Example Operator Ltd' },
           prns: { prns, total, page, pageSize }
         }

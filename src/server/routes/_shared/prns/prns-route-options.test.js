@@ -91,7 +91,7 @@ describe('canAcceptOrRejectPrns', () => {
   test.each([
     ['an approved or delegated user', { approvedUser: true }, true],
     ['a basic user let in to view', { approvedUser: false }, false],
-    ['a route without the access result', {}, true]
+    ['a route without the access result', {}, false]
   ])('is %s -> %s', (_label, pre, expected) => {
     expect(canAcceptOrRejectPrns({ pre })).toBe(expected)
   })

@@ -24,10 +24,12 @@
 
   {% if prn.status == "Accepted" or prn.status == "Rejected" %}
     <div class="{{buttonGroupClass}}">
-      {{ govukButton({
-          text: p.t("acceptOrRejectMoreButton" if acceptOrRejectMoreYear else "acceptOrRejectMoreButtonNoYear", { year: acceptOrRejectMoreYear }),
-          href: acceptOrRejectMoreLink
-      })}}
+      {% if canAcceptOrReject %}
+        {{ govukButton({
+            text: p.t("acceptOrRejectMoreButton" if acceptOrRejectMoreYear else "acceptOrRejectMoreButtonNoYear", { year: acceptOrRejectMoreYear }),
+            href: acceptOrRejectMoreLink
+        })}}
+      {% endif %}
       {% if prn.status == "Rejected" or showObligationsLink %}
         {{ govukButton({
             text: p.t("obligationProgressButton" if obligationsYear else "obligationProgressButtonNoYear", { year: obligationsYear }),

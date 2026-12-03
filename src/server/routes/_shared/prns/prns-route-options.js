@@ -13,10 +13,11 @@ import {
 } from './schema.js'
 
 // Viewing notes is open to basic users too; accepting and rejecting them is not.
-// A page shows the accept and reject options unless its access check let in a
-// user who can only view (allUsers sets request.pre.approvedUser to false).
+// A page shows the accept and reject options only when its access check found
+// an approved or delegated user (allUsers sets request.pre.approvedUser to
+// false for a user who can only view). Without that result, they're hidden.
 export function canAcceptOrRejectPrns(request) {
-  return request.pre?.approvedUser !== false
+  return request.pre?.approvedUser === true
 }
 
 export function viewSinglePrn(...handlers) {

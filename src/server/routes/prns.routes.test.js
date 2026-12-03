@@ -4786,6 +4786,26 @@ describe('prn routes', () => {
         expect(result).toEqual(
           expect.stringContaining('Download this PERN as a PDF')
         )
+        expect(result).not.toEqual(
+          expect.stringContaining('Accept or reject more PRNs and PERNs')
+        )
+      })
+
+      test('an accepted PERN still offers an approved user more to accept or reject', async () => {
+        server.app.backendAccountApi = createMockBackendAccountApiService()
+        getPrnMock.mockResolvedValue(
+          buildPrn({ type: 'PERN', status: 'Accepted' })
+        )
+
+        const { result } = await injectAuthed(
+          server,
+          { method: 'GET', url: `${base}/prns/${prnId}?year=2026` },
+          authHeaders
+        )
+
+        expect(result).toEqual(
+          expect.stringContaining('Accept or reject more PRNs and PERNs')
+        )
       })
 
       test.each([
