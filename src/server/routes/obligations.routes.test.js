@@ -1362,7 +1362,7 @@ describe('obligations routes', () => {
         { lang: 'cy' }
       ]
     ])(
-      'the %s links to the search, with the way back to it',
+      'the %s links to the search for its year and language, with no way back',
       async (_label, url, text, expectedParams) => {
         const { result, statusCode } = await injectAuthed(
           server,
@@ -1372,15 +1372,11 @@ describe('obligations routes', () => {
 
         expect(statusCode).toBe(statusCodes.ok)
         const href = new URL(linkHref(result, text))
-        const { returnUrl, ...params } = Object.fromEntries(href.searchParams)
-        const back = new URL(returnUrl)
 
         expect(`${href.origin}${href.pathname}`).toBe(
           'https://localhost:7084/report-data/view-awaiting-acceptance'
         )
-        expect(params).toEqual(expectedParams)
-        expect(back.origin).toBe('http://localhost:3000')
-        expect(`${back.pathname}${back.search}`).toBe(url)
+        expect(Object.fromEntries(href.searchParams)).toEqual(expectedParams)
       }
     )
   })
