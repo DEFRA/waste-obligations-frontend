@@ -84,6 +84,7 @@ describe('#buildRedisClient', () => {
           keyPrefix: 'waste-obligations-frontend:',
           redisOptions: {
             db: 0,
+            enableReadyCheck: false,
             password: 'pass',
             tls: {},
             username: 'user',
