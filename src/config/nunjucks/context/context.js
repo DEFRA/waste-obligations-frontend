@@ -77,6 +77,7 @@ export function context(request) {
         'eprPackaging.manageYourRecyclingObligationsUrl'
       ),
       privacyUrl: config.get('eprPackaging.privacyUrl'),
+      serviceNowUrl: config.get('eprPackaging.serviceNowUrl'),
       supportEmail: config.get('eprPackaging.supportEmail'),
       supportTelephone: config.get('eprPackaging.supportTelephone')
     },
