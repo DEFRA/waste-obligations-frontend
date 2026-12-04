@@ -33,7 +33,7 @@ describe('packagingPrnSearchUrl', () => {
     config.set('eprPackaging.homeUrl', previousHomeUrl)
   })
 
-  test('opens the search for the year, with no language for English and no way back', () => {
+  test('opens the search for the year, in English, and with no way back', () => {
     const url = new URL(
       packagingPrnSearchUrl(buildRequest({ search: '?year=2026' }), {
         year: 2026
@@ -43,7 +43,10 @@ describe('packagingPrnSearchUrl', () => {
     expect(`${url.origin}${url.pathname}`).toBe(
       'https://packaging.example/report-data/view-awaiting-acceptance'
     )
-    expect(Object.fromEntries(url.searchParams)).toEqual({ year: '2026' })
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      year: '2026',
+      lang: 'en'
+    })
   })
 
   test('opens the search in Welsh for a Welsh user', () => {
@@ -62,7 +65,7 @@ describe('packagingPrnSearchUrl', () => {
     const url = new URL(packagingPrnSearchUrl(buildRequest()))
 
     expect(url.searchParams.has('year')).toBe(false)
-    expect(url.searchParams.has('lang')).toBe(false)
+    expect(url.searchParams.get('lang')).toBe('en')
   })
 
   test('copes with a trailing slash on the Packaging home URL', () => {
@@ -72,7 +75,7 @@ describe('packagingPrnSearchUrl', () => {
     )
 
     expect(packagingPrnSearchUrl(buildRequest())).toBe(
-      'https://packaging.example/report-data/view-awaiting-acceptance'
+      'https://packaging.example/report-data/view-awaiting-acceptance?lang=en'
     )
   })
 })

@@ -1317,25 +1317,25 @@ describe('obligations routes', () => {
         'producer Manage Obligations page',
         `/producer/${organisationId}/obligations?year=${currentYear}`,
         'View all PRNs and PERNs',
-        { year: `${currentYear}` }
+        { year: `${currentYear}`, lang: 'en' }
       ],
       [
         'scheme Manage Obligations page',
         `/cso/${schemeId}/obligations?year=${currentYear}`,
         'View all PRNs and PERNs',
-        { year: `${currentYear}` }
+        { year: `${currentYear}`, lang: 'en' }
       ],
       [
         'producer 2025 certificate record',
         `/producer/${organisationId}/obligations/compliance-record`,
         'View PRNs and PERNs issued in 2025',
-        {}
+        { lang: 'en' }
       ],
       [
         'scheme 2025 statement record',
         `/cso/${schemeId}/obligations/compliance-record`,
         'View PRNs and PERNs issued in 2025',
-        {}
+        { lang: 'en' }
       ],
       [
         'producer Manage Obligations page in Welsh',

@@ -1036,21 +1036,9 @@ describe('prn routes', () => {
 
   // The Packaging PRN and PERN search links a note's page here with
   // from=search, and the page's Back link returns to that search.
-  // The search has no way back to the note, so Back to it carries no return URL,
-  // even on a host where the links to the search would otherwise add one.
   describe('a PRN opened from the Packaging search', () => {
     const PACKAGING_SEARCH =
       'https://localhost:7084/report-data/view-awaiting-acceptance'
-    let previousAllowedHosts
-
-    beforeAll(() => {
-      previousAllowedHosts = config.get('auth.azureAdB2c.allowedHosts')
-      config.set('auth.azureAdB2c.allowedHosts', ['localhost'])
-    })
-
-    afterAll(() => {
-      config.set('auth.azureAdB2c.allowedHosts', previousAllowedHosts)
-    })
 
     async function backLinkHref(url, headers = {}) {
       const { load } = await import('cheerio')
@@ -1070,7 +1058,7 @@ describe('prn routes', () => {
     ])('the %s PRN page', (_label, path) => {
       test('goes Back to the search for the year', async () => {
         expect(await backLinkHref(`${path}?year=2026&from=search`)).toBe(
-          `${PACKAGING_SEARCH}?year=2026`
+          `${PACKAGING_SEARCH}?year=2026&lang=en`
         )
       })
 
@@ -1080,20 +1068,55 @@ describe('prn routes', () => {
         ).toBe(`${PACKAGING_SEARCH}?year=2027&lang=cy`)
       })
 
+      // Packaging keeps the last language it was sent, so English is sent too.
+      test('goes Back to the search in English after the user switches from Welsh', async () => {
+        const { load } = await import('cheerio')
+        const welsh = await injectAuthed(
+          server,
+          {
+            method: 'GET',
+            url: `${path}?year=2027&from=search&lang=cy`,
+            headers: { host: 'localhost:3000' }
+          },
+          authHeaders
+        )
+        expect(load(welsh.result)('.govuk-back-link').attr('href')).toBe(
+          `${PACKAGING_SEARCH}?year=2027&lang=cy`
+        )
+
+        const english = await server.inject({
+          method: 'GET',
+          url: `${path}?year=2027&from=search&lang=en`,
+          headers: {
+            ...mergeCookieHeaders(
+              authHeaders,
+              cookieHeadersFromResponse(welsh)
+            ),
+            host: 'localhost:3000'
+          }
+        })
+
+        expect(english.statusCode).toBe(statusCodes.ok)
+        expect(load(english.result)('html').attr('lang')).toBe('en')
+        expect(load(english.result)('.govuk-back-link').attr('href')).toBe(
+          `${PACKAGING_SEARCH}?year=2027&lang=en`
+        )
+      })
+
       test('goes Back to the search, not the referring page', async () => {
         expect(
           await backLinkHref(`${path}?year=2026&from=search`, {
             host: 'localhost:3000',
             referer: `http://localhost:3000${path.replace(`/${prnId}`, '')}?year=2026`
           })
-        ).toBe(`${PACKAGING_SEARCH}?year=2026`)
+        ).toBe(`${PACKAGING_SEARCH}?year=2026&lang=en`)
       })
 
       test("goes Back to the search for the note's year when the link has no year", async () => {
         getPrnMock.mockResolvedValue(buildPrn({ obligationYear: 2025 }))
 
         expect(await backLinkHref(`${path}?from=search`)).toBe(
-          `${PACKAGING_SEARCH}?year=2025`
+          `${PACKAGING_SEARCH}?year=2025&lang=en`
         )
       })
 
@@ -4192,7 +4215,7 @@ describe('prn routes', () => {
         `${config.get('eprPackaging.homeUrl')}/view-awaiting-acceptance`
       )
       expect(search.searchParams.get('year')).toBe('2026')
-      expect(search.searchParams.has('lang')).toBe(false)
+      expect(search.searchParams.get('lang')).toBe('en')
       expect(search.searchParams.has('filterBy')).toBe(false)
 
       // The language switcher reloads the same page with ?lang=cy, so the
