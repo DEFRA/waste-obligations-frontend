@@ -70,7 +70,6 @@ function renderList(request, h, { paramKey, userType }, formErrors = null) {
 
   return h.view(PRNS_LIST_VIEW, {
     [paramKey]: id,
-    organisationName: request.pre?.organisation?.name,
     prns,
     total,
     page,
