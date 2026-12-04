@@ -1034,6 +1034,102 @@ describe('prn routes', () => {
     })
   })
 
+  // The Packaging PRN and PERN search links a note's page here with
+  // from=search, and the page's Back link returns to that search.
+  describe('a PRN opened from the Packaging search', () => {
+    const PACKAGING_SEARCH =
+      'https://localhost:7084/report-data/view-awaiting-acceptance'
+
+    async function backLinkHref(url, headers = {}) {
+      const { load } = await import('cheerio')
+      const { result, statusCode } = await injectAuthed(
+        server,
+        { method: 'GET', url, headers: { host: 'localhost:3000', ...headers } },
+        authHeaders
+      )
+
+      expect(statusCode).toBe(statusCodes.ok)
+      return load(result)('.govuk-back-link').attr('href')
+    }
+
+    describe.each([
+      ['producer', `/producer/${organisationId}/prns/${prnId}`],
+      ['scheme', `/cso/${schemeId}/prns/${prnId}`]
+    ])('the %s PRN page', (_label, path) => {
+      test('goes Back to the search for the year', async () => {
+        expect(await backLinkHref(`${path}?year=2026&from=search`)).toBe(
+          `${PACKAGING_SEARCH}?year=2026&lang=en`
+        )
+      })
+
+      test('goes Back to the search in Welsh for a Welsh user', async () => {
+        expect(
+          await backLinkHref(`${path}?year=2027&from=search&lang=cy`)
+        ).toBe(`${PACKAGING_SEARCH}?year=2027&lang=cy`)
+      })
+
+      // Packaging keeps the last language it was sent, so English is sent too.
+      test('goes Back to the search in English after the user switches from Welsh', async () => {
+        const { load } = await import('cheerio')
+        const welsh = await injectAuthed(
+          server,
+          {
+            method: 'GET',
+            url: `${path}?year=2027&from=search&lang=cy`,
+            headers: { host: 'localhost:3000' }
+          },
+          authHeaders
+        )
+        expect(load(welsh.result)('.govuk-back-link').attr('href')).toBe(
+          `${PACKAGING_SEARCH}?year=2027&lang=cy`
+        )
+
+        const english = await server.inject({
+          method: 'GET',
+          url: `${path}?year=2027&from=search&lang=en`,
+          headers: {
+            ...mergeCookieHeaders(
+              authHeaders,
+              cookieHeadersFromResponse(welsh)
+            ),
+            host: 'localhost:3000'
+          }
+        })
+
+        expect(english.statusCode).toBe(statusCodes.ok)
+        expect(load(english.result)('html').attr('lang')).toBe('en')
+        expect(load(english.result)('.govuk-back-link').attr('href')).toBe(
+          `${PACKAGING_SEARCH}?year=2027&lang=en`
+        )
+      })
+
+      test('goes Back to the search, not the referring page', async () => {
+        expect(
+          await backLinkHref(`${path}?year=2026&from=search`, {
+            host: 'localhost:3000',
+            referer: `http://localhost:3000${path.replace(`/${prnId}`, '')}?year=2026`
+          })
+        ).toBe(`${PACKAGING_SEARCH}?year=2026&lang=en`)
+      })
+
+      test("goes Back to the search for the note's year when the link has no year", async () => {
+        getPrnMock.mockResolvedValue(buildPrn({ obligationYear: 2025 }))
+
+        expect(await backLinkHref(`${path}?from=search`)).toBe(
+          `${PACKAGING_SEARCH}?year=2025&lang=en`
+        )
+      })
+
+      test('keeps Back to the list when it was not opened from the search', async () => {
+        const listPath = path.replace(`/${prnId}`, '')
+
+        expect(await backLinkHref(`${path}?year=2026&from=elsewhere`)).toBe(
+          `${listPath}?year=2026`
+        )
+      })
+    })
+  })
+
   // A PERN is issued by an exporter, so its page and PDF use the export wording.
   describe('PRN and PERN wording', () => {
     async function openNote(account, overrides, query = '') {
@@ -4119,7 +4215,7 @@ describe('prn routes', () => {
         `${config.get('eprPackaging.homeUrl')}/view-awaiting-acceptance`
       )
       expect(search.searchParams.get('year')).toBe('2026')
-      expect(search.searchParams.has('lang')).toBe(false)
+      expect(search.searchParams.get('lang')).toBe('en')
       expect(search.searchParams.has('filterBy')).toBe(false)
 
       // The language switcher reloads the same page with ?lang=cy, so the

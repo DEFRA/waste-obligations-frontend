@@ -61,7 +61,7 @@ test.describe('Links to the Packaging PRN and PERN search', () => {
 
       expect(`${url.origin}${url.pathname}`).toBe(PACKAGING_SEARCH)
       expect(url.searchParams.get('year')).toBe(scenario.year)
-      expect(url.searchParams.has('lang')).toBe(false)
+      expect(url.searchParams.get('lang')).toBe('en')
       expect(url.searchParams.has('returnUrl')).toBe(false)
     })
 
