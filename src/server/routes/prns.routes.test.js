@@ -1069,6 +1069,16 @@ describe('prn routes', () => {
       expect(rowText($, 'Packaging producer or compliance scheme')).toBe(name)
     })
 
+    test("names the note's own recipient to a compliance scheme", async () => {
+      const $ = await openNote('cso', {
+        recipient: { displayName: 'Recipient On Note' }
+      })
+
+      expect(rowText($, 'Packaging producer or compliance scheme')).toBe(
+        'Recipient On Note'
+      )
+    })
+
     describe.each(['producer', 'cso'])('%s', (account) => {
       test('a PERN is headed and titled as an export recycling note', async () => {
         const $ = await openNote(account, { type: 'PERN' })

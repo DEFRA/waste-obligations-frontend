@@ -62,7 +62,8 @@ export const prnSingleController = {
 
     return h.view('_shared/prns/views/prn', {
       schemeId,
-      organisationName: complianceSchemeName(request),
+      organisationName:
+        prn?.recipient?.displayName || complianceSchemeName(request),
       year,
       prn,
       isStatusEditable: isPrnStatusEditable(prn),

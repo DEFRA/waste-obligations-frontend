@@ -33,6 +33,7 @@ function buildOrganisation(overrides = {}) {
   return {
     id: organisationId,
     name: 'Example Operator Ltd',
+    tradingName: 'Example Trading Name',
     businessCountry: 'GB-ENG',
     ...overrides
   }
@@ -154,7 +155,7 @@ describe('obligations routes', () => {
       )
 
       expect(statusCode).toBe(statusCodes.ok)
-      expect(result).toMatch(/Compliance scheme:\s+Test Compliance Scheme/)
+      expect(result).toMatch(/Compliance scheme:\s+Example Trading Name/)
       expect(result).not.toContain('Example Operator Ltd')
     })
 
@@ -171,7 +172,28 @@ describe('obligations routes', () => {
         )
 
         expect(statusCode).toBe(statusCodes.ok)
-        expect(result).toMatch(new RegExp(`${label}\\s+Test Compliance Scheme`))
+        expect(result).toMatch(new RegExp(`${label}\\s+Example Trading Name`))
+        expect(result).not.toContain('Example Operator Ltd')
+      }
+    )
+
+    test.each([
+      ['English', '', 'Compliance scheme:'],
+      ['Welsh', '&lang=cy', 'Cynllun cydymffurfio:']
+    ])(
+      'names the compliance scheme on the %s material page',
+      async (_, query, label) => {
+        const { result, statusCode } = await injectAuthed(
+          server,
+          {
+            method: 'GET',
+            url: `/cso/${schemeId}/obligations/plastic?year=${currentYear}${query}`
+          },
+          authHeaders
+        )
+
+        expect(statusCode).toBe(statusCodes.ok)
+        expect(result).toMatch(new RegExp(`${label}\\s+Example Trading Name`))
         expect(result).not.toContain('Example Operator Ltd')
       }
     )

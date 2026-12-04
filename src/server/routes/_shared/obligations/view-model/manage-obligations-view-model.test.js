@@ -288,9 +288,7 @@ describe('buildManageObligationsViewModel', () => {
 
   test('builds CSO view model with compliance scheme name', () => {
     const request = buildRequest({ userType: 'cso' })
-    request.pre.currentComplianceScheme = {
-      scheme: { name: 'Greener Scheme' }
-    }
+    request.pre.organisation.tradingName = 'Greener Scheme'
 
     const result = buildManageObligationsViewModel({
       request,
