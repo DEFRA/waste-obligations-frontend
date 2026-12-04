@@ -2,7 +2,7 @@
   "translatorNotes": [
     "Translations with syntax such as {{year}} should be preserved in the translated text, as it's a placeholder for a dynamic value",
     "common.regulation43Text is link text inside the opening paragraph (introPrefix + regulation 43 + introSuffix). Welsh may need mutation based on that sentence role.",
-    "Reusable content rendered on this page is translated in: 00-shared-layout.xlsx, 06-producer-certificate-start.xlsx, 09-producer-certificate-success.xlsx."
+    "Reusable content rendered on this page is translated in: 00-shared-layout.xlsx, 06-producer-certificate-start.xlsx."
   ],
   "rows": [
     {
