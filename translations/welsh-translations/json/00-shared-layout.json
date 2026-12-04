@@ -212,6 +212,30 @@
       "figmaUrl": ""
     },
     {
+      "translationKey": "common.footer.website",
+      "parentKey": "shared-layout",
+      "section": "Shared layout, header, navigation, language switcher and footer",
+      "english": "Website",
+      "welsh": "Gwefan",
+      "figmaUrl": ""
+    },
+    {
+      "translationKey": "common.footer.helpdeskLink",
+      "parentKey": "shared-layout",
+      "section": "Shared layout, header, navigation, language switcher and footer",
+      "english": "EPR ServiceNow helpdesk",
+      "welsh": "Desg Gymorth ServiceNow yr EPR",
+      "figmaUrl": ""
+    },
+    {
+      "translationKey": "common.opensInNewTab",
+      "parentKey": "shared-layout",
+      "section": "Shared layout, header, navigation, language switcher and footer",
+      "english": "opens in new tab",
+      "welsh": "yn agor mewn tab newydd",
+      "figmaUrl": ""
+    },
+    {
       "translationKey": "common.footer.telephone",
       "parentKey": "shared-layout",
       "section": "Shared layout, header, navigation, language switcher and footer",
@@ -223,8 +247,8 @@
       "translationKey": "common.footer.openingTime",
       "parentKey": "shared-layout",
       "section": "Shared layout, header, navigation, language switcher and footer",
-      "english": "Monday to Friday, 8am to 6pm",
-      "welsh": "Dydd Llun i ddydd Gwener, 8am i 6pm",
+      "english": "Monday to Friday, 8am to 4:30pm",
+      "welsh": "Dydd Llun i ddydd Gwener, 8am i 4:30pm",
       "figmaUrl": ""
     },
     {

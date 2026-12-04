@@ -125,3 +125,62 @@ describe('page layout back link', () => {
     expect($('.app-subheader__language .language-toggle')).toHaveLength(1)
   })
 })
+
+describe('the footer help line', () => {
+  test.each([
+    ['en', 'Monday to Friday, 8am to 4:30pm'],
+    ['cy', 'Dydd Llun i ddydd Gwener, 8am i 4:30pm']
+  ])(
+    'gives the opening hours in %s as the Packaging service does',
+    (locale, hours) => {
+      const $ = render('routes/cookies/index.njk', { locale })
+
+      expect($('.govuk-footer').text()).toContain(hours)
+    }
+  )
+
+  const serviceNowUrl = 'https://helpdesk.example/support'
+
+  test.each([
+    ['en', 'Website:', 'EPR ServiceNow helpdesk (opens in new tab)'],
+    [
+      'cy',
+      'Gwefan:',
+      'Desg Gymorth ServiceNow yr EPR (yn agor mewn tab newydd)'
+    ]
+  ])(
+    'links to the helpdesk in %s, in a new tab, as the Packaging service does',
+    (locale, label, linkText) => {
+      const $ = render('routes/cookies/index.njk', {
+        locale,
+        eprPackaging: {
+          homeUrl: '/home',
+          feedbackUrl: '/feedback',
+          serviceNowUrl
+        }
+      })
+      const line = $('.govuk-footer p').filter((_, el) =>
+        $(el).text().includes(label)
+      )
+      const link = line.find('a')
+
+      expect(line).toHaveLength(1)
+      expect(link.text().trim()).toBe(linkText)
+      expect(link.attr('href')).toBe(serviceNowUrl)
+      expect(link.attr('target')).toBe('_blank')
+      expect(link.attr('rel')).toBe('noreferrer noopener')
+    }
+  )
+
+  test('shows no helpdesk line when no helpdesk address is set', () => {
+    const $ = render('routes/cookies/index.njk', {
+      eprPackaging: {
+        homeUrl: '/home',
+        feedbackUrl: '/feedback',
+        serviceNowUrl: ''
+      }
+    })
+
+    expect($('.govuk-footer').text()).not.toContain('ServiceNow')
+  })
+})

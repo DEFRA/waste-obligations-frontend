@@ -7,6 +7,12 @@
           {{ t(locale, "common.footer.email") }}:
           <a class="govuk-link govuk-link--no-visited-state" href="mailto:{{ eprPackaging.supportEmail }}">{{ eprPackaging.supportEmail }}</a>
         </p>
+        {% if eprPackaging.serviceNowUrl %}
+        <p class="govuk-body">
+          {{ t(locale, "common.footer.website") }}:
+          <a class="govuk-link govuk-link--no-visited-state" href="{{ eprPackaging.serviceNowUrl }}" rel="noreferrer noopener" target="_blank">{{ t(locale, "common.footer.helpdeskLink") }} ({{ t(locale, "common.opensInNewTab") }})</a>
+        </p>
+        {% endif %}
         <p class="govuk-body govuk-!-margin-bottom-2">
           {{ t(locale, "common.footer.telephone") }}: {{ eprPackaging.supportTelephone }}
         </p>

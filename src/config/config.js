@@ -460,6 +460,12 @@ export const config = convict({
       default: 'eprcustomerservice@defra.gov.uk',
       env: 'EPR_SUPPORT_EMAIL'
     },
+    serviceNowUrl: {
+      doc: 'EPR ServiceNow helpdesk URL; the footer shows the helpdesk link only when it is set. Defaults to the dev helpdesk, so deployed environments set their own',
+      format: String,
+      default: 'https://eprdev.service-now.com/gsp?id=main_get_support_page_1',
+      env: 'EPR_SERVICE_NOW_URL'
+    },
     supportTelephone: {
       doc: 'EPR customer service telephone number',
       format: String,

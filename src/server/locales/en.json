@@ -86,8 +86,10 @@
     "footer": {
       "getHelp": "Get help",
       "email": "Email",
+      "website": "Website",
+      "helpdeskLink": "EPR ServiceNow helpdesk",
       "telephone": "Telephone",
-      "openingTime": "Monday to Friday, 8am to 6pm",
+      "openingTime": "Monday to Friday, 8am to 4:30pm",
       "supportLinks": "Support links",
       "cookies": "Cookies",
       "privacy": "Privacy",
