@@ -792,6 +792,10 @@
         "awaitingCancellation": "Awaiting cancellation",
         "rejectedMeaning": "The producer or compliance scheme rejected this {{prnOrPern}}. The reprocessor or exporter has not yet cancelled it."
       },
+      "expired": {
+        "heading": "This {{type}} has expired",
+        "text": "You cannot accept or reject this {{type}} as the deadline to use it has passed."
+      },
       "rejected": {
         "heading": "You have rejected this {{type}}.",
         "statusMeaning": "The producer or compliance scheme rejected the {{type}}."
