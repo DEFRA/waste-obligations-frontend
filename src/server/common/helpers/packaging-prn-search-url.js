@@ -13,7 +13,8 @@ function withoutTrailingSlashes(url) {
 
 /**
  * The Packaging PRN and PERN search, until it is rebuilt on this service.
- * Packaging opens it for the obligation year and in the user's language.
+ * Packaging opens it for the obligation year and in the user's language (sent
+ * for English as well as Welsh).
  *
  * @param {import('@hapi/hapi').Request} request
  * @param {object} [options]
@@ -27,9 +28,9 @@ export function packagingPrnSearchUrl(request, { year } = {}) {
   if (year) {
     url.searchParams.set('year', String(year))
   }
-  if (getLocale(request) === 'cy') {
-    url.searchParams.set('lang', 'cy')
-  }
+  // Packaging keeps the last language it was given for the rest of the visit,
+  // so English is sent too.
+  url.searchParams.set('lang', getLocale(request) === 'cy' ? 'cy' : 'en')
 
   return url.href
 }

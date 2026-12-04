@@ -1,7 +1,6 @@
 import { REGULATION_43_URL } from '#/config/constants.js'
 import { getLocale } from '#/server/common/helpers/i18n/get-locale.js'
 import { packagingLink } from '#/server/common/helpers/packaging-link.js'
-import { resolveBackLinkHref } from '#/server/common/helpers/navigation/back-link.js'
 import { withForwardedPrefix } from '#/server/common/helpers/proxy/forwarded-prefix.js'
 import { getRegulatorDetails } from '#/server/routes/_shared/compliance/regulator.js'
 import {
@@ -11,6 +10,7 @@ import {
   producerPrnsPath
 } from '#/server/routes/_shared/prns/prns-paths.js'
 import { resolvePrnPageYears } from '#/server/routes/_shared/prns/resolve-prn-year.js'
+import { prnPageBackLink } from '#/server/routes/_shared/prns/prn-back-link.js'
 import { digitsAsWords } from '#/server/routes/_shared/prns/digits-as-words.js'
 import { isPrnStatusEditable } from '#/server/routes/_shared/prns/prn-status.js'
 import {
@@ -88,10 +88,11 @@ export const prnSingleController = {
           queryYear
         )
       ),
-      // Prefer wherever the user actually came from (eg the check-selection
-      // review page), falling back to the PRNs list only when there's no
-      // usable navigation history.
-      backLink: resolveBackLinkHref(request, {
+      // Back to the Packaging search the note was opened from; otherwise
+      // wherever the user came from (eg the check-selection review page),
+      // falling back to the PRNs list when there's no usable history.
+      backLink: prnPageBackLink(request, {
+        year: queryYear ?? year,
         fallbackUrl: producerPrnsPath(organisationId, queryYear ?? year)
       }),
       acceptOrRejectMoreYear: chosenYear,
