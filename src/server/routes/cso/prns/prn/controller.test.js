@@ -492,7 +492,7 @@ describe('prnSingleController', () => {
 
     const expectedRegulator = getRegulatorDetails(undefined, 'en')
 
-    expect(model.organisationName).toBeUndefined()
+    expect(model.organisationName).toBe('')
     expect(model.regulatorName).toBe(expectedRegulator.nameWithArticle)
     expect(model.regulatorEmail).toBe(expectedRegulator.email)
   })

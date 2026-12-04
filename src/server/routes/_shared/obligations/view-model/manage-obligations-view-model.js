@@ -1,3 +1,4 @@
+import { formatOrganisationName } from '#/server/routes/_shared/compliance/compliance-submit/organisation-formatters.js'
 import { now } from '#/server/common/helpers/clock.js'
 import {
   getComplianceYear,
@@ -132,7 +133,11 @@ export function buildManageObligationsViewModel({
     localeBase: PAGE_LOCALE_BASE,
     obligationYear,
     deadlineYear,
-    ...buildOrganisationFields(organisation, isProducer),
+    ...buildOrganisationFields(
+      organisation,
+      isProducer,
+      isProducer ? null : formatOrganisationName(organisation, obligationYear)
+    ),
     regulatorName: name,
     regulatorNameWithArticle: nameWithArticle,
     awaitingAcceptanceCount: request.pre.awaitingAcceptancePrns?.total ?? 0,

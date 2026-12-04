@@ -68,16 +68,67 @@ describe('formatOrganisationName', () => {
     ).toBe('Scheme Trading Name')
   })
 
-  test('throws when no registration exists for the year', () => {
-    expect(() =>
-      formatOrganisationName(
-        {
-          name: 'Example Org',
-          registrations: []
-        },
-        2026
+  const registration = (overrides = {}) => ({
+    type: 'COMPLIANCE_SCHEME',
+    status: 'REGISTERED',
+    registrationYear: 2026,
+    updated: '2026-05-18T11:20:00Z',
+    ...overrides
+  })
+
+  const scheme = (overrides = {}) => ({
+    name: 'Operator Ltd',
+    tradingName: 'Scheme Trading Name',
+    registrations: [registration()],
+    ...overrides
+  })
+
+  test.each([undefined, null, '', '   '])(
+    'returns the organisation name when the trading name is %j',
+    (tradingName) => {
+      expect(formatOrganisationName(scheme({ tradingName }), 2026)).toBe(
+        'Operator Ltd'
       )
-    ).toThrow('No registration found, using year 2026')
+    }
+  )
+
+  test.each([
+    ['there are no registrations', []],
+    ['the registrations are missing', undefined],
+    [
+      'only another year is registered',
+      [registration({ registrationYear: 2025 })]
+    ]
+  ])('returns the organisation name when %s', (_, registrations) => {
+    expect(formatOrganisationName(scheme({ registrations }), 2026)).toBe(
+      'Operator Ltd'
+    )
+  })
+
+  test('prefers a registered registration over a newer one that is not', () => {
+    const registrations = [
+      registration({
+        type: 'LARGE_PRODUCER',
+        status: 'CANCELLED',
+        updated: '2026-09-01T00:00:00Z'
+      }),
+      registration()
+    ]
+
+    expect(formatOrganisationName(scheme({ registrations }), 2026)).toBe(
+      'Scheme Trading Name'
+    )
+  })
+
+  test('uses the most recently updated of the registered registrations', () => {
+    const registrations = [
+      registration(),
+      registration({ type: 'LARGE_PRODUCER', updated: '2026-09-01T00:00:00Z' })
+    ]
+
+    expect(formatOrganisationName(scheme({ registrations }), 2026)).toBe(
+      'Operator Ltd'
+    )
   })
 
   test('returns empty string when organisation is null', () => {

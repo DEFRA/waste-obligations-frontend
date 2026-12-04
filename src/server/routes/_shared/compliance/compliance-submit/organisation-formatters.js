@@ -34,24 +34,12 @@ export function formatOrganisationName(organisation, year) {
     matchingRegistrations.find((x) => x.status === 'REGISTERED') ??
     matchingRegistrations[0]
 
-  if (!registration) {
-    throw new Error(`No registration found, using year ${year}`)
-  }
+  const tradingName =
+    registration?.type === 'COMPLIANCE_SCHEME'
+      ? organisation.tradingName
+      : undefined
 
-  const result = (() => {
-    switch (registration.type) {
-      case 'LARGE_PRODUCER':
-        return organisation.name
-
-      case 'COMPLIANCE_SCHEME':
-        return organisation.tradingName
-
-      default:
-        return organisation.name
-    }
-  })()
-
-  return result ?? organisation.name
+  return tradingName?.trim() ? tradingName : organisation.name
 }
 
 export function formatSchemeOperatorName(organisation) {

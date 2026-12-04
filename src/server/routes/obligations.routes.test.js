@@ -33,6 +33,12 @@ function buildOrganisation(overrides = {}) {
   return {
     id: organisationId,
     name: 'Example Operator Ltd',
+    tradingName: 'Example Trading Name',
+    registrations: [currentYear, currentYear + 1].map((registrationYear) => ({
+      type: 'COMPLIANCE_SCHEME',
+      status: 'REGISTERED',
+      registrationYear
+    })),
     businessCountry: 'GB-ENG',
     ...overrides
   }

@@ -126,8 +126,8 @@ describe('formatOrganisationName', () => {
     ).toBe('Scheme Trading Name')
   })
 
-  test('throws when no registration exists for the year', () => {
-    expect(() =>
+  test('returns the organisation name when no registration exists for the year', () => {
+    expect(
       formatOrganisationName(
         {
           name: 'Example Org',
@@ -135,7 +135,7 @@ describe('formatOrganisationName', () => {
         },
         2026
       )
-    ).toThrow('No registration found, using year 2026')
+    ).toBe('Example Org')
   })
 
   test('returns empty string when organisation is null', () => {
@@ -146,15 +146,15 @@ describe('formatOrganisationName', () => {
     expect(formatOrganisationName('invalid', 2026)).toBe('')
   })
 
-  test('throws when registrations property is missing', () => {
-    expect(() =>
+  test('returns the organisation name when registrations are missing', () => {
+    expect(
       formatOrganisationName(
         {
           name: 'Example Org'
         },
         2026
       )
-    ).toThrow('No registration found, using year 2026')
+    ).toBe('Example Org')
   })
 })
 
