@@ -136,7 +136,7 @@ export function buildManageObligationsViewModel({
     ...buildOrganisationFields(
       organisation,
       isProducer,
-      complianceSchemeName(request)
+      isProducer ? null : complianceSchemeName(request)
     ),
     regulatorName: name,
     regulatorNameWithArticle: nameWithArticle,

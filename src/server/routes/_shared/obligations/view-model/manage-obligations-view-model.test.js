@@ -286,6 +286,19 @@ describe('buildManageObligationsViewModel', () => {
     })
   })
 
+  test('does not warn a producer about a missing trading name', () => {
+    const request = buildRequest()
+    request.logger = { warn: vi.fn() }
+
+    buildManageObligationsViewModel({
+      request,
+      userType: 'producer',
+      obligationYear: 2026
+    })
+
+    expect(request.logger.warn).not.toHaveBeenCalled()
+  })
+
   test('builds CSO view model with compliance scheme name', () => {
     const request = buildRequest({ userType: 'cso' })
     request.pre.organisation.tradingName = 'Greener Scheme'
