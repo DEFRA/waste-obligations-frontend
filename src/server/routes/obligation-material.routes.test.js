@@ -574,6 +574,22 @@ describe('obligation material calculation routes', () => {
       expect(result).not.toContain('Example Operator Ltd')
     })
 
+    test('shows the compliance scheme record name when the scheme has no registration for the year', async () => {
+      server.app.wasteOrganisationsApi.getOrganisation.mockResolvedValue({
+        id: organisationId,
+        name: 'Example Operator Ltd',
+        tradingName: 'Example Trading Name',
+        registrations: [],
+        businessCountry: 'GB-ENG'
+      })
+
+      const { result, statusCode } = await get(url('plastic'))
+
+      expect(statusCode).toBe(statusCodes.ok)
+      expect(result).toContain('Test Compliance Scheme')
+      expect(result).not.toContain('Example Operator Ltd')
+    })
+
     test('labels the compliance scheme rather than the producer', async () => {
       const { result, statusCode } = await get(url('plastic'))
 

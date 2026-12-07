@@ -1181,11 +1181,11 @@ describe('prn routes', () => {
       )
     })
 
-    test("names the organisation when the scheme has no registration for the note's year", async () => {
+    test("names the compliance scheme record when the scheme has no registration for the note's year", async () => {
       const $ = await openNote('cso', { obligationYear: 2025 })
 
       expect(rowText($, 'Packaging producer or compliance scheme')).toBe(
-        'Example Operator Ltd'
+        'Test Compliance Scheme'
       )
     })
 

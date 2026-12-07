@@ -1,4 +1,4 @@
-import { formatOrganisationName } from '#/server/routes/_shared/compliance/compliance-submit/organisation-formatters.js'
+import { formatComplianceSchemeDisplayName } from '#/server/routes/_shared/compliance/compliance-submit/organisation-formatters.js'
 import { REGULATION_43_URL } from '#/config/constants.js'
 import { getLocale } from '#/server/common/helpers/i18n/get-locale.js'
 import { packagingLink } from '#/server/common/helpers/packaging-link.js'
@@ -62,7 +62,11 @@ export const prnSingleController = {
 
     return h.view('_shared/prns/views/prn', {
       schemeId,
-      organisationName: formatOrganisationName(request.pre?.organisation, year),
+      organisationName: formatComplianceSchemeDisplayName(
+        request.pre?.organisation,
+        year,
+        request.pre?.currentComplianceScheme?.scheme?.name
+      ),
       year,
       prn,
       isStatusEditable: isPrnStatusEditable(prn),

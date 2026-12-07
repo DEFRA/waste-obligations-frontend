@@ -105,9 +105,24 @@ describe('buildMaterialCalculationViewModel', () => {
     expect(cso.complianceSchemeName).not.toBe('Green Operator Ltd')
   })
 
-  test('falls back to the organisation name when the scheme has no trading name', () => {
+  test('falls back to the compliance scheme record name when the scheme has no trading name', () => {
     const request = buildRequest({ userType: 'cso' })
     request.pre.organisation.tradingName = null
+
+    const result = buildMaterialCalculationViewModel({
+      request,
+      userType: 'cso',
+      obligationYear: 2026,
+      material: 'aluminium'
+    })
+
+    expect(result.complianceSchemeName).toBe('Green Compliance Scheme')
+  })
+
+  test('falls back to the organisation name when the scheme has no trading name or record name', () => {
+    const request = buildRequest({ userType: 'cso' })
+    request.pre.organisation.tradingName = null
+    request.pre.currentComplianceScheme.scheme.name = ''
 
     const result = buildMaterialCalculationViewModel({
       request,

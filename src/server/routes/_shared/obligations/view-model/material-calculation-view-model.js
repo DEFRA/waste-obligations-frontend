@@ -1,4 +1,4 @@
-import { formatOrganisationName } from '#/server/routes/_shared/compliance/compliance-submit/organisation-formatters.js'
+import { formatComplianceSchemeDisplayName } from '#/server/routes/_shared/compliance/compliance-submit/organisation-formatters.js'
 import { PRODUCER_RESPONSIBILITY_REGULATIONS_URL } from '#/config/constants.js'
 import { getMaterialTarget } from '#/config/material-targets.js'
 import { getLocale } from '#/server/common/helpers/i18n/get-locale.js'
@@ -194,7 +194,11 @@ export function buildMaterialCalculationViewModel({
     organisationName: isProducer ? organisation?.name : null,
     complianceSchemeName: isProducer
       ? null
-      : formatOrganisationName(organisation, obligationYear),
+      : formatComplianceSchemeDisplayName(
+          organisation,
+          obligationYear,
+          request.pre.currentComplianceScheme?.scheme?.name
+        ),
     isProducer,
     regulatorName: name,
     tableRows: buildManageObligationsTableRows(

@@ -21,11 +21,9 @@ export function formatOrganisationAddress(address) {
     .join(', ')
 }
 
-export function formatOrganisationName(organisation, year) {
-  if (organisation == null || typeof organisation !== 'object') {
-    return ''
-  }
-
+// The trading name when the registration used for the year is a compliance
+// scheme's and the name is not blank; otherwise undefined.
+function complianceSchemeTradingName(organisation, year) {
   const registrations = organisation.registrations ?? []
   const matchingRegistrations = registrations
     .filter((x) => x.registrationYear === Number(year))
@@ -39,7 +37,40 @@ export function formatOrganisationName(organisation, year) {
       ? organisation.tradingName
       : undefined
 
-  return tradingName?.trim() ? tradingName : organisation.name
+  return tradingName?.trim() ? tradingName : undefined
+}
+
+export function formatOrganisationName(organisation, year) {
+  if (organisation == null || typeof organisation !== 'object') {
+    return ''
+  }
+
+  return complianceSchemeTradingName(organisation, year) ?? organisation.name
+}
+
+// The name a compliance scheme is shown by on its own pages: the trading name
+// for the year, then the name on its compliance scheme record, so a scheme is
+// not shown by its operator organisation's name when it has no trading name.
+export function formatComplianceSchemeDisplayName(
+  organisation,
+  year,
+  schemeName
+) {
+  const hasOrganisation =
+    organisation != null && typeof organisation === 'object'
+  const tradingName = hasOrganisation
+    ? complianceSchemeTradingName(organisation, year)
+    : undefined
+
+  if (tradingName) {
+    return tradingName
+  }
+
+  if (schemeName?.trim()) {
+    return schemeName
+  }
+
+  return hasOrganisation ? (organisation.name ?? '') : ''
 }
 
 export function formatSchemeOperatorName(organisation) {
