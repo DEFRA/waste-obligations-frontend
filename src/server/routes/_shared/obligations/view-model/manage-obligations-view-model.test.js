@@ -315,6 +315,35 @@ describe('buildManageObligationsViewModel', () => {
     )
   })
 
+  test.each([
+    [2027, 'Greener Scheme'],
+    [2026, 'Scheme Record Name']
+  ])(
+    'names the scheme from the registration for the selected year, %i',
+    (obligationYear, expected) => {
+      const request = buildRequest({ userType: 'cso' })
+      request.pre.currentComplianceScheme = {
+        scheme: { name: 'Scheme Record Name' }
+      }
+      request.pre.organisation.tradingName = 'Greener Scheme'
+      request.pre.organisation.registrations = [
+        {
+          type: 'COMPLIANCE_SCHEME',
+          status: 'REGISTERED',
+          registrationYear: 2027
+        }
+      ]
+
+      const result = buildManageObligationsViewModel({
+        request,
+        userType: 'cso',
+        obligationYear
+      })
+
+      expect(result.complianceSchemeName).toBe(expected)
+    }
+  )
+
   test('defaults glass target to 76 when no GlassRemelt obligation', () => {
     const request = buildRequest()
 
