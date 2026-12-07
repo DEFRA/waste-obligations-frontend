@@ -11,7 +11,11 @@ import { logApplicationError } from './logging/application-error.js'
 import { translate } from './i18n/translate.js'
 import { createTestServer } from '#/test-helpers/create-test-server.js'
 import { statusCodes } from '../constants/status-codes.js'
-import { authenticate, injectAuthed } from '#/test-helpers/auth-helper.js'
+import {
+  authenticate,
+  cookieHeadersFromResponse,
+  injectAuthed
+} from '#/test-helpers/auth-helper.js'
 
 describe('#errors', () => {
   let server
@@ -72,6 +76,101 @@ describe('#errors', () => {
     ).toBe('mailto:eprcustomerservice@defra.gov.uk')
     expect(statusCode).toBe(statusCodes.notFound)
   })
+
+  const headerLinks = (result) =>
+    load(result)('.govuk-header__link')
+      .map((_, link) => load(link).text().trim())
+      .get()
+
+  const languageHref = (result, lang) =>
+    load(result)(`.language-toggle a[lang="${lang}"]`).attr('href')
+
+  test('shows the signed-in header to a signed-in user', async () => {
+    const { result } = await injectAuthed(
+      server,
+      { method: 'GET', url: '/non-existent-path' },
+      authHeaders
+    )
+
+    expect(headerLinks(result)).toEqual(
+      expect.arrayContaining(['Home', 'Manage account', 'Sign out'])
+    )
+    expect(headerLinks(result)).not.toContain('Sign in')
+  })
+
+  test('shows Page not found with Sign in to a signed-out user, without redirecting', async () => {
+    const { result, statusCode } = await server.inject({
+      method: 'GET',
+      url: '/non-existent-path'
+    })
+
+    expect(statusCode).toBe(statusCodes.notFound)
+    expect(headerLinks(result)).toContain('Sign in')
+    expect(headerLinks(result)).not.toContain('Sign out')
+  })
+
+  test('keeps the language chosen earlier in the session', async () => {
+    const welsh = await injectAuthed(
+      server,
+      { method: 'GET', url: '/cookies?lang=cy' },
+      await authenticate(server)
+    )
+
+    const { result } = await server.inject({
+      method: 'GET',
+      url: '/non-existent-path',
+      headers: cookieHeadersFromResponse(welsh)
+    })
+
+    expect(
+      load(result)('[data-testid="app-heading-title"]').text().trim()
+    ).toBe(translate('cy', 'errorPages.404.heading'))
+  })
+
+  test('keeps the CSRF token that forms already open are using', async () => {
+    const form = await server.inject({ method: 'GET', url: '/cookies' })
+
+    const { headers } = await server.inject({
+      method: 'GET',
+      url: '/non-existent-path',
+      headers: cookieHeadersFromResponse(form)
+    })
+
+    expect(String(headers['set-cookie'] ?? '')).not.toContain(
+      config.get('csrf.cookie.name')
+    )
+  })
+
+  test('answers a POST without a CSRF token to an unknown address with Page not found', async () => {
+    const { statusCode } = await injectAuthed(
+      server,
+      { method: 'POST', url: '/non-existent-path', payload: 'a=b' },
+      authHeaders
+    )
+
+    expect(statusCode).toBe(statusCodes.notFound)
+  })
+
+  test.each([
+    ['//example.com', '/example.com'],
+    ['//example.com/sign-in', '/example.com/sign-in'],
+    ['/\\example.com', '/example.com']
+  ])(
+    'keeps the language link for %s in this service, signed in or out',
+    async (url, localPath) => {
+      const signedOut = await server.inject({ method: 'GET', url })
+      const signedIn = await injectAuthed(
+        server,
+        { method: 'GET', url },
+        authHeaders
+      )
+
+      expect(signedOut.statusCode).toBe(statusCodes.notFound)
+      expect(signedIn.statusCode).toBe(statusCodes.notFound)
+      expect(languageHref(signedOut.result, 'cy')).toBe(`${localPath}?lang=cy`)
+      expect(languageHref(signedIn.result, 'cy')).toBe(`${localPath}?lang=cy`)
+    }
+  )
 })
 
 describe('#catchAll', () => {
