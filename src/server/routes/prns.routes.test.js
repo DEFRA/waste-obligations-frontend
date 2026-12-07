@@ -5090,6 +5090,23 @@ describe('prn routes', () => {
         )
         expect(confirmation.statusCode).toBe(statusCodes.ok)
       })
+
+      test('saves the ticked notes as the list does when a box is ticked', async () => {
+        const saved = await postWithCrumb(
+          `${base}/prns/selection?year=2026`,
+          { selectedPrnIds: [prnId] },
+          basicUserAuthHeaders
+        )
+        expect(saved.response.statusCode).toBe(statusCodes.noContent)
+
+        // With nothing saved, check-selection would send the user back to the list
+        const checkPage = await injectAuthed(
+          server,
+          { method: 'GET', url: `${base}/prns/check-selection?year=2026` },
+          saved.headers
+        )
+        expect(checkPage.statusCode).toBe(statusCodes.ok)
+      })
     })
 
     describe('a user with no recognised service role', () => {
