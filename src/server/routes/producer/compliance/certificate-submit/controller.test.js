@@ -635,7 +635,7 @@ describe('certificateSubmitController', () => {
     expect(model.organisationName).toBe('Organisation Name')
   })
 
-  test('shows the organisation name when no registration exists for the requested year', async () => {
+  test('throws when no registration exists for requested year', async () => {
     const h = { view: vi.fn() }
 
     const request = withServer({
@@ -660,12 +660,9 @@ describe('certificateSubmitController', () => {
       logger: { error: vi.fn() }
     })
 
-    await certificateSubmitController.handler(request, h)
-
-    expect(h.view).toHaveBeenCalledWith(
-      expect.any(String),
-      expect.objectContaining({ organisationName: 'Organisation Name' })
-    )
+    await expect(
+      certificateSubmitController.handler(request, h)
+    ).rejects.toThrow('No registration found, using year 2026')
   })
 })
 

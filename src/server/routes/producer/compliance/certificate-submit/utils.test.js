@@ -162,8 +162,8 @@ describe('formatOrganisationName', () => {
     ).toBe('Scheme Trading Name')
   })
 
-  test('returns the organisation name when no registration exists for the year', () => {
-    expect(
+  test('throws when no registration exists for the year', () => {
+    expect(() =>
       formatOrganisationName(
         {
           name: 'Example Org',
@@ -171,7 +171,7 @@ describe('formatOrganisationName', () => {
         },
         2026
       )
-    ).toBe('Example Org')
+    ).toThrow('No registration found, using year 2026')
   })
 
   test.each([
@@ -198,8 +198,10 @@ describe('formatOrganisationName', () => {
     expect(formatOrganisationName(scheme(), '2026')).toBe('Scheme Trading Name')
   })
 
-  test('ignores a registration for another year', () => {
-    expect(formatOrganisationName(scheme(), 2027)).toBe('Scheme Parent Ltd')
+  test('throws when the only registration is for another year', () => {
+    expect(() => formatOrganisationName(scheme(), 2027)).toThrow(
+      'No registration found, using year 2027'
+    )
   })
 
   test('prefers a REGISTERED registration over a more recently updated one', () => {
@@ -247,15 +249,15 @@ describe('formatOrganisationName', () => {
     expect(formatOrganisationName('invalid', 2026)).toBe('')
   })
 
-  test('returns the organisation name when registrations are missing', () => {
-    expect(
+  test('throws when registrations are missing', () => {
+    expect(() =>
       formatOrganisationName(
         {
           name: 'Example Org'
         },
         2026
       )
-    ).toBe('Example Org')
+    ).toThrow('No registration found, using year 2026')
   })
 })
 

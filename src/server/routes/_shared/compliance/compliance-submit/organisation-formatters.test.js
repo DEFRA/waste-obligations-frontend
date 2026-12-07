@@ -100,10 +100,10 @@ describe('formatOrganisationName', () => {
       'only another year is registered',
       [registration({ registrationYear: 2025 })]
     ]
-  ])('returns the organisation name when %s', (_, registrations) => {
-    expect(formatOrganisationName(scheme({ registrations }), 2026)).toBe(
-      'Operator Ltd'
-    )
+  ])('throws when %s', (_, registrations) => {
+    expect(() =>
+      formatOrganisationName(scheme({ registrations }), 2026)
+    ).toThrow('No registration found, using year 2026')
   })
 
   test('prefers a registered registration over a newer one that is not', () => {

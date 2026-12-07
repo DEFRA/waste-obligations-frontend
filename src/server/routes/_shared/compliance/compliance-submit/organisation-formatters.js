@@ -55,6 +55,13 @@ export function formatOrganisationName(organisation, year) {
   if (organisation == null || typeof organisation !== 'object') {
     return ''
   }
+
+  const registration = organisationRegistration(organisation, year)
+
+  if (!registration) {
+    throw new Error(`No registration found, using year ${year}`)
+  }
+
   return schemeTradingName(organisation, year) || organisation.name
 }
 
