@@ -32,17 +32,7 @@ function organisationRegistration(organisation, year) {
   )
 }
 
-function schemeTradingName(organisation, year) {
-  if (!organisation) {
-    return undefined
-  }
-
-  const registration = organisationRegistration(organisation, year)
-
-  if (!registration) {
-    return undefined
-  }
-
+function schemeTradingName(organisation, registration) {
   const tradingName =
     registration?.type === 'COMPLIANCE_SCHEME'
       ? organisation.tradingName
@@ -62,7 +52,7 @@ export function formatOrganisationName(organisation, year) {
     throw new Error(`No registration found, using year ${year}`)
   }
 
-  return schemeTradingName(organisation, year) || organisation.name
+  return schemeTradingName(organisation, registration) || organisation.name
 }
 
 // The name a compliance scheme is shown by on its own pages: the trading name
@@ -73,7 +63,9 @@ export function formatComplianceSchemeDisplayName(
   year,
   schemeName
 ) {
-  const tradingName = schemeTradingName(organisation, year)
+  const registration =
+    organisation && organisationRegistration(organisation, year)
+  const tradingName = schemeTradingName(organisation, registration)
 
   if (tradingName) {
     return tradingName
