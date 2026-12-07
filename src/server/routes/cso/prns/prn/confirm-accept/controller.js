@@ -11,7 +11,7 @@ export const prnConfirmAcceptRoutes = buildPrnConfirmAcceptRoutes({
   paramKey: 'schemeId',
   // The confirm page only needs the PRN itself; it never reads
   // `request.pre.organisation`, so the organisation pre-handler is deliberately
-  // omitted (authorisation is handled by currentComplianceScheme / approvedUser).
+  // omitted (authorisation is handled by currentComplianceScheme / noteUser).
   pre: singleSchemePrn(csoPrnMiddlewares.prn),
   prnPath: csoPrnPath,
   chooseYearPath: csoChooseYearPrnPath

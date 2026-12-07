@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 
 import { currentComplianceScheme } from '#/server/routes/_shared/compliance/_middlewares/current-compliance-scheme.js'
-import { approvedUser } from '#/server/common/routes/middleware/approved-user.js'
+import { noteUser } from '#/server/common/routes/middleware/approved-user.js'
 import * as csoPrnMiddlewares from '#/server/routes/cso/_middlewares/index.js'
 import { prnRouteOptions } from '#/server/routes/_shared/prns/prns-route-options.js'
 import {
@@ -41,7 +41,7 @@ describe('cso prn confirm-reject routes', () => {
   test('loads the PRN before the handler, without the unused organisation pre-handler', () => {
     expect(prnConfirmRejectController.options.pre).toEqual([
       currentComplianceScheme,
-      approvedUser,
+      noteUser,
       csoPrnMiddlewares.prn
     ])
   })

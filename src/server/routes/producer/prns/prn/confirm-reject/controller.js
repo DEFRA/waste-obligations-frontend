@@ -8,7 +8,7 @@ export const prnConfirmRejectRoutes = buildPrnConfirmRejectRoutes({
   paramKey: 'organisationId',
   // The confirm page only needs the PRN itself; it never reads
   // `request.pre.organisation`, so the organisation pre-handler is deliberately
-  // omitted (authorisation is handled by currentOrganisation / approvedUser).
+  // omitted (authorisation is handled by currentOrganisation / noteUser).
   pre: singlePrn(producerPrnMiddlewares.prn),
   prnPath: producerPrnPath
 })

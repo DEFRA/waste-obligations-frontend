@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 
 import { currentComplianceScheme } from '#/server/routes/_shared/compliance/_middlewares/current-compliance-scheme.js'
-import { approvedUser } from '#/server/common/routes/middleware/approved-user.js'
+import { noteUser } from '#/server/common/routes/middleware/approved-user.js'
 import {
   prnsAcceptedSelectionController,
   prnsAcceptedSelectionRoutes
@@ -24,10 +24,10 @@ describe('cso PRNs accepted-selection route', () => {
     )
   })
 
-  test('only runs currentComplianceScheme and approvedUser before the handler', () => {
+  test('only runs currentComplianceScheme and noteUser before the handler', () => {
     expect(prnsAcceptedSelectionController.options.pre).toEqual([
       currentComplianceScheme,
-      approvedUser
+      noteUser
     ])
   })
 })

@@ -6,7 +6,7 @@ export const prnsCheckSelectionRoutes = buildPrnsCheckSelectionRoutes({
   paramKey: 'organisationId',
   userType: 'producer',
   // The page only needs the selected PRNs, which it loads from the session
-  // selection; authorisation is handled by currentOrganisation / approvedUser.
+  // selection; authorisation is handled by currentOrganisation / noteUser.
   pre: selectProducerPrns()
 })
 

@@ -6,7 +6,7 @@ export const prnsAcceptedSelectionController = buildPrnsAcceptedSelectionRoute({
   paramKey: 'schemeId',
   userType: 'cso',
   // The page only needs the accepted PRNs held in the session; authorisation
-  // is handled by currentComplianceScheme / approvedUser.
+  // is handled by currentComplianceScheme / noteUser.
   pre: selectSchemePrns()
 })
 
