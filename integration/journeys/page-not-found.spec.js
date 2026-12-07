@@ -37,5 +37,14 @@ test.describe('Page not found', () => {
       })
     ).toBeVisible()
     await expect(header.getByRole('link', { name: 'Allgofnodi' })).toBeVisible()
+
+    await page.goto(`${serviceRoot}/another-missing-page`)
+
+    await expect(
+      page.getByRole('heading', {
+        name: 'Heb ddod o hyd i’r dudalen',
+        level: 1
+      })
+    ).toBeVisible()
   })
 })

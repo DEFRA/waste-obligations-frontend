@@ -127,6 +127,42 @@ describe('#errors', () => {
     ).toBe(translate('cy', 'errorPages.404.heading'))
   })
 
+  test.each([
+    ['signed in', () => authenticate(server), 'Allgofnodi', 'Sign out'],
+    ['signed out', () => ({}), 'Mewngofnodi', 'Sign in']
+  ])(
+    'remembers a language chosen on Page not found by a visitor with an earlier page, %s',
+    async (_label, signIn, welshLink, englishLink) => {
+      // An earlier page in this service gives Back somewhere local to go.
+      const referer = 'http://localhost/cookies'
+      const open = (url, headers) =>
+        server.inject({
+          method: 'GET',
+          url,
+          headers: { ...headers, host: 'localhost', referer }
+        })
+
+      const welsh = await open('/missing?lang=cy', await signIn())
+      const next = await open(
+        '/another-missing',
+        cookieHeadersFromResponse(welsh)
+      )
+
+      expect(headerLinks(next.result)).toContain(welshLink)
+
+      const english = await open(
+        '/missing?lang=en',
+        cookieHeadersFromResponse(welsh)
+      )
+      const last = await open(
+        '/another-missing',
+        cookieHeadersFromResponse(english)
+      )
+
+      expect(headerLinks(last.result)).toContain(englishLink)
+    }
+  )
+
   test('keeps the CSRF token that forms already open are using', async () => {
     const form = await server.inject({ method: 'GET', url: '/cookies' })
 
