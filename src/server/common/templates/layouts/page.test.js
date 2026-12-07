@@ -126,6 +126,30 @@ describe('page layout back link', () => {
   })
 })
 
+describe('the language switch', () => {
+  test('names English in English on a Welsh page, with Cymraeg as the current language', () => {
+    const $ = render('routes/auth/signed-out/index.njk', { locale: 'cy' })
+    const englishLink = $('.language-toggle a')
+
+    expect(englishLink).toHaveLength(1)
+    expect(englishLink.text().trim()).toBe('English')
+    expect(englishLink.attr('lang')).toBe('en')
+    expect(englishLink.attr('href')).toBe('/en')
+    expect($('.language-toggle span[lang="cy"]').text().trim()).toBe('Cymraeg')
+  })
+
+  test('names Cymraeg in Welsh on an English page, with English as the current language', () => {
+    const $ = render('routes/auth/signed-out/index.njk')
+    const welshLink = $('.language-toggle a')
+
+    expect(welshLink).toHaveLength(1)
+    expect(welshLink.text().trim()).toBe('Cymraeg')
+    expect(welshLink.attr('lang')).toBe('cy')
+    expect(welshLink.attr('href')).toBe('/cy')
+    expect($('.language-toggle span[lang="en"]').text().trim()).toBe('English')
+  })
+})
+
 describe('the footer help line', () => {
   test.each([
     ['en', 'Monday to Friday, 8am to 4:30pm'],
