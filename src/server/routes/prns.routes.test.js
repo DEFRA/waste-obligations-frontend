@@ -1181,6 +1181,28 @@ describe('prn routes', () => {
       )
     })
 
+    test("uses the accreditation year's trading name when the note has no obligation year", async () => {
+      getPrnMock.mockResolvedValue(
+        buildPrn({
+          status: 'Rejected',
+          obligationYear: undefined,
+          accreditationYear: 2026
+        })
+      )
+
+      const { result, statusCode } = await injectAuthed(
+        server,
+        { method: 'GET', url: `/cso/${schemeId}/prns/${prnId}` },
+        authHeaders
+      )
+
+      expect(statusCode).toBe(statusCodes.ok)
+      const { load } = await import('cheerio')
+      expect(
+        rowText(load(result), 'Packaging producer or compliance scheme')
+      ).toBe('Example Trading Name')
+    })
+
     test("names the compliance scheme record when the scheme has no registration for the note's year", async () => {
       const $ = await openNote('cso', { obligationYear: 2025 })
 
