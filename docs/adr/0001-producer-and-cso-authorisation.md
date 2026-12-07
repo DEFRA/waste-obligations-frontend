@@ -8,7 +8,7 @@ The frontend serves two business actors. A direct producer acts for an enrolled 
 
 ## Decision
 
-Refresh the signed-in user's Account Service data before protected business-route checks and fail closed rather than use stale session membership. For direct producers, authorise the route `organisationId` by case-insensitive membership in the user's enrolled organisations. For CSOs, resolve the route `schemeId` through each enrolled operator organisation's Account Service scheme list; allow an operator-organisation route ID only when exactly one scheme is returned. Require `Approved Person` or `Delegated Person` for restricted actions, while retaining actor association as a separate check.
+Refresh the signed-in user's Account Service data before protected business-route checks and fail closed rather than use stale session membership. For direct producers, authorise the route `organisationId` by case-insensitive membership in the user's enrolled organisations. For CSOs, resolve the route `schemeId` through each enrolled operator organisation's Account Service scheme list; allow an operator-organisation route ID only when exactly one scheme is returned. Require `Approved Person` or `Delegated Person` for restricted actions such as submitting a compliance declaration, while retaining actor association as a separate check. Accepting and rejecting PRNs and PERNs is open to `Basic User` as well, as on the Packaging service; a user with none of the three roles is refused.
 
 ## Rationale basis
 
@@ -16,7 +16,7 @@ Refresh the signed-in user's Account Service data before protected business-rout
 
 ## Consequences and evolution
 
-PR #51 (`15b0f0c`) introduced direct membership access. PR #86 (`96562e8`) separated CSO scheme identity from the operator identity. PR #99 (`2c16d0a`) introduced role gating. PR #124 (`dfce09b`) introduced shared Account Service refresh and removes stale-session fallback; PR #143 (`bbc0f97`) preserves it through the producer/CSO route split.
+PR #51 (`15b0f0c`) introduced direct membership access. PR #86 (`96562e8`) separated CSO scheme identity from the operator identity. PR #99 (`2c16d0a`) introduced role gating. PR #124 (`dfce09b`) introduced shared Account Service refresh and removes stale-session fallback; PR #143 (`bbc0f97`) preserves it through the producer/CSO route split. [PR #288](https://github.com/DEFRA/waste-obligations-frontend/pull/288) lets basic users accept and reject PRNs and PERNs through the `noteUser` pre-handler, so CDP matches the Packaging service; compliance declarations keep the approved or delegated requirement.
 
 One operator's scheme-list 404 permits trying the next enrolled operator; other downstream failures are application errors, and no matching association is 403. View-only compliance routes omit the action-role gate. The decision depends on Account Service's external membership/scheme contract; it does not establish why its outages map to current error handling or which views basic users may access.
 

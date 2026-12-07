@@ -4838,7 +4838,7 @@ describe('prn routes', () => {
     })
   })
 
-  // Basic users can read notes but not accept or reject them.
+  // Basic users can view, accept and reject notes, as approved users can.
   describe('basic user permissions', () => {
     let basicUserAuthHeaders
 
@@ -4999,6 +4999,25 @@ describe('prn routes', () => {
         expect(result).toEqual(expect.stringContaining('value="2027"'))
       })
 
+      test('chooses a year for a December waste PRN and goes on to confirm', async () => {
+        vi.setSystemTime(new Date('2026-12-15T12:00:00Z'))
+        getPrnMock.mockResolvedValue(
+          buildPrn({ decemberWaste: true, issuedAt: '2026-12-10' })
+        )
+        const url = `${base}/prns/${prnId}/choose-year?year=2026`
+
+        const { headers, statusCode } = await injectAuthedPostForm(
+          server,
+          { url, payload: { acceptYear: '2027' } },
+          basicUserAuthHeaders
+        )
+
+        expect(statusCode).toBe(statusCodes.redirect)
+        expect(headers.location).toBe(
+          `${base}/prns/${prnId}/confirm-accept?year=2026&acceptYear=2027`
+        )
+      })
+
       test('accepts a PRN and returns to it', async () => {
         const { response } = await postWithCrumb(
           `${base}/prns/${prnId}/confirm-accept?year=2026`,
@@ -5112,6 +5131,48 @@ describe('prn routes', () => {
           )
         )
       })
+
+      test.each(accounts)(
+        '$label: is refused an accept and the note is not updated',
+        async ({ base }) => {
+          const url = `${base}/prns/${prnId}/confirm-accept?year=2026`
+
+          // The form, and its CSRF token, as a basic user would get them
+          server.app.backendAccountApi = createMockBackendAccountApiService({
+            serviceRole: EPR_PACKAGING_BASIC_USER_SERVICE_ROLE
+          })
+          const form = await injectAuthed(
+            server,
+            { method: 'GET', url },
+            unknownRoleAuthHeaders
+          )
+          expect(form.statusCode).toBe(statusCodes.ok)
+
+          // The role has gone by the time the accept is sent
+          server.app.backendAccountApi = createMockBackendAccountApiService({
+            serviceRole: 'Unknown'
+          })
+          const response = await server.inject({
+            method: 'POST',
+            url,
+            payload: {
+              [CSRF_COOKIE_NAME]: extractCrumbFromHtml(form.result)
+            },
+            headers: mergeCookieHeaders(
+              cookieHeadersFromResponse(form),
+              unknownRoleAuthHeaders
+            )
+          })
+
+          expect(response.statusCode).toBe(statusCodes.forbidden)
+          expect(response.result).toEqual(
+            expect.stringContaining(
+              'You do not have permission to access this page'
+            )
+          )
+          expect(updatePrnStatusMock).not.toHaveBeenCalled()
+        }
+      )
     })
   })
   describe('producer PRN choose-year', () => {
