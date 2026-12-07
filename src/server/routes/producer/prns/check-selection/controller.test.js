@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 
 import { currentOrganisation } from '#/server/common/routes/middleware/current-organisation.js'
-import { approvedUser } from '#/server/common/routes/middleware/approved-user.js'
+import { noteUser } from '#/server/common/routes/middleware/approved-user.js'
 import {
   prnsCheckSelectionController,
   prnsCheckSelectionPostController,
@@ -28,10 +28,10 @@ describe('producer PRNs check-selection routes', () => {
     )
   })
 
-  test('only runs currentOrganisation and approvedUser before the handler', () => {
+  test('only runs currentOrganisation and noteUser before the handler', () => {
     expect(prnsCheckSelectionController.options.pre).toEqual([
       currentOrganisation,
-      approvedUser
+      noteUser
     ])
     expect(prnsCheckSelectionPostController.options.pre).toEqual(
       prnsCheckSelectionController.options.pre

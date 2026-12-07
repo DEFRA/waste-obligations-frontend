@@ -5,7 +5,7 @@ import { REGULATION_43_URL } from '#/config/constants.js'
 import { setStoredNavigationPreviousUrl } from '#/server/common/helpers/navigation/navigation-history-store.js'
 import { getRegulatorDetails } from '#/server/routes/_shared/compliance/regulator.js'
 import { currentOrganisation } from '#/server/common/routes/middleware/current-organisation.js'
-import { allUsers } from '#/server/common/routes/middleware/approved-user.js'
+import { noteUser } from '#/server/common/routes/middleware/approved-user.js'
 import * as complianceMiddlewares from '#/server/routes/_shared/compliance/_middlewares/index.js'
 import * as producerPrnMiddlewares from '#/server/routes/producer/_middlewares/index.js'
 import { prnRouteOptions } from '#/server/routes/_shared/prns/prns-route-options.js'
@@ -551,10 +551,10 @@ describe('prnSingleController', () => {
     expect(prnSingleController.options.validate).toBe(prnRouteOptions.validate)
   })
 
-  test('lets basic users view the PRN: currentOrganisation and allUsers before loading the organisation and PRN', () => {
+  test('lets every user who can act on notes view the PRN: currentOrganisation and noteUser before loading the organisation and PRN', () => {
     expect(prnSingleController.options.pre).toEqual([
       currentOrganisation,
-      allUsers,
+      noteUser,
       complianceMiddlewares.organisation,
       producerPrnMiddlewares.prn
     ])

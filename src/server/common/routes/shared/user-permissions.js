@@ -18,3 +18,9 @@ export function isBasicUser(user) {
 
   return serviceRole === EPR_PACKAGING_BASIC_USER_SERVICE_ROLE
 }
+
+// Approved, delegated and basic users can all accept and reject their
+// organisation's PRNs and PERNs, as on the Packaging service.
+export function canActOnNotes(user) {
+  return isApprovedOrDelegatedUser(user) || isBasicUser(user)
+}

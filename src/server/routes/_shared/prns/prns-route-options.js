@@ -1,9 +1,6 @@
 import { renderValidationFailAction } from '#/server/common/helpers/validation-fail-action.js'
 import { currentOrganisation } from '#/server/common/routes/middleware/current-organisation.js'
-import {
-  allUsers,
-  approvedUser
-} from '#/server/common/routes/middleware/approved-user.js'
+import { noteUser } from '#/server/common/routes/middleware/approved-user.js'
 import { currentComplianceScheme } from '#/server/routes/_shared/compliance/_middlewares/current-compliance-scheme.js'
 import {
   prnsParamsSchema,
@@ -12,41 +9,41 @@ import {
   prnIdParamsSchema
 } from './schema.js'
 
-// Viewing notes is open to basic users too; accepting and rejecting them is not.
-// A page shows the accept and reject options only when its access check found
-// an approved or delegated user (allUsers sets request.pre.approvedUser to
-// false for a user who can only view). Without that result, they're hidden.
+// Approved, delegated and basic users can all view, accept and reject notes.
+// Viewing and acting keep separate chains so the two can differ again. A page
+// shows the accept and reject options only when its access check (noteUser)
+// let the user act on notes; without that result, they're hidden.
 export function canAcceptOrRejectPrns(request) {
-  return request.pre?.approvedUser === true
+  return request.pre?.canActOnNotes === true
 }
 
 export function viewSinglePrn(...handlers) {
-  return [currentOrganisation, allUsers, ...handlers]
+  return [currentOrganisation, noteUser, ...handlers]
 }
 export function viewProducerPrns(...handlers) {
-  return [currentOrganisation, allUsers, ...handlers]
+  return [currentOrganisation, noteUser, ...handlers]
 }
 export function singlePrn(...handlers) {
-  return [currentOrganisation, approvedUser, ...handlers]
+  return [currentOrganisation, noteUser, ...handlers]
 }
 export function selectProducerPrns(...handlers) {
-  return [currentOrganisation, approvedUser, ...handlers]
+  return [currentOrganisation, noteUser, ...handlers]
 }
 
 // CSO routes carry `{schemeId}` in the path, not `{organisationId}`, so they
 // authorise access via the compliance scheme the user operates rather than a
 // direct organisation enrolment.
 export function viewSingleSchemePrn(...handlers) {
-  return [currentComplianceScheme, allUsers, ...handlers]
+  return [currentComplianceScheme, noteUser, ...handlers]
 }
 export function viewSchemePrns(...handlers) {
-  return [currentComplianceScheme, allUsers, ...handlers]
+  return [currentComplianceScheme, noteUser, ...handlers]
 }
 export function singleSchemePrn(...handlers) {
-  return [currentComplianceScheme, approvedUser, ...handlers]
+  return [currentComplianceScheme, noteUser, ...handlers]
 }
 export function selectSchemePrns(...handlers) {
-  return [currentComplianceScheme, approvedUser, ...handlers]
+  return [currentComplianceScheme, noteUser, ...handlers]
 }
 export const prnRouteOptions = {
   validate: {

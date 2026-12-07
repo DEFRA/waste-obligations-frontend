@@ -1,10 +1,7 @@
 import { describe, expect, test } from 'vitest'
 
 import { currentComplianceScheme } from '#/server/routes/_shared/compliance/_middlewares/current-compliance-scheme.js'
-import {
-  allUsers,
-  approvedUser
-} from '#/server/common/routes/middleware/approved-user.js'
+import { noteUser } from '#/server/common/routes/middleware/approved-user.js'
 import * as complianceMiddlewares from '#/server/routes/_shared/compliance/_middlewares/index.js'
 import * as csoPrnMiddlewares from '#/server/routes/cso/_middlewares/index.js'
 import { prnsRouteOptions } from '#/server/routes/_shared/prns/prns-route-options.js'
@@ -58,19 +55,19 @@ describe('cso PRNs list routes', () => {
     )
   })
 
-  test('lets basic users view the list: currentComplianceScheme and allUsers before loading the organisation and PRNs', () => {
+  test('lets every user who can act on notes view the list: currentComplianceScheme and noteUser before loading the organisation and PRNs', () => {
     expect(prnsListController.options.pre).toEqual([
       currentComplianceScheme,
-      allUsers,
+      noteUser,
       complianceMiddlewares.organisation,
       csoPrnMiddlewares.prns
     ])
   })
 
-  test('keeps selecting and accepting to approved and delegated users', () => {
+  test('lets every user who can act on notes select and accept', () => {
     expect(prnsListPostController.options.pre).toEqual([
       currentComplianceScheme,
-      approvedUser,
+      noteUser,
       complianceMiddlewares.organisation,
       csoPrnMiddlewares.prns
     ])

@@ -6,7 +6,7 @@ import {
   EPR_PACKAGING_DELEGATED_PERSON_SERVICE_ROLE,
   EPR_PACKAGING_BASIC_USER_SERVICE_ROLE
 } from '#/server/auth/constants.js'
-import { allUsers, approvedUser } from './approved-user.js'
+import { allUsers, approvedUser, noteUser } from './approved-user.js'
 
 function mockRequest({ user, path = '/unknown/restricted' } = {}) {
   return {
@@ -139,6 +139,45 @@ describe('allUsers middleware', () => {
       expect.objectContaining({
         output: expect.objectContaining({ statusCode: 403 })
       })
+    )
+  })
+})
+
+describe('noteUser middleware', () => {
+  test('is assigned as `canActOnNotes`', () => {
+    expect(noteUser.assign).toBe('canActOnNotes')
+  })
+
+  test.each([
+    ['approved', EPR_PACKAGING_APPROVED_PERSON_SERVICE_ROLE],
+    ['delegated', EPR_PACKAGING_DELEGATED_PERSON_SERVICE_ROLE],
+    ['basic', EPR_PACKAGING_BASIC_USER_SERVICE_ROLE]
+  ])('lets %s users accept and reject notes', (_label, serviceRole) => {
+    const request = mockRequest({ user: { id: 'user-1', serviceRole } })
+
+    expect(noteUser.method(request)).toBe(true)
+    expect(request.logger.warn).not.toHaveBeenCalled()
+  })
+
+  test('throws forbidden and logs for a user with no recognised service role', () => {
+    const request = mockRequest({
+      user: { id: 'user-9', serviceRole: 'Unknown' },
+      path: '/cso/abc/prns'
+    })
+
+    expect(() => noteUser.method(request)).toThrow(
+      expect.objectContaining({
+        output: expect.objectContaining({ statusCode: 403 })
+      })
+    )
+    expect(request.logger.warn).toHaveBeenCalledWith(
+      expect.stringContaining('cso page without a recognised service role')
+    )
+  })
+
+  test('throws forbidden when there is no user in the session', () => {
+    expect(() => noteUser.method(mockRequest({ user: undefined }))).toThrow(
+      expect.objectContaining({ isBoom: true })
     )
   })
 })
