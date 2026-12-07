@@ -20,6 +20,10 @@ describe('isSafeReturnPath', () => {
     expect(isSafeReturnPath('/redirect?url=https://evil.example')).toBe(false)
   })
 
+  test('rejects a backslash that a browser reads as protocol-relative', () => {
+    expect(isSafeReturnPath('/\\evil.example/phish')).toBe(false)
+  })
+
   test('rejects paths that do not start with /', () => {
     expect(isSafeReturnPath('compliance')).toBe(false)
   })

@@ -11,7 +11,10 @@ export const requireAuth = {
     name: 'require-auth',
     register(server) {
       server.ext('onPreAuth', (request, h) => {
-        if (isPublicPath(request.path)) {
+        if (
+          request.route?.settings.plugins?.requireAuth === false ||
+          isPublicPath(request.path)
+        ) {
           return h.continue
         }
 

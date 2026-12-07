@@ -1,7 +1,8 @@
 import { withForwardedPrefix } from '#/server/common/helpers/proxy/forwarded-prefix.js'
 
 export function buildLanguageSwitcherUrls(request) {
-  const path = request?.path ?? '/'
+  // A browser reads a leading "//" or "/\" as another website's address.
+  const path = (request?.path ?? '/').replace(/^[/\\]+/, '/')
   const externalPath = withForwardedPrefix(request, path)
   const search = new URLSearchParams(
     String(request?.url?.search ?? '').replace(/^\?/, '')

@@ -44,4 +44,34 @@ describe('#buildLanguageSwitcherUrls', () => {
       cy: '/manage-recycling-obligations/signed-out?lang=cy'
     })
   })
+
+  test.each([
+    ['two slashes', '//example.com', '/example.com'],
+    ['two slashes and a path', '//example.com/sign-in', '/example.com/sign-in'],
+    ['a backslash after the slash', '/\\example.com', '/example.com'],
+    ['mixed slashes', '//\\/example.com', '/example.com']
+  ])(
+    'keeps links in this service for a path starting with %s',
+    (_label, path, localPath) => {
+      expect(
+        buildLanguageSwitcherUrls({ path, url: { search: '?year=2026' } })
+      ).toEqual({
+        en: `${localPath}?year=2026&lang=en`,
+        cy: `${localPath}?year=2026&lang=cy`
+      })
+    }
+  )
+
+  test('keeps the reverse proxy prefix on a path starting with two slashes', () => {
+    expect(
+      buildLanguageSwitcherUrls({
+        path: '//example.com',
+        url: { search: '' },
+        headers: { 'x-forwarded-prefix': '/manage-recycling-obligations' }
+      })
+    ).toEqual({
+      en: '/manage-recycling-obligations/example.com?lang=en',
+      cy: '/manage-recycling-obligations/example.com?lang=cy'
+    })
+  })
 })

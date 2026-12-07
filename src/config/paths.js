@@ -19,7 +19,8 @@ export function isSafeReturnPath(returnPath) {
     return false
   }
 
-  if (!returnPath.startsWith('/') || returnPath.startsWith('//')) {
+  // A browser reads "/\" as "//", the start of another website's address.
+  if (!returnPath.startsWith('/') || /^\/[/\\]/.test(returnPath)) {
     return false
   }
 
