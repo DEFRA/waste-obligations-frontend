@@ -3,8 +3,6 @@ import {
   buildSubmitCacheKey,
   createSubmitCacheOperations
 } from '#/server/routes/_shared/compliance/compliance-submit/submit-cache.js'
-import { formatOrganisationName } from '#/server/routes/_shared/compliance/compliance-submit/organisation-formatters.js'
-
 import { statementSubmitCacheSchema } from './schemas.js'
 
 const STATEMENT_SUBMIT_CACHE_LABEL = 'statement-submit'
@@ -13,10 +11,6 @@ const statementSubmitCache = createSubmitCacheOperations({
   label: STATEMENT_SUBMIT_CACHE_LABEL,
   schema: statementSubmitCacheSchema
 })
-
-export function formatComplianceSchemeName(organisation, year) {
-  return formatOrganisationName(organisation, year)
-}
 
 export {
   formatOrganisationAddress,

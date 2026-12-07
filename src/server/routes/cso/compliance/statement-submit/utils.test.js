@@ -5,7 +5,8 @@ import { RedisCacheValidationError } from '#/server/common/helpers/validate-redi
 
 import {
   buildStatementSubmitCacheKey,
-  formatComplianceSchemeName,
+  formatOrganisationAddress,
+  formatSchemeOperatorName,
   readStatementSubmitCacheRaw,
   resolveOperatorOrganisationNumber,
   writeStatementSubmitCache
@@ -66,25 +67,29 @@ describe('buildStatementSubmitCacheKey', () => {
   })
 })
 
-describe('formatComplianceSchemeName', () => {
-  test('returns trading name for compliance scheme organisation', () => {
+describe('formatSchemeOperatorName', () => {
+  test('returns the organisation name, not the trading name', () => {
     expect(
-      formatComplianceSchemeName(
-        {
-          name: 'Scheme Parent Ltd',
-          tradingName: 'Scheme Trading Name',
-          registrations: [
-            {
-              type: 'COMPLIANCE_SCHEME',
-              status: 'REGISTERED',
-              registrationYear: 2026,
-              updated: '2026-05-18T11:20:00Z'
-            }
-          ]
-        },
-        2026
-      )
-    ).toBe('Scheme Trading Name')
+      formatSchemeOperatorName({
+        name: 'Scheme Parent Ltd',
+        tradingName: 'Scheme Trading Name'
+      })
+    ).toBe('Scheme Parent Ltd')
+  })
+
+  test.each([null, undefined, {}])(
+    'returns empty string for %s',
+    (organisation) => {
+      expect(formatSchemeOperatorName(organisation)).toBe('')
+    }
+  )
+})
+
+describe('formatOrganisationAddress', () => {
+  test('joins structured address fields', () => {
+    expect(
+      formatOrganisationAddress(validCachePayload().organisation.address)
+    ).toBe('1 High Street, Bristol, BS1 1AA')
   })
 })
 
@@ -122,6 +127,22 @@ describe('resolveOperatorOrganisationNumber', () => {
 
     expect(resolveOperatorOrganisationNumber(request)).toBe('100003')
   })
+
+  test.each([
+    ['the user is missing', undefined],
+    ['the user has no matching organisation', { organisations: [] }],
+    [
+      'the organisation has no number',
+      { organisations: [{ id: operatorOrganisationId }] }
+    ]
+  ])('returns empty string when %s', (_, user) => {
+    const request = {
+      pre: { currentComplianceScheme: { operatorOrganisationId } },
+      yar: { get: () => user }
+    }
+
+    expect(resolveOperatorOrganisationNumber(request)).toBe('')
+  })
 })
 
 describe('writeStatementSubmitCache', () => {
@@ -156,8 +177,11 @@ describe('writeStatementSubmitCache', () => {
 })
 
 describe('readStatementSubmitCacheRaw', () => {
-  test('returns null when cache entry is missing', async () => {
-    const cacheClient = { get: vi.fn().mockResolvedValue(null) }
+  test.each([
+    ['missing', null],
+    ['empty', '']
+  ])('returns null when cache entry is %s', async (_, raw) => {
+    const cacheClient = { get: vi.fn().mockResolvedValue(raw) }
 
     await expect(
       readStatementSubmitCacheRaw(cacheClient, 'cache-key')
@@ -176,5 +200,30 @@ describe('readStatementSubmitCacheRaw', () => {
       schemeId,
       obligationStatus: 'Met'
     })
+  })
+
+  test('throws RedisCacheValidationError for invalid JSON', async () => {
+    const cacheClient = { get: vi.fn().mockResolvedValue('{not-valid-json') }
+
+    await expect(
+      readStatementSubmitCacheRaw(cacheClient, 'cache-key')
+    ).rejects.toMatchObject({
+      name: 'RedisCacheValidationError',
+      cacheLabel: 'statement-submit'
+    })
+  })
+
+  test('throws RedisCacheValidationError when payload fails schema', async () => {
+    const cacheClient = {
+      get: vi
+        .fn()
+        .mockResolvedValue(
+          JSON.stringify(validCachePayload({ obligationStatus: 'Pending' }))
+        )
+    }
+
+    await expect(
+      readStatementSubmitCacheRaw(cacheClient, 'cache-key')
+    ).rejects.toBeInstanceOf(RedisCacheValidationError)
   })
 })

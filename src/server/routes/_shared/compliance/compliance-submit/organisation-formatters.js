@@ -21,31 +21,41 @@ export function formatOrganisationAddress(address) {
     .join(', ')
 }
 
-// The trading name when the registration used for the year is a compliance
-// scheme's and the name is not blank; otherwise undefined.
-function complianceSchemeTradingName(organisation, year) {
+function organisationRegistration(organisation, year) {
   const registrations = organisation.registrations ?? []
   const matchingRegistrations = registrations
     .filter((x) => x.registrationYear === Number(year))
     .sort((a, b) => new Date(b.updated) - new Date(a.updated))
-  const registration =
+  return (
     matchingRegistrations.find((x) => x.status === 'REGISTERED') ??
     matchingRegistrations[0]
+  )
+}
+
+function schemeTradingName(organisation, year) {
+  if (!organisation) {
+    return undefined
+  }
+
+  const registration = organisationRegistration(organisation, year)
+
+  if (!registration) {
+    return undefined
+  }
 
   const tradingName =
     registration?.type === 'COMPLIANCE_SCHEME'
       ? organisation.tradingName
       : undefined
 
-  return tradingName?.trim() ? tradingName : undefined
+  return tradingName?.trim()
 }
 
 export function formatOrganisationName(organisation, year) {
   if (organisation == null || typeof organisation !== 'object') {
     return ''
   }
-
-  return complianceSchemeTradingName(organisation, year) ?? organisation.name
+  return schemeTradingName(organisation, year) || organisation.name
 }
 
 // The name a compliance scheme is shown by on its own pages: the trading name
@@ -56,11 +66,7 @@ export function formatComplianceSchemeDisplayName(
   year,
   schemeName
 ) {
-  const hasOrganisation =
-    organisation != null && typeof organisation === 'object'
-  const tradingName = hasOrganisation
-    ? complianceSchemeTradingName(organisation, year)
-    : undefined
+  const tradingName = schemeTradingName(organisation, year)
 
   if (tradingName) {
     return tradingName
@@ -70,7 +76,7 @@ export function formatComplianceSchemeDisplayName(
     return schemeName
   }
 
-  return hasOrganisation ? (organisation.name ?? '') : ''
+  return organisation?.name ?? ''
 }
 
 export function formatSchemeOperatorName(organisation) {
