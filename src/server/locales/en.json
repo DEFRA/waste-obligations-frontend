@@ -769,9 +769,10 @@
       },
       "statusMeaning": "Status meaning",
       "statusMeaningText": {
-        "accepted": "has accepted the {{prnOrPern}}.",
+        "accepted": "The producer or compliance scheme accepted the {{prnOrPern}}.",
+        "rejected": "The producer or compliance scheme rejected the {{prnOrPern}}.",
         "cancelled": "has cancelled the {{prnOrPern}}.",
-        "awaitingAcceptance": "has not yet accepted the {{prnOrPern}}.",
+        "awaitingAcceptance": "The producer or compliance scheme has not yet accepted the {{prnOrPern}}.",
         "common": "The reprocessor issued the {{prnOrPern}} to the producer or compliance scheme. The producer or compliance scheme {{meaning}}",
         "commonPern": "The exporter issued the {{prnOrPern}} to the producer or compliance scheme. The producer or compliance scheme {{meaning}}"
       },
@@ -791,12 +792,10 @@
       "tonnage": "Tonnage",
       "pdf": {
         "tonnageInWords": "Tonnage in words",
-        "awaitingCancellation": "Awaiting cancellation",
-        "rejectedMeaning": "The producer or compliance scheme rejected this {{prnOrPern}}. The reprocessor or exporter has not yet cancelled it."
+        "awaitingCancellation": "Awaiting cancellation"
       },
       "rejected": {
-        "heading": "You have rejected this {{type}}.",
-        "statusMeaning": "The producer or compliance scheme rejected the {{type}}."
+        "heading": "You have rejected this {{type}}."
       },
       "packagingProducerOrComplianceScheme": "Packaging producer or compliance scheme",
       "issuerNote": "Issuer note",
