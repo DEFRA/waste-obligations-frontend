@@ -17,10 +17,7 @@ function materialLinkHtml({
   locale,
   labelId
 }) {
-  const label = translate(
-    locale,
-    `obligations.material.ariaLabels.${ariaLabelKey}`
-  )
+  const label = translate(locale, `materials.ariaLabels.${ariaLabelKey}`)
   const hiddenLabel = `<span id="${labelId}" class="govuk-visually-hidden">${label}</span>`
   const link = `<strong><a class="govuk-link" href="${href}" aria-labelledby="${labelId}">${materialName}</a></strong>`
 

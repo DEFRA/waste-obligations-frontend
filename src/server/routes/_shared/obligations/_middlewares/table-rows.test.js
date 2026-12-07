@@ -7,7 +7,7 @@ import {
 
 const plasticRow = {
   material: 'Plastic',
-  materialKey: 'obligations.material.names.plastic',
+  materialKey: 'materials.plastic',
   obligationToMeet: 75,
   awaitingAcceptance: 10,
   accepted: 50,

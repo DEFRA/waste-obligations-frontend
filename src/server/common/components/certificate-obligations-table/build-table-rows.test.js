@@ -7,7 +7,7 @@ describe('buildCertificateObligationTableRows', () => {
     const rows = buildCertificateObligationTableRows(
       [
         {
-          materialKey: 'compliance.components.obligationsTable.material.wood',
+          materialKey: 'materials.wood',
           obligationToMeet: 80,
           awaitingAcceptance: 0,
           accepted: 0,
@@ -32,7 +32,7 @@ describe('buildCertificateObligationTableRows', () => {
     const rows = buildCertificateObligationTableRows(
       [
         {
-          materialKey: 'compliance.components.obligationsTable.material.wood',
+          materialKey: 'materials.wood',
           obligationToMeet: null,
           awaitingAcceptance: 0,
           accepted: 0,
@@ -60,7 +60,7 @@ describe('buildCertificateObligationTableRows', () => {
     const rows = buildCertificateObligationTableRows(
       [
         {
-          materialKey: 'compliance.components.obligationsTable.material.wood',
+          materialKey: 'materials.wood',
           obligationToMeet: 0,
           awaitingAcceptance: 0,
           accepted: 0,

@@ -392,7 +392,7 @@
       "translationKey": "prns.prn.success.description-one-tonne",
       "parentKey": "producer-prns-prn",
       "section": "Single PRN/PERN detail page for producer with accept or reject submission when status is awaiting accepted.",
-      "english": "You have accepted {{tonnage}} tonne towards your {{year}} recycling obligation for {{material}} material.",
+      "english": "You have accepted {{tonnage}} tonne towards your {{year}} recycling obligation for {{material}}.",
       "welsh": "",
       "figmaUrl": ""
     },
@@ -400,7 +400,7 @@
       "translationKey": "prns.prn.success.description",
       "parentKey": "producer-prns-prn",
       "section": "Single PRN/PERN detail page for producer with accept or reject submission when status is awaiting accepted.",
-      "english": "You have accepted {{tonnage}} tonnes towards your {{year}} recycling obligation for {{material}} material.",
+      "english": "You have accepted {{tonnage}} tonnes towards your {{year}} recycling obligation for {{material}}.",
       "welsh": "",
       "figmaUrl": ""
     },

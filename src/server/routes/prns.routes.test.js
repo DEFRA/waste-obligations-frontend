@@ -814,7 +814,7 @@ describe('prn routes', () => {
       )
       expect(result).toEqual(
         expect.stringContaining(
-          'You have accepted 75 tonnes towards your 2026 recycling obligation for Plastic material.'
+          'You have accepted 75 tonnes towards your 2026 recycling obligation for plastic.'
         )
       )
     })
@@ -2271,7 +2271,7 @@ describe('prn routes', () => {
       )
       expect(result).toEqual(
         expect.stringContaining(
-          'You have accepted 75 tonnes towards your 2026 recycling obligation for Plastic material.'
+          'You have accepted 75 tonnes towards your 2026 recycling obligation for plastic.'
         )
       )
     })
@@ -3280,7 +3280,7 @@ describe('prn routes', () => {
 
       expect(statusCode).toBe(statusCodes.ok)
       expect(bannerDescription($)).toBe(
-        'You have accepted 1 tonne towards your 2026 recycling obligation for Plastic material.'
+        'You have accepted 1 tonne towards your 2026 recycling obligation for plastic.'
       )
     })
 
@@ -3328,7 +3328,7 @@ describe('prn routes', () => {
           'You accepted this PRN towards your 2026 recycling obligations'
         )
         expect(bannerDescription($)).toBe(
-          'You have accepted 75 tonnes towards your 2026 recycling obligation for Plastic material.'
+          'You have accepted 75 tonnes towards your 2026 recycling obligation for plastic.'
         )
         expect(insetLines($)).toContain(
           'Accepted towards 2026 recycling obligations'
@@ -5423,6 +5423,115 @@ describe('prn routes', () => {
       expect(statusCode).toBe(statusCodes.redirect)
       expect(headers.location).toBe(
         `/cso/${schemeId}/prns/${prnId}/confirm-accept?year=2026&acceptYear=2027`
+      )
+    })
+  })
+
+  describe.each([
+    ['producer', `/producer/${organisationId}/prns/${prnId}`],
+    ['CSO', `/cso/${schemeId}/prns/${prnId}`]
+  ])('%s material names', (_userType, prnPath) => {
+    async function loadPage(prnOverrides, suffix = '?year=2026') {
+      const { load } = await import('cheerio')
+      getPrnMock.mockResolvedValue(buildPrn(prnOverrides))
+      const { result, statusCode } = await injectAuthed(
+        server,
+        { method: 'GET', url: `${prnPath}${suffix}` },
+        authHeaders
+      )
+      expect(statusCode).toBe(statusCodes.ok)
+
+      return load(result)
+    }
+
+    const textOf = (element) => element.text().replace(/\s+/g, ' ').trim()
+    const bannerDescription = ($) =>
+      textOf(
+        $(
+          '.govuk-notification-banner--success .govuk-notification-banner__heading + p'
+        )
+      )
+
+    test.each([
+      [
+        'Paper',
+        '2026-04-12T12:00:00Z',
+        'Paper, board or fibre-based composite material'
+      ],
+      ['Paper', '2026-04-13T12:00:00Z', 'Paper or board'],
+      ['Fibre', '2026-04-13T12:00:00Z', 'Fibre-based composite material'],
+      ['GlassRemelt', '2026-04-13T12:00:00Z', 'Glass re-melt']
+    ])(
+      'shows a %s note issued at %s as "%s" in its details',
+      async (material, issuedAt, name) => {
+        const $ = await loadPage({ material, issuedAt })
+
+        expect(textOf($('#material'))).toBe(name)
+      }
+    )
+
+    test('shows the note material in Welsh in its details', async () => {
+      const $ = await loadPage(
+        { material: 'GlassRemelt' },
+        '?year=2026&lang=cy'
+      )
+
+      expect(textOf($('#deunydd'))).toBe('Gwydr aildoddi')
+    })
+
+    test.each([
+      ['Paper', 'paper, board or fibre-based composite material'],
+      ['Fibre', 'paper, board or fibre-based composite material'],
+      ['GlassRemelt', 'glass re-melt']
+    ])(
+      'names what a %s note counts towards in the accept question',
+      async (material, name) => {
+        const $ = await loadPage(
+          { material, issuedAt: '2026-05-01' },
+          '/confirm-accept?year=2026'
+        )
+
+        expect(textOf($('main'))).toContain(
+          `You will accept 75 tonnes towards your 2026 recycling obligation for ${name}.`
+        )
+      }
+    )
+
+    test.each([
+      ['Paper', 'paper, board or fibre-based composite material'],
+      ['Fibre', 'paper, board or fibre-based composite material'],
+      ['GlassRemelt', 'glass re-melt']
+    ])(
+      'names what a %s note counted towards once accepted',
+      async (material, name) => {
+        const $ = await loadPage(
+          { material, issuedAt: '2026-05-01', status: 'Accepted' },
+          '?year=2026&confirmed=1'
+        )
+
+        expect(bannerDescription($)).toBe(
+          `You have accepted 75 tonnes towards your 2026 recycling obligation for ${name}.`
+        )
+      }
+    )
+
+    test('puts the Welsh material name in the accept question', async () => {
+      const $ = await loadPage(
+        { material: 'GlassRemelt' },
+        '/confirm-accept?year=2026&lang=cy'
+      )
+
+      expect(textOf($('main'))).toContain('gwydr aildoddi.')
+    })
+
+    test('leaves the accepted sentence out for a note with no material', async () => {
+      const $ = await loadPage(
+        { material: undefined, status: 'Accepted' },
+        '?year=2026&confirmed=1'
+      )
+
+      expect(textOf($('.govuk-notification-banner--success'))).not.toContain(
+        'You have accepted'
       )
     })
   })

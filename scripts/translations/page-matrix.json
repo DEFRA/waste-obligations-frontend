@@ -34,6 +34,14 @@
         "cookies.success"
       ]
     },
+    "materials": {
+      "fileName": "01-material-names.xlsx",
+      "route": "shared material names",
+      "template": "layouts/page.njk",
+      "figmaUrl": "",
+      "notes": "Material names shared by the PRN and PERN pages and download, and the obligations and compliance tables. Pages lower-case a name used inside a sentence. materials.ariaLabels are the screen-reader names of the material links on the obligations pages, translated by the Welsh Language Unit. materials.csvDownload are values only the PRN and PERN CSV download uses. materials.complianceObligationsTable names rows of the Manage obligations and compliance tables; materials.obligationsTable names rows of the material calculation table.",
+      "translationKeyPrefixes": ["materials"]
+    },
     "auth-signed-out": {
       "fileName": "03-auth-signed-out.xlsx",
       "route": "/signed-out",
@@ -283,12 +291,8 @@
       "template": "_shared/obligations/views/obligation-material",
       "localeBase": "obligations.material",
       "figmaUrl": "",
-      "notes": "How a material's recycling obligation was calculated, for producer and CSO users. The Welsh for the page title, glass sentence, regulations sentence, calculation heading, data warning, back link, Met status and screen-reader page names is the Welsh Language Unit's translation; the rest of the Welsh is still taken from the Azure Packaging pages.",
-      "translationKeyPrefixes": [
-        "obligations.material.names",
-        "obligations.material.ariaLabels",
-        "obligations.material.components"
-      ]
+      "notes": "How a material's recycling obligation was calculated, for producer and CSO users. The Welsh for the page title, glass sentence, regulations sentence, calculation heading, data warning, back link and Met status is the Welsh Language Unit's translation; the rest of the Welsh is still taken from the Azure Packaging pages.",
+      "translationKeyPrefixes": ["obligations.material.components"]
     },
     "producer-prns-prn-confirm-accept": {
       "fileName": "19-producer-prns-prn-confirm-accept.xlsx",
@@ -312,16 +316,7 @@
       "template": "_shared/prns/views/prns-check-selection",
       "localeBase": "prns.checkSelection",
       "figmaUrl": "https://www.figma.com/design/T6jnQSPgRrAAYGSykX5Fca/Multi-year-and-Dec-Waste?node-id=1915-113674&t=cq3wYKAh6mSYJFyA-0",
-      "notes": "Check selection page for producer, reached by selecting PRNs/PERNs on the list page and choosing 'Accept selected PRNs and PERNs'. Lists the selected PRNs/PERNs in one table per material with a total tonnage row, and lets the user remove any from the selection. Material table headings come from prns.checkSelection.material, with paper and fibre-based composite PRNs sharing the paper table. Accept submits every selected PRN/PERN.",
-      "translationKeyPrefixes": [
-        "prns.checkSelection.material.paper",
-        "prns.checkSelection.material.plastic",
-        "prns.checkSelection.material.wood",
-        "prns.checkSelection.material.steel",
-        "prns.checkSelection.material.aluminium",
-        "prns.checkSelection.material.glassOther",
-        "prns.checkSelection.material.glassRemelt"
-      ]
+      "notes": "Check selection page for producer, reached by selecting PRNs/PERNs on the list page and choosing 'Accept selected PRNs and PERNs'. Lists the selected PRNs/PERNs in one table per material with a total tonnage row, and lets the user remove any from the selection. Material table headings come from materials, with paper and fibre-based composite PRNs sharing the paper table. Accept submits every selected PRN/PERN."
     },
     "cso-prns-check-selection": {
       "fileName": "22-cso-prns-check-selection.xlsx",
@@ -329,16 +324,7 @@
       "template": "_shared/prns/views/prns-check-selection",
       "localeBase": "prns.checkSelection",
       "figmaUrl": "https://www.figma.com/design/T6jnQSPgRrAAYGSykX5Fca/Multi-year-and-Dec-Waste?node-id=1915-113674&t=cq3wYKAh6mSYJFyA-0",
-      "notes": "Check selection page for CSO user, reached by selecting PRNs/PERNs on the list page and choosing 'Accept selected PRNs and PERNs'. Lists the selected PRNs/PERNs in one table per material with a total tonnage row, and lets the user remove any from the selection. Material table headings come from prns.checkSelection.material, with paper and fibre-based composite PRNs sharing the paper table. Accept submits every selected PRN/PERN.",
-      "translationKeyPrefixes": [
-        "prns.checkSelection.material.paper",
-        "prns.checkSelection.material.plastic",
-        "prns.checkSelection.material.wood",
-        "prns.checkSelection.material.steel",
-        "prns.checkSelection.material.aluminium",
-        "prns.checkSelection.material.glassOther",
-        "prns.checkSelection.material.glassRemelt"
-      ]
+      "notes": "Check selection page for CSO user, reached by selecting PRNs/PERNs on the list page and choosing 'Accept selected PRNs and PERNs'. Lists the selected PRNs/PERNs in one table per material with a total tonnage row, and lets the user remove any from the selection. Material table headings come from materials, with paper and fibre-based composite PRNs sharing the paper table. Accept submits every selected PRN/PERN."
     },
     "producer-prns-accepted-selection": {
       "fileName": "23-producer-prns-accepted-selection.xlsx",

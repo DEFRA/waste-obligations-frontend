@@ -1,0 +1,200 @@
+{
+  "translatorNotes": [
+    "Translations with syntax such as {{year}} should be preserved in the translated text, as it's a placeholder for a dynamic value",
+    "Reusable content rendered on this page is translated in: 00-shared-layout.xlsx."
+  ],
+  "rows": [
+    {
+      "translationKey": "materials.aluminium",
+      "parentKey": "materials",
+      "section": "Material names shared by the PRN and PERN pages and download, and the obligations and compliance tables. Pages lower-case a name used inside a sentence. materials.ariaLabels are the screen-reader names of the material links on the obligations pages, translated by the Welsh Language Unit. materials.csvDownload are values only the PRN and PERN CSV download uses. materials.complianceObligationsTable names rows of the Manage obligations and compliance tables; materials.obligationsTable names rows of the material calculation table.",
+      "english": "Aluminium",
+      "welsh": "Alwminiwm",
+      "figmaUrl": ""
+    },
+    {
+      "translationKey": "materials.fibre",
+      "parentKey": "materials",
+      "section": "Material names shared by the PRN and PERN pages and download, and the obligations and compliance tables. Pages lower-case a name used inside a sentence. materials.ariaLabels are the screen-reader names of the material links on the obligations pages, translated by the Welsh Language Unit. materials.csvDownload are values only the PRN and PERN CSV download uses. materials.complianceObligationsTable names rows of the Manage obligations and compliance tables; materials.obligationsTable names rows of the material calculation table.",
+      "english": "Fibre-based composite material",
+      "welsh": "Deunydd cyfansawdd sy'n seiliedig ar ffibr",
+      "figmaUrl": ""
+    },
+    {
+      "translationKey": "materials.glass",
+      "parentKey": "materials",
+      "section": "Material names shared by the PRN and PERN pages and download, and the obligations and compliance tables. Pages lower-case a name used inside a sentence. materials.ariaLabels are the screen-reader names of the material links on the obligations pages, translated by the Welsh Language Unit. materials.csvDownload are values only the PRN and PERN CSV download uses. materials.complianceObligationsTable names rows of the Manage obligations and compliance tables; materials.obligationsTable names rows of the material calculation table.",
+      "english": "Glass",
+      "welsh": "Gwydr",
+      "figmaUrl": ""
+    },
+    {
+      "translationKey": "materials.glassOther",
+      "parentKey": "materials",
+      "section": "Material names shared by the PRN and PERN pages and download, and the obligations and compliance tables. Pages lower-case a name used inside a sentence. materials.ariaLabels are the screen-reader names of the material links on the obligations pages, translated by the Welsh Language Unit. materials.csvDownload are values only the PRN and PERN CSV download uses. materials.complianceObligationsTable names rows of the Manage obligations and compliance tables; materials.obligationsTable names rows of the material calculation table.",
+      "english": "Glass other",
+      "welsh": "Gwydr arall",
+      "figmaUrl": ""
+    },
+    {
+      "translationKey": "materials.glassRemelt",
+      "parentKey": "materials",
+      "section": "Material names shared by the PRN and PERN pages and download, and the obligations and compliance tables. Pages lower-case a name used inside a sentence. materials.ariaLabels are the screen-reader names of the material links on the obligations pages, translated by the Welsh Language Unit. materials.csvDownload are values only the PRN and PERN CSV download uses. materials.complianceObligationsTable names rows of the Manage obligations and compliance tables; materials.obligationsTable names rows of the material calculation table.",
+      "english": "Glass re-melt",
+      "welsh": "Gwydr aildoddi",
+      "figmaUrl": ""
+    },
+    {
+      "translationKey": "materials.paperOrBoard",
+      "parentKey": "materials",
+      "section": "Material names shared by the PRN and PERN pages and download, and the obligations and compliance tables. Pages lower-case a name used inside a sentence. materials.ariaLabels are the screen-reader names of the material links on the obligations pages, translated by the Welsh Language Unit. materials.csvDownload are values only the PRN and PERN CSV download uses. materials.complianceObligationsTable names rows of the Manage obligations and compliance tables; materials.obligationsTable names rows of the material calculation table.",
+      "english": "Paper or board",
+      "welsh": "Papur neu fwrdd",
+      "figmaUrl": ""
+    },
+    {
+      "translationKey": "materials.paperBoardOrFibre",
+      "parentKey": "materials",
+      "section": "Material names shared by the PRN and PERN pages and download, and the obligations and compliance tables. Pages lower-case a name used inside a sentence. materials.ariaLabels are the screen-reader names of the material links on the obligations pages, translated by the Welsh Language Unit. materials.csvDownload are values only the PRN and PERN CSV download uses. materials.complianceObligationsTable names rows of the Manage obligations and compliance tables; materials.obligationsTable names rows of the material calculation table.",
+      "english": "Paper, board or fibre-based composite material",
+      "welsh": "Papur, bwrdd neu ddeunydd cyfansawdd sy'n seiliedig ar ffeibrau",
+      "figmaUrl": ""
+    },
+    {
+      "translationKey": "materials.plastic",
+      "parentKey": "materials",
+      "section": "Material names shared by the PRN and PERN pages and download, and the obligations and compliance tables. Pages lower-case a name used inside a sentence. materials.ariaLabels are the screen-reader names of the material links on the obligations pages, translated by the Welsh Language Unit. materials.csvDownload are values only the PRN and PERN CSV download uses. materials.complianceObligationsTable names rows of the Manage obligations and compliance tables; materials.obligationsTable names rows of the material calculation table.",
+      "english": "Plastic",
+      "welsh": "Plastig",
+      "figmaUrl": ""
+    },
+    {
+      "translationKey": "materials.steel",
+      "parentKey": "materials",
+      "section": "Material names shared by the PRN and PERN pages and download, and the obligations and compliance tables. Pages lower-case a name used inside a sentence. materials.ariaLabels are the screen-reader names of the material links on the obligations pages, translated by the Welsh Language Unit. materials.csvDownload are values only the PRN and PERN CSV download uses. materials.complianceObligationsTable names rows of the Manage obligations and compliance tables; materials.obligationsTable names rows of the material calculation table.",
+      "english": "Steel",
+      "welsh": "Dur",
+      "figmaUrl": ""
+    },
+    {
+      "translationKey": "materials.wood",
+      "parentKey": "materials",
+      "section": "Material names shared by the PRN and PERN pages and download, and the obligations and compliance tables. Pages lower-case a name used inside a sentence. materials.ariaLabels are the screen-reader names of the material links on the obligations pages, translated by the Welsh Language Unit. materials.csvDownload are values only the PRN and PERN CSV download uses. materials.complianceObligationsTable names rows of the Manage obligations and compliance tables; materials.obligationsTable names rows of the material calculation table.",
+      "english": "Wood",
+      "welsh": "Pren",
+      "figmaUrl": ""
+    },
+    {
+      "translationKey": "materials.ariaLabels.aluminium",
+      "parentKey": "materials",
+      "section": "Material names shared by the PRN and PERN pages and download, and the obligations and compliance tables. Pages lower-case a name used inside a sentence. materials.ariaLabels are the screen-reader names of the material links on the obligations pages, translated by the Welsh Language Unit. materials.csvDownload are values only the PRN and PERN CSV download uses. materials.complianceObligationsTable names rows of the Manage obligations and compliance tables; materials.obligationsTable names rows of the material calculation table.",
+      "english": "Aluminium recycling obligation page",
+      "welsh": "Tudalen rhwymedigaeth ailgylchu alwminiwm",
+      "figmaUrl": ""
+    },
+    {
+      "translationKey": "materials.ariaLabels.glass",
+      "parentKey": "materials",
+      "section": "Material names shared by the PRN and PERN pages and download, and the obligations and compliance tables. Pages lower-case a name used inside a sentence. materials.ariaLabels are the screen-reader names of the material links on the obligations pages, translated by the Welsh Language Unit. materials.csvDownload are values only the PRN and PERN CSV download uses. materials.complianceObligationsTable names rows of the Manage obligations and compliance tables; materials.obligationsTable names rows of the material calculation table.",
+      "english": "Glass recycling obligation page",
+      "welsh": "Tudalen rhwymedigaeth ailgylchu gwydr",
+      "figmaUrl": ""
+    },
+    {
+      "translationKey": "materials.ariaLabels.glassRemelt",
+      "parentKey": "materials",
+      "section": "Material names shared by the PRN and PERN pages and download, and the obligations and compliance tables. Pages lower-case a name used inside a sentence. materials.ariaLabels are the screen-reader names of the material links on the obligations pages, translated by the Welsh Language Unit. materials.csvDownload are values only the PRN and PERN CSV download uses. materials.complianceObligationsTable names rows of the Manage obligations and compliance tables; materials.obligationsTable names rows of the material calculation table.",
+      "english": "Glass re-melt recycling obligation page",
+      "welsh": "Tudalen rhwymedigaeth ailgylchu gwydr aildoddi",
+      "figmaUrl": ""
+    },
+    {
+      "translationKey": "materials.ariaLabels.remainingGlass",
+      "parentKey": "materials",
+      "section": "Material names shared by the PRN and PERN pages and download, and the obligations and compliance tables. Pages lower-case a name used inside a sentence. materials.ariaLabels are the screen-reader names of the material links on the obligations pages, translated by the Welsh Language Unit. materials.csvDownload are values only the PRN and PERN CSV download uses. materials.complianceObligationsTable names rows of the Manage obligations and compliance tables; materials.obligationsTable names rows of the material calculation table.",
+      "english": "Remaining glass recycling obligation page",
+      "welsh": "Tudalen rhwymedigaeth ailgylchu gweddill y gwydr",
+      "figmaUrl": ""
+    },
+    {
+      "translationKey": "materials.ariaLabels.paper",
+      "parentKey": "materials",
+      "section": "Material names shared by the PRN and PERN pages and download, and the obligations and compliance tables. Pages lower-case a name used inside a sentence. materials.ariaLabels are the screen-reader names of the material links on the obligations pages, translated by the Welsh Language Unit. materials.csvDownload are values only the PRN and PERN CSV download uses. materials.complianceObligationsTable names rows of the Manage obligations and compliance tables; materials.obligationsTable names rows of the material calculation table.",
+      "english": "Paper, board or fibre-based composite material recycling obligation page",
+      "welsh": "Tudalen rhwymedigaeth ailgylchu papur, bwrdd neu ddeunydd cyfansawdd sy'n seiliedig ar ffeibrau",
+      "figmaUrl": ""
+    },
+    {
+      "translationKey": "materials.ariaLabels.plastic",
+      "parentKey": "materials",
+      "section": "Material names shared by the PRN and PERN pages and download, and the obligations and compliance tables. Pages lower-case a name used inside a sentence. materials.ariaLabels are the screen-reader names of the material links on the obligations pages, translated by the Welsh Language Unit. materials.csvDownload are values only the PRN and PERN CSV download uses. materials.complianceObligationsTable names rows of the Manage obligations and compliance tables; materials.obligationsTable names rows of the material calculation table.",
+      "english": "Plastic recycling obligation page",
+      "welsh": "Tudalen rhwymedigaeth ailgylchu plastig",
+      "figmaUrl": ""
+    },
+    {
+      "translationKey": "materials.ariaLabels.steel",
+      "parentKey": "materials",
+      "section": "Material names shared by the PRN and PERN pages and download, and the obligations and compliance tables. Pages lower-case a name used inside a sentence. materials.ariaLabels are the screen-reader names of the material links on the obligations pages, translated by the Welsh Language Unit. materials.csvDownload are values only the PRN and PERN CSV download uses. materials.complianceObligationsTable names rows of the Manage obligations and compliance tables; materials.obligationsTable names rows of the material calculation table.",
+      "english": "Steel recycling obligation page",
+      "welsh": "Tudalen rhwymedigaeth ailgylchu dur",
+      "figmaUrl": ""
+    },
+    {
+      "translationKey": "materials.ariaLabels.wood",
+      "parentKey": "materials",
+      "section": "Material names shared by the PRN and PERN pages and download, and the obligations and compliance tables. Pages lower-case a name used inside a sentence. materials.ariaLabels are the screen-reader names of the material links on the obligations pages, translated by the Welsh Language Unit. materials.csvDownload are values only the PRN and PERN CSV download uses. materials.complianceObligationsTable names rows of the Manage obligations and compliance tables; materials.obligationsTable names rows of the material calculation table.",
+      "english": "Wood recycling obligation page",
+      "welsh": "Tudalen rhwymedigaeth ailgylchu pren",
+      "figmaUrl": ""
+    },
+    {
+      "translationKey": "materials.csvDownload.glassOther",
+      "parentKey": "materials",
+      "section": "Material names shared by the PRN and PERN pages and download, and the obligations and compliance tables. Pages lower-case a name used inside a sentence. materials.ariaLabels are the screen-reader names of the material links on the obligations pages, translated by the Welsh Language Unit. materials.csvDownload are values only the PRN and PERN CSV download uses. materials.complianceObligationsTable names rows of the Manage obligations and compliance tables; materials.obligationsTable names rows of the material calculation table.",
+      "english": "Glass Other",
+      "welsh": "Gwydr arall",
+      "figmaUrl": ""
+    },
+    {
+      "translationKey": "materials.csvDownload.glassRemelt",
+      "parentKey": "materials",
+      "section": "Material names shared by the PRN and PERN pages and download, and the obligations and compliance tables. Pages lower-case a name used inside a sentence. materials.ariaLabels are the screen-reader names of the material links on the obligations pages, translated by the Welsh Language Unit. materials.csvDownload are values only the PRN and PERN CSV download uses. materials.complianceObligationsTable names rows of the Manage obligations and compliance tables; materials.obligationsTable names rows of the material calculation table.",
+      "english": "Glass Re-melt",
+      "welsh": "Gwydr aildoddi",
+      "figmaUrl": ""
+    },
+    {
+      "translationKey": "materials.obligationsTable.glassRemaining",
+      "parentKey": "materials",
+      "section": "Material names shared by the PRN and PERN pages and download, and the obligations and compliance tables. Pages lower-case a name used inside a sentence. materials.ariaLabels are the screen-reader names of the material links on the obligations pages, translated by the Welsh Language Unit. materials.csvDownload are values only the PRN and PERN CSV download uses. materials.complianceObligationsTable names rows of the Manage obligations and compliance tables; materials.obligationsTable names rows of the material calculation table.",
+      "english": "Remaining glass",
+      "welsh": "Gweddill y gwydr",
+      "figmaUrl": ""
+    },
+    {
+      "translationKey": "materials.obligationsTable.paperComposite",
+      "parentKey": "materials",
+      "section": "Material names shared by the PRN and PERN pages and download, and the obligations and compliance tables. Pages lower-case a name used inside a sentence. materials.ariaLabels are the screen-reader names of the material links on the obligations pages, translated by the Welsh Language Unit. materials.csvDownload are values only the PRN and PERN CSV download uses. materials.complianceObligationsTable names rows of the Manage obligations and compliance tables; materials.obligationsTable names rows of the material calculation table.",
+      "english": "Paper, board or fibre-based composite material",
+      "welsh": "Papur, bwrdd neu ddeunydd cyfansawdd sy'n seiliedig ar ffeibrau",
+      "figmaUrl": ""
+    },
+    {
+      "translationKey": "materials.complianceObligationsTable.paperComposite",
+      "parentKey": "materials",
+      "section": "Material names shared by the PRN and PERN pages and download, and the obligations and compliance tables. Pages lower-case a name used inside a sentence. materials.ariaLabels are the screen-reader names of the material links on the obligations pages, translated by the Welsh Language Unit. materials.csvDownload are values only the PRN and PERN CSV download uses. materials.complianceObligationsTable names rows of the Manage obligations and compliance tables; materials.obligationsTable names rows of the material calculation table.",
+      "english": "Paper, board or fibre-based composite material",
+      "welsh": "Papur, cardfwrdd neu ddeunydd cyfansawdd ffeibr",
+      "figmaUrl": ""
+    },
+    {
+      "translationKey": "materials.complianceObligationsTable.glassRemaining",
+      "parentKey": "materials",
+      "section": "Material names shared by the PRN and PERN pages and download, and the obligations and compliance tables. Pages lower-case a name used inside a sentence. materials.ariaLabels are the screen-reader names of the material links on the obligations pages, translated by the Welsh Language Unit. materials.csvDownload are values only the PRN and PERN CSV download uses. materials.complianceObligationsTable names rows of the Manage obligations and compliance tables; materials.obligationsTable names rows of the material calculation table.",
+      "english": "Remaining glass",
+      "welsh": "Gwydr sy’n weddill",
+      "figmaUrl": ""
+    }
+  ]
+}

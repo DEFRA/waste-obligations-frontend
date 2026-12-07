@@ -366,18 +366,6 @@
         "tableAccepted": "Tonnage accepted",
         "tableOutstanding": "Tonnage outstanding",
         "tableStatus": "Status",
-        "material": {
-          "paperComposite": "Paper, board or fibre-based composite material",
-          "plastic": "Plastic",
-          "wood": "Wood",
-          "steel": "Steel",
-          "aluminium": "Aluminium",
-          "glass": "Glass",
-          "glassRemelt": "Glass remelt",
-          "glassRemaining": "Remaining glass",
-          "other": "Other",
-          "default": "{{name}}"
-        },
         "notAvailableYet": "Not available yet",
         "obligationStatus": {
           "met": "Met",
@@ -530,13 +518,6 @@
           "paragraphPrefix": "{{regulator}} cancelled your {{year}} statement of compliance.",
           "paragraphSuffix": "As the deadline of 31 January {{year}} has now passed, you can no longer resubmit your statement. {{regulator}} will contact you to discuss what happens next."
         }
-      },
-      "components": {
-        "obligationsTable": {
-          "material": {
-            "glassRemelt": "Glass re-melt"
-          }
-        }
       }
     },
     "chooseYear": {
@@ -562,24 +543,6 @@
     },
     "material": {
       "title": "Your {{year}} recycling obligation for {{material}}",
-      "names": {
-        "aluminium": "aluminium",
-        "glass": "glass",
-        "paper": "paper, board or fibre-based composite material",
-        "plastic": "plastic",
-        "steel": "steel",
-        "wood": "wood"
-      },
-      "ariaLabels": {
-        "aluminium": "Aluminium recycling obligation page",
-        "glass": "Glass recycling obligation page",
-        "glassRemelt": "Glass re-melt recycling obligation page",
-        "remainingGlass": "Remaining glass recycling obligation page",
-        "paper": "Paper, board or fibre-based composite material recycling obligation page",
-        "plastic": "Plastic recycling obligation page",
-        "steel": "Steel recycling obligation page",
-        "wood": "Wood recycling obligation page"
-      },
       "tableCaption": "Current status of your {{material}} recycling obligation",
       "glassIntro": "This table shows how your total recycling obligation for glass is divided between glass re-melt and remaining glass.",
       "regulationsPrefix": "See the",
@@ -619,16 +582,6 @@
           "tableAccepted": "Tonnage accepted",
           "tableOutstanding": "Tonnage outstanding",
           "tableStatus": "Status",
-          "material": {
-            "aluminium": "Aluminium",
-            "glass": "Glass",
-            "glassRemelt": "Glass re-melt",
-            "glassRemaining": "Remaining glass",
-            "paperComposite": "Paper, board or fibre-based composite material",
-            "plastic": "Plastic",
-            "steel": "Steel",
-            "wood": "Wood"
-          },
           "notAvailableYet": "Not available yet",
           "obligationStatus": {
             "met": "Met",
@@ -686,29 +639,12 @@
         "tonnageAscending": "Tonnage: (lightest first)"
       },
       "filter": {
-        "all": "All materials",
-        "aluminium": "Aluminium",
-        "glassOther": "Glass other",
-        "glassRemelt": "Glass re-melt",
-        "paper": "Paper, board or fibre-based composite material",
-        "plastic": "Plastic",
-        "steel": "Steel",
-        "wood": "Wood"
+        "all": "All materials"
       },
       "pagination": {
         "landmark": "results",
         "previous": "Previous",
         "next": "Next"
-      },
-      "material": {
-        "paper": "Paper or board",
-        "plastic": "Plastic",
-        "wood": "Wood",
-        "steel": "Steel",
-        "aluminium": "Aluminium",
-        "glassOther": "Glass Other",
-        "glassRemelt": "Glass Re-melt",
-        "fibre": "Fibre-based composite material"
       }
     },
     "checkSelection": {
@@ -723,16 +659,7 @@
       "total": "Total",
       "removeFromSelection": "Remove from selection",
       "acceptButton": "Accept",
-      "goBackButton": "Go back",
-      "material": {
-        "paper": "Paper, board or fibre-based composite material",
-        "plastic": "Plastic",
-        "wood": "Wood",
-        "steel": "Steel",
-        "aluminium": "Aluminium",
-        "glassOther": "Glass Other",
-        "glassRemelt": "Glass Re-melt"
-      }
+      "goBackButton": "Go back"
     },
     "acceptedSelection": {
       "pageTitle": "PRNs and PERNs accepted",
@@ -822,8 +749,8 @@
         "title": "Success",
         "headingNoYear": "You accepted this {{type}} towards your recycling obligations",
         "heading": "You accepted this {{type}} towards your {{year}} recycling obligations",
-        "description": "You have accepted {{tonnage}} tonnes towards your {{year}} recycling obligation for {{material}} material.",
-        "description-one-tonne": "You have accepted {{tonnage}} tonne towards your {{year}} recycling obligation for {{material}} material."
+        "description": "You have accepted {{tonnage}} tonnes towards your {{year}} recycling obligation for {{material}}.",
+        "description-one-tonne": "You have accepted {{tonnage}} tonne towards your {{year}} recycling obligation for {{material}}."
       },
       "downloadThisAcceptedPrn": "Download this PRN as a PDF",
       "downloadThisAcceptedPern": "Download this PERN as a PDF"
@@ -887,6 +814,40 @@
       "notAccepted": "not accepted",
       "notCancelled": "not cancelled",
       "notProvided": "not provided"
+    }
+  },
+  "materials": {
+    "aluminium": "Aluminium",
+    "fibre": "Fibre-based composite material",
+    "glass": "Glass",
+    "glassOther": "Glass other",
+    "glassRemelt": "Glass re-melt",
+    "paperOrBoard": "Paper or board",
+    "paperBoardOrFibre": "Paper, board or fibre-based composite material",
+    "plastic": "Plastic",
+    "steel": "Steel",
+    "wood": "Wood",
+    "ariaLabels": {
+      "aluminium": "Aluminium recycling obligation page",
+      "glass": "Glass recycling obligation page",
+      "glassRemelt": "Glass re-melt recycling obligation page",
+      "remainingGlass": "Remaining glass recycling obligation page",
+      "paper": "Paper, board or fibre-based composite material recycling obligation page",
+      "plastic": "Plastic recycling obligation page",
+      "steel": "Steel recycling obligation page",
+      "wood": "Wood recycling obligation page"
+    },
+    "csvDownload": {
+      "glassOther": "Glass Other",
+      "glassRemelt": "Glass Re-melt"
+    },
+    "obligationsTable": {
+      "glassRemaining": "Remaining glass",
+      "paperComposite": "Paper, board or fibre-based composite material"
+    },
+    "complianceObligationsTable": {
+      "paperComposite": "Paper, board or fibre-based composite material",
+      "glassRemaining": "Remaining glass"
     }
   }
 }

@@ -27,7 +27,10 @@
 {% set acceptedDescription = "" %}
 {% set prnLogoRowAcceptedClass = "" %}
 {% if prn.status == "Accepted" %}
-  {% set acceptedDescription = p.t("success.description-one-tonne", { tonnage: prn.tonnage, year: year, material: prn.material }) if isSingleTonne else p.t("success.description", { tonnage: prn.tonnage, year: year, material: prn.material }) %}
+  {% if countsTowardsName %}
+    {% set sentence = { tonnage: prn.tonnage, year: year, material: countsTowardsName | lower } %}
+    {% set acceptedDescription = p.t("success.description-one-tonne", sentence) if isSingleTonne else p.t("success.description", sentence) %}
+  {% endif %}
   {% set approvalStatusText = p.t("statusTypes.accepted") %}
   {% set approvalStatusDisplayCssColour = "green" %}
   {% set statusMeaningText = p.t("statusMeaningText.accepted", { prnOrPern: noteType }) %}
@@ -215,7 +218,7 @@
                     }}
                     {{ recyclingNoteRow({
                       label: p.t("material"),
-                      value: prn.material })
+                      value: materialName })
                     }}
                       {{ recyclingNoteRow({
                       label: p.t("recyclingProcess"),

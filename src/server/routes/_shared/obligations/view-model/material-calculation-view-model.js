@@ -41,6 +41,16 @@ const TARGET_MATERIAL_CODE = {
 
 const GLASS = 'glass'
 
+// These pages use a material's name inside a sentence, in lower case. Their paper
+// takes in fibre-based composite.
+const SENTENCE_NAME_KEYS = { paper: 'paperBoardOrFibre' }
+
+function sentenceMaterialName(locale, material) {
+  const key = SENTENCE_NAME_KEYS[material] ?? material
+
+  return translate(locale, `materials.${key}`).toLowerCase()
+}
+
 // The page words a target as a whole percent: 0.62 is 62%.
 function targetPercent(materialCode, obligationYear) {
   return Math.round(getMaterialTarget(materialCode, obligationYear) * 100)
@@ -165,10 +175,7 @@ export function buildMaterialCalculationViewModel({
     ? glassRows
     : obligationsRows.filter((row) => row.material === viewedMaterial)
 
-  const materialName = translate(
-    locale,
-    `${PAGE_LOCALE_BASE}.names.${material}`
-  )
+  const materialName = sentenceMaterialName(locale, material)
   const homePath = isProducer
     ? producerObligationsHomePath
     : csoObligationsHomePath

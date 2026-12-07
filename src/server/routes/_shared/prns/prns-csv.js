@@ -14,14 +14,16 @@ const STATUS_KEYS = Object.freeze({
 })
 
 const MATERIAL_KEYS = Object.freeze({
-  Aluminium: 'aluminium',
-  Glass: 'glassOther',
-  GlassRemelt: 'glassRemelt',
-  Paper: 'paper',
-  Fibre: 'fibre',
-  Plastic: 'plastic',
-  Steel: 'steel',
-  Wood: 'wood'
+  Aluminium: 'materials.aluminium',
+  // The download keeps its own capitals for the two glass materials.
+  Glass: 'materials.csvDownload.glassOther',
+  GlassRemelt: 'materials.csvDownload.glassRemelt',
+  // The download calls paper "Paper or board" whenever the note was issued.
+  Paper: 'materials.paperOrBoard',
+  Fibre: 'materials.fibre',
+  Plastic: 'materials.plastic',
+  Steel: 'materials.steel',
+  Wood: 'materials.wood'
 })
 
 export const ALL_COLUMNS = Object.freeze([
@@ -78,7 +80,7 @@ function materialName(locale, material) {
 
   const key = MATERIAL_KEYS[material]
 
-  return key ? translate(locale, `prns.list.material.${key}`) : material
+  return key ? translate(locale, key) : material
 }
 
 function csvDate(value) {

@@ -1,28 +1,15 @@
 import { translate } from '#/server/common/helpers/i18n/translate.js'
 import {
-  PRN_MATERIAL_FILTER_OPTIONS,
-  prnMaterialLabel
-} from '#/server/routes/_shared/prns/prns-sort-filter.js'
+  countsTowardsMaterial,
+  countsTowardsMaterialName
+} from '#/server/routes/_shared/prns/prn-material-names.js'
+import { PRN_MATERIAL_FILTER_OPTIONS } from '#/server/routes/_shared/prns/prns-sort-filter.js'
 import { prnTonnage, roundTonnage } from './prn-row-fields.js'
 
-/**
- * Material display order, reusing the list page's material filter (which also
- * names each material, see prnMaterialLabel) so every page names and orders
- * materials the same way.
- */
+// Material display order, as the list page's material filter.
 const MATERIAL_OPTIONS = PRN_MATERIAL_FILTER_OPTIONS.filter(
   ({ value }) => value
 )
-
-const PAPER_MATERIAL = 'Paper'
-
-// Paper, board and fibre-based composite PRNs share one group, whatever
-// variant name the API returns for them.
-const PAPER_MATERIAL_PATTERN = /^(paper|fibre|fiber)/i
-
-function materialGroup(material) {
-  return PAPER_MATERIAL_PATTERN.test(material) ? PAPER_MATERIAL : material
-}
 
 function materialOrder(material) {
   const index = MATERIAL_OPTIONS.findIndex(({ value }) => value === material)
@@ -32,7 +19,7 @@ function materialOrder(material) {
 
 function materialHeading(locale, material) {
   return (
-    prnMaterialLabel(locale, material) ??
+    countsTowardsMaterialName(locale, material) ??
     (material || translate(locale, 'prns.list.notProvided'))
   )
 }
@@ -51,7 +38,7 @@ export function groupPrnsByMaterial(prns = [], locale = 'en') {
   const groupsByMaterial = new Map()
 
   for (const prn of prns) {
-    const material = materialGroup(prn.material ?? '')
+    const material = countsTowardsMaterial(prn.material ?? '')
 
     if (!groupsByMaterial.has(material)) {
       groupsByMaterial.set(material, {

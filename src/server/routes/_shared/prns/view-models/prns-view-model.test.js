@@ -1,7 +1,5 @@
 import { describe, expect, test } from 'vitest'
 
-import { translate } from '#/server/common/helpers/i18n/translate.js'
-
 import { buildPrnsViewModel } from './prns-view-model.js'
 
 const pathId = 'b6f76437-65b6-4ed2-a7d5-c50e9af76201'
@@ -367,36 +365,42 @@ describe('buildPrnsViewModel', () => {
     expect(model.rows[0].number.html).not.toContain('PRN<a>"x')
   })
 
-  test('names each row material from prns.list.material', () => {
+  test('names each row material', () => {
     const model = buildPrnsViewModel({
       prns: [
         buildPrn({ id: 'prn-1', material: 'Aluminium' }),
         buildPrn({ id: 'prn-2', material: 'Fibre' }),
         buildPrn({ id: 'prn-3', material: 'Glass' }),
         buildPrn({ id: 'prn-4', material: 'GlassRemelt' }),
-        buildPrn({ id: 'prn-5', material: 'Paper' }),
-        buildPrn({ id: 'prn-6', material: 'Plastic' }),
-        buildPrn({ id: 'prn-7', material: 'Steel' }),
-        buildPrn({ id: 'prn-8', material: 'Wood' })
+        buildPrn({
+          id: 'prn-5',
+          material: 'Paper',
+          issuedAt: '2026-04-12T12:00:00Z'
+        }),
+        buildPrn({
+          id: 'prn-6',
+          material: 'Paper',
+          issuedAt: '2026-04-13T12:00:00Z'
+        }),
+        buildPrn({ id: 'prn-7', material: 'Plastic' }),
+        buildPrn({ id: 'prn-8', material: 'Steel' }),
+        buildPrn({ id: 'prn-9', material: 'Wood' })
       ],
-      pathId,
-      userType: 'producer',
-      locale: 'en',
-      now
+      pathId: 'org-1',
+      userType: 'producer'
     })
 
-    expect(model.rows.map((row) => row.material.text)).toEqual(
-      [
-        'aluminium',
-        'fibre',
-        'glassOther',
-        'glassRemelt',
-        'paper',
-        'plastic',
-        'steel',
-        'wood'
-      ].map((key) => translate('en', `prns.list.material.${key}`))
-    )
+    expect(model.rows.map((row) => row.material.text)).toEqual([
+      'Aluminium',
+      'Fibre-based composite material',
+      'Glass other',
+      'Glass re-melt',
+      'Paper, board or fibre-based composite material',
+      'Paper or board',
+      'Plastic',
+      'Steel',
+      'Wood'
+    ])
   })
 
   test('row material names read in the API material order', () => {
@@ -423,7 +427,7 @@ describe('buildPrnsViewModel', () => {
     expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)))
   })
 
-  test('shows a material with no prns.list.material key as the API names it', () => {
+  test('shows a material it has no name for as the API names it', () => {
     const model = buildPrnsViewModel({
       prns: [buildPrn({ material: 'Copper' })],
       pathId,
@@ -437,16 +441,14 @@ describe('buildPrnsViewModel', () => {
 
   test('names row materials in the requested language', () => {
     const model = buildPrnsViewModel({
-      prns: [buildPrn({ material: 'Paper' })],
+      prns: [buildPrn({ material: 'Paper', issuedAt: '2026-05-01T12:00:00Z' })],
       pathId,
       userType: 'producer',
       locale: 'cy',
       now
     })
 
-    expect(model.rows[0].material.text).toBe(
-      translate('cy', 'prns.list.material.paper')
-    )
+    expect(model.rows[0].material.text).toBe('Papur neu fwrdd')
   })
 
   test('uses blank text when material or issued date is missing', () => {

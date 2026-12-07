@@ -114,7 +114,7 @@ describe.each(journeys)(
       expect(request.store.has(sessionKey)).toBe(true)
     })
 
-    test('names each material from compliance.components.obligationsTable.material', () => {
+    test('names each tile with the material the notes count towards', () => {
       const { model } = controller.handler(
         buildRequest({
           accepted: [
@@ -136,8 +136,8 @@ describe.each(journeys)(
         model.materials.map(({ material, label }) => [material, label])
       ).toEqual([
         ['Aluminium', 'Aluminium'],
-        ['Glass', 'Remaining glass'],
-        ['GlassRemelt', 'Glass remelt'],
+        ['Glass', 'Glass other'],
+        ['GlassRemelt', 'Glass re-melt'],
         ['Paper', 'Paper, board or fibre-based composite material'],
         ['Plastic', 'Plastic'],
         ['Steel', 'Steel'],

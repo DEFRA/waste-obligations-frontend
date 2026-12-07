@@ -52,9 +52,7 @@ describe('presentObligationsForCertificateSubmit', () => {
 
     expect(overallStatus).toBe('NotMet')
     const plastic = obligationsRows.find(
-      (r) =>
-        r.materialKey ===
-        'compliance.components.obligationsTable.material.plastic'
+      (r) => r.materialKey === 'materials.plastic'
     )
     expect(plastic?.obligationToMeet).toBe(75)
     expect(plastic?.status).toBe('Met')
@@ -65,14 +63,12 @@ describe('presentObligationsForCertificateSubmit', () => {
       obligationsRows.find(
         (r) =>
           r.materialKey ===
-          'compliance.components.obligationsTable.material.glassRemaining'
+          'materials.complianceObligationsTable.glassRemaining'
       )
     ).toBeUndefined()
 
     const aggregateGlass = obligationsRows.find(
-      (r) =>
-        r.materialKey ===
-        'compliance.components.obligationsTable.material.glass'
+      (r) => r.materialKey === 'materials.glass'
     )
     expect(aggregateGlass).toMatchObject({
       obligationToMeet: 20,
@@ -88,19 +84,17 @@ describe('presentObligationsForCertificateSubmit', () => {
         'compliance.components.obligationsTable.table.totalsRow'
     )
     expect(materialRows.map((r) => r.materialKey)).toEqual([
-      'compliance.components.obligationsTable.material.glass',
-      'compliance.components.obligationsTable.material.plastic'
+      'materials.glass',
+      'materials.plastic'
     ])
 
     expect(obligationsRows.at(-1)?.materialKey).toBe(
       'compliance.components.obligationsTable.table.totalsRow'
     )
     expect(glassRows).toHaveLength(3)
-    expect(glassRows[0].materialKey).toBe(
-      'compliance.components.obligationsTable.material.glassRemelt'
-    )
+    expect(glassRows[0].materialKey).toBe('materials.glassRemelt')
     expect(glassRows[1].materialKey).toBe(
-      'compliance.components.obligationsTable.material.glassRemaining'
+      'materials.complianceObligationsTable.glassRemaining'
     )
   })
 
@@ -147,9 +141,7 @@ describe('presentObligationsForCertificateSubmit', () => {
       }
     ])
 
-    expect(obligationsRows[0].materialKey).toBe(
-      'compliance.components.obligationsTable.material.aluminium'
-    )
+    expect(obligationsRows[0].materialKey).toBe('materials.aluminium')
   })
 
   test('uses null obligation and outstanding values when status is NoDataYet', () => {
@@ -202,9 +194,7 @@ describe('presentObligationsForCertificateSubmit', () => {
 
     expect(overallStatus).toBe('Met')
     expect(obligationsRows).toHaveLength(2)
-    expect(obligationsRows[0].materialKey).toBe(
-      'compliance.components.obligationsTable.material.glass'
-    )
+    expect(obligationsRows[0].materialKey).toBe('materials.glass')
     expect(obligationsRows[0].tag.variant).toBe('green')
     expect(obligationsRows[1].materialKey).toBe(
       'compliance.components.obligationsTable.table.totalsRow'

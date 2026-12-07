@@ -64,7 +64,7 @@ describe('buildCheckSelectedPrnsViewModel', () => {
     expect(groups[0].totalTonnage).toBe(100)
   })
 
-  test('captions each table from prns.checkSelection.material', () => {
+  test('captions each table with the material the notes count towards', () => {
     const { groups } = buildCheckSelectedPrnsViewModel({
       prns: [
         buildPrn({ id: 'prn-1', material: 'Aluminium' }),
@@ -81,8 +81,8 @@ describe('buildCheckSelectedPrnsViewModel', () => {
       Object.fromEntries(groups.map((group) => [group.material, group.heading]))
     ).toEqual({
       Aluminium: 'Aluminium',
-      Glass: 'Glass Other',
-      GlassRemelt: 'Glass Re-melt',
+      Glass: 'Glass other',
+      GlassRemelt: 'Glass re-melt',
       Paper: 'Paper, board or fibre-based composite material',
       Plastic: 'Plastic'
     })
