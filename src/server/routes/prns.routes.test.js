@@ -1157,16 +1157,26 @@ describe('prn routes', () => {
         .trim()
 
     describe.each(['producer', 'cso'])('%s', (account) => {
-      test('a PERN is headed and titled as an export recycling note', async () => {
-        const $ = await openNote(account, { type: 'PERN' })
+      test.each(
+        [
+          ['PRN', '', 'Packaging waste recycling note'],
+          ['PERN', '', 'Packaging waste export recycling note'],
+          ['PRN', '&lang=cy', 'Ailgylchu gwastraff pecynwaith'],
+          ['PERN', '&lang=cy', 'Ailgylchu allforio gwastraff pecynwaith']
+        ].flatMap(([type, query, name]) =>
+          ['AwaitingAcceptance', 'Accepted', 'Rejected', 'Cancelled'].map(
+            (status) => [status, type, query || '&lang=en', name]
+          )
+        )
+      )(
+        'a %s %s opened with %s is headed and titled "%s"',
+        async (status, type, query, name) => {
+          const $ = await openNote(account, { type, status }, query)
 
-        expect($('h1').text().trim()).toBe(
-          'Packaging Waste Export Recycling Note'
-        )
-        expect($('title').text()).toContain(
-          'Packaging Waste Export Recycling Note'
-        )
-      })
+          expect($('h1').text().trim()).toBe(name)
+          expect($('title').text().trim().split(' | ')[0]).toBe(name)
+        }
+      )
 
       test('a Cancelled note still says who issued it', async () => {
         const pern = await openNote(account, {
@@ -1253,20 +1263,16 @@ describe('prn routes', () => {
         expect($.html()).not.toContain('Reprocessing Site A')
       })
 
-      test('a PRN keeps the recycling note wording and its reprocessing site', async () => {
+      test('a PRN keeps its reprocessing site', async () => {
         const $ = await openNote(account, { type: 'PRN' })
 
-        expect($('h1').text().trim()).toBe('Packaging recycling note')
         expect(rowText($, 'Reprocessing site')).toBe('Reprocessing Site A')
       })
     })
 
-    test('a PERN in Welsh is headed as an export recycling note', async () => {
+    test('a PERN in Welsh has no reprocessing site', async () => {
       const $ = await openNote('producer', { type: 'PERN' }, '&lang=cy')
 
-      expect($('h1').text().trim()).toBe(
-        'Nodyn Ailgylchu Allforio Gwastraff Pecynwaith'
-      )
       expect($('.recycling-note-row label').text()).not.toContain(
         'Safle ailbrosesu'
       )

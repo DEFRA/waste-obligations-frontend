@@ -97,7 +97,10 @@ test.describe('CSoC PRNs list', () => {
     await page.getByRole('link', { name: 'PRN101' }).click()
     await expect(page).toHaveURL(new RegExp(`${prnUrl.replace('?', '\\?')}$`))
     await expect(
-      page.getByRole('heading', { name: 'Packaging recycling note', level: 1 })
+      page.getByRole('heading', {
+        name: 'Packaging waste recycling note',
+        level: 1
+      })
     ).toBeVisible()
     await expect(page.getByText('PRN101')).toBeVisible()
 

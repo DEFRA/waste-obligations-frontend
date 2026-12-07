@@ -55,7 +55,10 @@ test.describe('CSoC PRN confirm-reject', () => {
     await answerRejectQuestion(page, 'No, go back')
     await expect(page).toHaveURL(prnHref)
     await expect(
-      page.getByRole('heading', { name: 'Packaging recycling note', level: 1 })
+      page.getByRole('heading', {
+        name: 'Packaging waste recycling note',
+        level: 1
+      })
     ).toBeVisible()
     await expectStillAwaitingAcceptance(page, { type: 'PRN' })
   })
