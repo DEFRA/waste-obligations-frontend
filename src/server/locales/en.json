@@ -755,7 +755,7 @@
         "niea": "Northern Ireland Environment Agency",
         "nrw": "Natural Resources Wales"
       },
-      "pageHeading": "Packaging recycling note",
+      "pageHeading": "Packaging waste recycling note",
       "prnNumber": "PRN number",
       "pernNumber": "PERN number",
       "year": "Year of issue",
@@ -811,7 +811,7 @@
       "acceptanceYears": "Can be accepted towards {{yearOne}} or {{yearTwo}}",
       "acceptedTowardsRecyclingObligations": "Accepted towards {{year}} recycling obligations",
       "note": "Note",
-      "packagingExportRecyclingNote": "Packaging Waste Export Recycling Note",
+      "packagingExportRecyclingNote": "Packaging waste export recycling note",
       "pageTitlePern": "Accept this PERN",
       "pageTitlePrn": "Accept this PRN",
       "thisPernRelatesToWasteExportedForReprocessingInDecember": "This PERN relates to waste exported for reprocessing in December {{year}}.",

@@ -127,7 +127,10 @@ test.describe('Producer PRNs list', () => {
     await page.getByRole('link', { name: 'PRN001' }).click()
     await expect(page).toHaveURL(new RegExp(`${prnUrl.replace('?', '\\?')}$`))
     await expect(
-      page.getByRole('heading', { name: 'Packaging recycling note', level: 1 })
+      page.getByRole('heading', {
+        name: 'Packaging waste recycling note',
+        level: 1
+      })
     ).toBeVisible()
     await expect(page.getByText('PRN001')).toBeVisible()
 
@@ -259,7 +262,10 @@ test.describe('Producer PRNs list', () => {
 
     await page.getByRole('link', { name: 'PRN001' }).click()
     await expect(
-      page.getByRole('heading', { name: 'Packaging recycling note', level: 1 })
+      page.getByRole('heading', {
+        name: 'Packaging waste recycling note',
+        level: 1
+      })
     ).toBeVisible()
     await page.getByRole('link', { name: 'Back', exact: true }).click()
     await expectListAsLeft()

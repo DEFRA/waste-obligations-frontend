@@ -8,8 +8,8 @@
       "translationKey": "prns.prn.pageHeading",
       "parentKey": "producer-prns-prn",
       "section": "Single PRN/PERN detail page for producer with accept or reject submission when status is awaiting accepted.",
-      "english": "Packaging recycling note",
-      "welsh": "",
+      "english": "Packaging waste recycling note",
+      "welsh": "Ailgylchu gwastraff pecynwaith",
       "figmaUrl": "https://www.figma.com/design/T6jnQSPgRrAAYGSykX5Fca/Multi-year-and-Dec-Waste?node-id=1915-112838&t=kGagF0SHsPR8Aw1a-4"
     },
     {
@@ -288,8 +288,8 @@
       "translationKey": "prns.prn.packagingExportRecyclingNote",
       "parentKey": "producer-prns-prn",
       "section": "Single PRN/PERN detail page for producer with accept or reject submission when status is awaiting accepted.",
-      "english": "Packaging Waste Export Recycling Note",
-      "welsh": "Nodyn Ailgylchu Allforio Gwastraff Pecynwaith",
+      "english": "Packaging waste export recycling note",
+      "welsh": "Ailgylchu allforio gwastraff pecynwaith",
       "figmaUrl": ""
     },
     {
