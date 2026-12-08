@@ -837,10 +837,6 @@
       "steel": "Steel recycling obligation page",
       "wood": "Wood recycling obligation page"
     },
-    "csvDownload": {
-      "glassOther": "Glass Other",
-      "glassRemelt": "Glass Re-melt"
-    },
     "obligationsTable": {
       "glassRemaining": "Remaining glass",
       "paperComposite": "Paper, board or fibre-based composite material"

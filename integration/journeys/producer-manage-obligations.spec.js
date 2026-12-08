@@ -98,7 +98,7 @@ test.describe('Producer manage obligations', () => {
     )
     expect(rows).toEqual([
       'PRN011,PRN,Accepted,Reprocessor Ltd,Producer Integration Ltd,ACC-0011,N,Plastic,Reprocessing,50,03/05/2026,not cancelled,Accepted batch',
-      'PERN012,PERN,Awaiting acceptance,Export Co,Producer Integration Ltd,ACC-0012,Y,Glass Other,Exporting,20,not accepted,not cancelled,not provided'
+      'PERN012,PERN,Awaiting acceptance,Export Co,Producer Integration Ltd,ACC-0012,Y,Glass other,Exporting,20,not accepted,not cancelled,not provided'
     ])
   })
 

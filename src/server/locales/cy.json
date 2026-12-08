@@ -833,10 +833,6 @@
       "steel": "Tudalen rhwymedigaeth ailgylchu dur",
       "wood": "Tudalen rhwymedigaeth ailgylchu pren"
     },
-    "csvDownload": {
-      "glassOther": "Gwydr arall",
-      "glassRemelt": "Gwydr aildoddi"
-    },
     "obligationsTable": {
       "glassRemaining": "Gweddill y gwydr",
       "paperComposite": "Papur, bwrdd neu ddeunydd cyfansawdd sy'n seiliedig ar ffeibrau"
