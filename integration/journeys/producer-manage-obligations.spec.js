@@ -102,6 +102,43 @@ test.describe('Producer manage obligations', () => {
     ])
   })
 
+  test('Back from accept or reject returns to the page after downloading the CSV, without downloading it again', async ({
+    page
+  }) => {
+    const year = INTEGRATION_OBLIGATION_YEAR
+    const obligationsUrl = `${producerObligationsPath()}?year=${year}`
+    const obligationsHref = new RegExp(`${obligationsUrl.replace('?', '\\?')}$`)
+
+    await visitAuthenticatedPath(page, obligationsUrl)
+
+    const firstDownload = page.waitForEvent('download')
+    await page
+      .getByRole('link', {
+        name: `Download a list of your PRNs and PERNs for ${year} (CSV)`
+      })
+      .click()
+    await firstDownload
+
+    const downloadsAfterFirst = []
+    page.on('download', (download) => downloadsAfterFirst.push(download))
+
+    await page
+      .getByRole('link', {
+        name: 'Accept or reject PRNs and PERNs',
+        exact: true
+      })
+      .click()
+    await expect(page).toHaveTitle(/Accept or reject PRNs and PERNs/)
+
+    const backLink = page.getByRole('link', { name: 'Back', exact: true })
+    await expect(backLink).toHaveAttribute('href', obligationsHref)
+
+    await backLink.click()
+    await expect(page).toHaveURL(obligationsHref)
+    await expect(page).toHaveTitle(/Manage your recycling obligations/)
+    expect(downloadsAfterFirst).toHaveLength(0)
+  })
+
   test('shows dashes for No data yet and 0 for a low tonnage Met material', async ({
     page
   }) => {

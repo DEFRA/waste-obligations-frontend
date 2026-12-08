@@ -261,7 +261,25 @@ export function shouldRecordNavigationHistory(request, response) {
     return false
   }
 
+  // A download leaves the browser on the page that started it, so Back must
+  // not point at the download and fetch the file again.
+  if (isFileDownload(response)) {
+    return false
+  }
+
   return isSafeInternalBackPath(getCurrentRequestPath(request))
+}
+
+function isFileDownload(response) {
+  const headers = response?.headers ?? {}
+  const disposition = Object.entries(headers).find(
+    ([name]) => name.toLowerCase() === 'content-disposition'
+  )?.[1]
+
+  return (
+    typeof disposition === 'string' &&
+    disposition.trim().toLowerCase().startsWith('attachment')
+  )
 }
 
 function isSuccessfulFormSubmitRedirect(request, response) {
