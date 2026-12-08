@@ -1168,17 +1168,78 @@ describe('prn routes', () => {
         )
       })
 
-      test.each([
-        ['AwaitingAcceptance', 'has not yet accepted the PERN.'],
-        ['Accepted', 'has accepted the PERN.'],
-        ['Cancelled', 'has cancelled the PERN.']
-      ])('a %s PERN says the exporter issued it', async (status, meaning) => {
-        const $ = await openNote(account, { type: 'PERN', status })
+      test('a Cancelled note still says who issued it', async () => {
+        const pern = await openNote(account, {
+          type: 'PERN',
+          status: 'Cancelled'
+        })
+        expect(rowText(pern, 'Status meaning')).toBe(
+          'The exporter issued the PERN to the producer or compliance scheme. The producer or compliance scheme has cancelled the PERN.'
+        )
 
-        expect(rowText($, 'Status meaning')).toBe(
-          `The exporter issued the PERN to the producer or compliance scheme. The producer or compliance scheme ${meaning}`
+        const prn = await openNote(account, {
+          type: 'PRN',
+          status: 'Cancelled'
+        })
+        expect(rowText(prn, 'Status meaning')).toBe(
+          'The reprocessor issued the PRN to the producer or compliance scheme. The producer or compliance scheme has cancelled the PRN.'
         )
       })
+
+      // One row outside the page-only and PDF-only blocks serves both.
+      test.each(
+        [
+          [
+            'en',
+            'Status meaning',
+            {
+              AwaitingAcceptance: (type) =>
+                `The producer or compliance scheme has not yet accepted the ${type}.`,
+              Accepted: (type) =>
+                `The producer or compliance scheme accepted the ${type}.`,
+              Rejected: (type) =>
+                `The producer or compliance scheme rejected the ${type}.`
+            }
+          ],
+          [
+            'cy',
+            'Ystyr y statws',
+            {
+              AwaitingAcceptance: (type) =>
+                `Mae'r cynhyrchydd neu'r cynllun cydymffurfio heb dderbyn y ${type} eto.`,
+              Accepted: (type) =>
+                `Cafodd y ${type} ei dderbyn gan y cynhyrchydd neu'r cynllun cydymffurfio.`,
+              Rejected: (type) =>
+                `Cafodd y ${type} ei wrthod gan y cynhyrchydd neu'r cynllun cydymffurfio.`
+            }
+          ]
+        ].flatMap(([lang, label, meanings]) =>
+          Object.entries(meanings).flatMap(([status, meaning]) =>
+            ['PRN', 'PERN'].map((type) => ({
+              lang,
+              label,
+              status,
+              type,
+              meaning: meaning(type)
+            }))
+          )
+        )
+      )(
+        'a $status $type explains its status on the page and in the PDF ($lang)',
+        async ({ lang, label, status, type, meaning }) => {
+          const $ = await openNote(account, { type, status }, `&lang=${lang}`)
+
+          const rows = $('.recycling-note-row').filter(
+            (_, row) => $(row).find('label').text().trim() === label
+          )
+
+          expect(rows).toHaveLength(1)
+          expect(rows.closest('.prn-hide-in-pdf, .prn-pdf-only')).toHaveLength(
+            0
+          )
+          expect(rowText($, label)).toBe(meaning)
+        }
+      )
 
       test('a PERN has no reprocessing site', async () => {
         const $ = await openNote(account, { type: 'PERN' })
@@ -1196,9 +1257,6 @@ describe('prn routes', () => {
         const $ = await openNote(account, { type: 'PRN' })
 
         expect($('h1').text().trim()).toBe('Packaging recycling note')
-        expect(rowText($, 'Status meaning')).toBe(
-          'The reprocessor issued the PRN to the producer or compliance scheme. The producer or compliance scheme has not yet accepted the PRN.'
-        )
         expect(rowText($, 'Reprocessing site')).toBe('Reprocessing Site A')
       })
     })
@@ -3295,7 +3353,7 @@ describe('prn routes', () => {
 
       expect(statusCode).toBe(statusCodes.ok)
       expect($('.notification-banner')).toHaveLength(0)
-      expect($('.prn-hide-in-pdf').text()).toContain(
+      expect($('.prn-view').text()).toContain(
         'The producer or compliance scheme rejected the PRN.'
       )
       expect($('.notification-banner [data-prn-print]')).toHaveLength(0)
@@ -3303,9 +3361,6 @@ describe('prn routes', () => {
       expect(textOf($('[data-prn-print]'))).toBe('Download this PRN as a PDF')
       expect($('[data-prn-print]').attr('data-prn-number')).toBe('EX2617420')
       expect($('.prn-pdf-only').text()).toContain('Awaiting cancellation')
-      expect($('.prn-pdf-only').text()).toContain(
-        'The producer or compliance scheme rejected this prn. The reprocessor or exporter has not yet cancelled it.'
-      )
       expect(textOf($('.prn-hide-in-pdf .govuk-tag'))).toBe('Rejected')
       expect($('.prn-hide-in-pdf .govuk-tag').hasClass('govuk-tag--red')).toBe(
         true
@@ -3353,7 +3408,7 @@ describe('prn routes', () => {
 
       expect(statusCode).toBe(statusCodes.ok)
       expect(bannerHeading($)).toBe('You have rejected this PERN.')
-      expect($('.prn-hide-in-pdf').text()).toContain(
+      expect($('.pern-view').text()).toContain(
         'The producer or compliance scheme rejected the PERN.'
       )
       expect(textOf($('.notification-banner [data-prn-print]'))).toBe(

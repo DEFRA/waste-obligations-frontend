@@ -20,7 +20,9 @@
 
 {# isStatusEditable is supplied by the controller (isPrnStatusEditable); the
    status -> display text/colour mapping below stays here as view concern. #}
-{% set statusMeaning = "" %}
+{% set noteType = "PRN" if isPrn else "PERN" %}
+{% set statusMeaningText = "" %}
+{% set cancelledMeaning = "" %}
 {% set approvalStatusText = "" %}
 {% set approvalStatusDisplayCssColour = "grey" %}
 {% set acceptedDescription = "" %}
@@ -29,25 +31,22 @@
   {% set acceptedDescription = p.t("success.description-one-tonne", { tonnage: prn.tonnage, year: year, material: prn.material }) if isSingleTonne else p.t("success.description", { tonnage: prn.tonnage, year: year, material: prn.material }) %}
   {% set approvalStatusText = p.t("statusTypes.accepted") %}
   {% set approvalStatusDisplayCssColour = "green" %}
-  {% set statusMeaning = p.t("statusMeaningText.accepted", { prnOrPern: prn.type }) %}
+  {% set statusMeaningText = p.t("statusMeaningText.accepted", { prnOrPern: noteType }) %}
   {% set prnLogoRowAcceptedClass = "prn-logos-row-accepted" %}
 {% elif prn.status == "Cancelled" %}
     {% set approvalStatusText = p.t("statusTypes.cancelled") %}
     {% set approvalStatusDisplayCssColour = "yellow" %}
-    {% set statusMeaning = p.t("statusMeaningText.cancelled", { prnOrPern: prn.type }) %}
+    {% set cancelledMeaning = p.t("statusMeaningText.cancelled", { prnOrPern: noteType }) %}
+    {% set statusMeaningText = p.t("statusMeaningText.common" if isPrn else "statusMeaningText.commonPern", { prnOrPern: noteType, meaning: cancelledMeaning }) %}
 {% elif prn.status == "Rejected" %}
     {% set approvalStatusText = p.t("statusTypes.rejected") %}
     {% set approvalStatusDisplayCssColour = "red" %}
+    {% set statusMeaningText = p.t("statusMeaningText.rejected", { prnOrPern: noteType }) %}
 {% else %}
     {% set downloadText = p.t("downloadThisPrnAwaitingAcceptance" if isPrn else "downloadThisPernAwaitingAcceptance") %}
     {% set approvalStatusText = p.t("statusTypes.awaitingAcceptance")%}
     {% set approvalStatusDisplayCssColour = "grey" %}
-  {% set statusMeaning = p.t("statusMeaningText.awaitingAcceptance", { prnOrPern: prn.type }) %}
-{% endif %}
-{% if prn.status == "Rejected" %}
-  {% set statusMeaningText = p.t("rejected.statusMeaning", { type: "PRN" if isPrn else "PERN" }) %}
-{% else %}
-  {% set statusMeaningText = p.t("statusMeaningText.common" if isPrn else "statusMeaningText.commonPern", { prnOrPern: prn.type, meaning: statusMeaning }) %}
+    {% set statusMeaningText = p.t("statusMeaningText.awaitingAcceptance", { prnOrPern: noteType }) %}
 {% endif %}
 {% set downloadAttributes = {
   "data-prn-print": "",
@@ -137,6 +136,7 @@
 
             <fieldset class="govuk-fieldset">
               <div class="govuk-form-group">
+                {# A rejected note's PDF is downloaded while it awaits cancellation, so its status differs from the page. #}
                 {% if prn.status == "Rejected" %}<div class="prn-hide-in-pdf">{% endif %}
                 {{recyclingNoteRow({
                   label: p.t("status"),
@@ -144,11 +144,6 @@
                     text: approvalStatusText,
                     classes: "govuk-!-font-size-16 govuk-tag--" ~ approvalStatusDisplayCssColour
                   })
-                })
-              }}
-              {{ recyclingNoteRow({
-                    label: p.t("statusMeaning"),
-                    value: statusMeaningText
                 })
               }}
                 {% if prn.status == "Rejected" %}
@@ -161,12 +156,13 @@
                       classes: "govuk-!-font-size-16 govuk-tag--red"
                     })
                   }) }}
-                  {{ recyclingNoteRow({
-                    label: p.t("statusMeaning"),
-                    value: p.t("pdf.rejectedMeaning", { prnOrPern: "prn" if isPrn else "pern" })
-                  }) }}
                 </div>
                 {% endif %}
+              {{ recyclingNoteRow({
+                    label: p.t("statusMeaning"),
+                    value: statusMeaningText
+                })
+              }}
               {{ recyclingNoteRow({
                     label: p.t("issuedBy"),
                     value: prn.issuer.organisationName
