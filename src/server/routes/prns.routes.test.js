@@ -5458,7 +5458,11 @@ describe('prn routes', () => {
         '2026-04-12T12:00:00Z',
         'Paper, board or fibre-based composite material'
       ],
-      ['Paper', '2026-04-13T12:00:00Z', 'Paper or board'],
+      [
+        'Paper',
+        '2026-04-13T12:00:00Z',
+        'Paper, board or fibre-based composite material'
+      ],
       ['Fibre', '2026-04-13T12:00:00Z', 'Fibre-based composite material'],
       ['GlassRemelt', '2026-04-13T12:00:00Z', 'Glass re-melt']
     ])(

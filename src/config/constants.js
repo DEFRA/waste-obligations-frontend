@@ -14,7 +14,3 @@ export const REGULATION_43_URL =
 
 export const PRODUCER_RESPONSIBILITY_REGULATIONS_URL =
   'https://www.legislation.gov.uk/ukdsi/2024/9780348264654/contents'
-
-// Fibre-based composite has had PRNs and PERNs of its own since this date, as
-// the Packaging service's Fibre:LaunchDate.
-export const FIBRE_LAUNCH_DATE = new Date('2026-04-13T00:00:00Z')

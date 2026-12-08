@@ -88,7 +88,6 @@
       "figmaUrl": "https://www.figma.com/design/eG3Z7k6gmh9ZCtooRy0iBz/Certificate-Statement-of-Certification?node-id=4297-32941&t=i61f1BsSBR1bSqaq-4",
       "notes": "Check and submit certificate page",
       "translationKeyPrefixes": [
-        "compliance.components.obligationsTable.material",
         "compliance.components.obligationsTable.notAvailableYet",
         "compliance.components.obligationsTable.obligationStatus",
         "compliance.components.obligationsTable.table",
@@ -105,7 +104,6 @@
       "notes": "Certificate of compliance view page",
       "translationKeyPrefixes": [
         "compliance.certificateView.components.obligationsTable.obligationStatus",
-        "compliance.components.obligationsTable.material",
         "compliance.components.obligationsTable.table"
       ]
     },
@@ -140,7 +138,6 @@
         "The regulation 43 radios legend is legendPrefix + common.regulation43Text + legendSuffix. The shared link text is translated in 10-cso-statement-start.xlsx."
       ],
       "translationKeyPrefixes": [
-        "compliance.components.obligationsTable.material",
         "compliance.components.obligationsTable.obligationStatus",
         "compliance.components.obligationsTable.table",
         "compliance.errors",
@@ -156,7 +153,6 @@
       "figmaUrl": "https://www.figma.com/design/eG3Z7k6gmh9ZCtooRy0iBz/Certificate-Statement-of-Certification?node-id=4297-37777&t=i61f1BsSBR1bSqaq-4",
       "notes": "Statement of compliance view page",
       "translationKeyPrefixes": [
-        "compliance.components.obligationsTable.material",
         "compliance.components.obligationsTable.table",
         "compliance.statementSubmit.components.declaration",
         "compliance.statementView.components.obligationsTable.obligationStatus"
@@ -202,17 +198,9 @@
         "prns.list.sort.tonnageDescending",
         "prns.list.sort.tonnageAscending",
         "prns.list.filter.all",
-        "prns.list.filter.aluminium",
-        "prns.list.filter.glassOther",
-        "prns.list.filter.glassRemelt",
-        "prns.list.filter.paper",
-        "prns.list.filter.plastic",
-        "prns.list.filter.steel",
-        "prns.list.filter.wood",
         "prns.list.pagination.landmark",
         "prns.list.pagination.previous",
-        "prns.list.pagination.next",
-        "prns.list.material"
+        "prns.list.pagination.next"
       ]
     },
     "cso-prns-prn": {
@@ -246,17 +234,9 @@
         "prns.list.sort.tonnageDescending",
         "prns.list.sort.tonnageAscending",
         "prns.list.filter.all",
-        "prns.list.filter.aluminium",
-        "prns.list.filter.glassOther",
-        "prns.list.filter.glassRemelt",
-        "prns.list.filter.paper",
-        "prns.list.filter.plastic",
-        "prns.list.filter.steel",
-        "prns.list.filter.wood",
         "prns.list.pagination.landmark",
         "prns.list.pagination.previous",
-        "prns.list.pagination.next",
-        "prns.list.material"
+        "prns.list.pagination.next"
       ]
     },
     "obligations-home": {
@@ -339,8 +319,7 @@
         "prns.acceptedSelection.headingOne",
         "prns.acceptedSelection.headingOneNoYear",
         "prns.acceptedSelection.tonnes",
-        "prns.acceptedSelection.tonne",
-        "compliance.components.obligationsTable.material"
+        "prns.acceptedSelection.tonne"
       ]
     },
     "cso-prns-accepted-selection": {
@@ -356,8 +335,7 @@
         "prns.acceptedSelection.headingOne",
         "prns.acceptedSelection.headingOneNoYear",
         "prns.acceptedSelection.tonnes",
-        "prns.acceptedSelection.tonne",
-        "compliance.components.obligationsTable.material"
+        "prns.acceptedSelection.tonne"
       ]
     },
     "producer-prns-prn-confirm-reject": {

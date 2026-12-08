@@ -18,8 +18,7 @@ const MATERIAL_KEYS = Object.freeze({
   // The download keeps its own capitals for the two glass materials.
   Glass: 'materials.csvDownload.glassOther',
   GlassRemelt: 'materials.csvDownload.glassRemelt',
-  // The download calls paper "Paper or board" whenever the note was issued.
-  Paper: 'materials.paperOrBoard',
+  Paper: 'materials.paperBoardOrFibre',
   Fibre: 'materials.fibre',
   Plastic: 'materials.plastic',
   Steel: 'materials.steel',
