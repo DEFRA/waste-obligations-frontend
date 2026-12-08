@@ -498,8 +498,7 @@
       "tonnage": "Tunelli",
       "pdf": {
         "tonnageInWords": "Tunelli mewn geiriau",
-        "awaitingCancellation": "Yn aros i gael ei ganslo",
-        "rejectedMeaning": "Cafodd y {{prnOrPern}} yma ei wrthod gan y cynhyrchydd neu'r cynllun cydymffurfio. Dyw'r ailbrosesydd neu'r allforiwr ddim wedi'i ganslo eto"
+        "awaitingCancellation": "Yn aros i gael ei ganslo"
       },
       "year": "Blwyddyn Cyhoeddi'r",
       "acceptedTowardsYear": "Wedi’u derbyn tuag at rwymedigaethau ailgylchu {{year}}",
