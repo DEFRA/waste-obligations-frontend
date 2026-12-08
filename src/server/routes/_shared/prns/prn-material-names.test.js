@@ -10,6 +10,9 @@ const LONG_PAPER = 'Paper, board or fibre-based composite material'
 const LONG_PAPER_CY =
   "Papur, bwrdd neu ddeunydd cyfansawdd sy'n seiliedig ar ffeibrau"
 
+const BEFORE_FIBRE_LAUNCH = '2026-04-12T23:59:59Z'
+const AT_FIBRE_LAUNCH = '2026-04-13T00:00:00Z'
+
 describe('noteMaterialName', () => {
   test.each([
     ['Aluminium', 'Aluminium', 'Alwminiwm'],
@@ -20,14 +23,35 @@ describe('noteMaterialName', () => {
     ],
     ['Glass', 'Glass other', 'Gwydr arall'],
     ['GlassRemelt', 'Glass re-melt', 'Gwydr aildoddi'],
-    ['Paper', LONG_PAPER, LONG_PAPER_CY],
     ['Plastic', 'Plastic', 'Plastig'],
     ['Steel', 'Steel', 'Dur'],
     ['Wood', 'Wood', 'Pren']
-  ])('names %s', (material, english, welsh) => {
-    expect(noteMaterialName('en', { material })).toBe(english)
-    expect(noteMaterialName('cy', { material })).toBe(welsh)
+  ])('names %s whenever it was issued', (material, english, welsh) => {
+    for (const issuedAt of [BEFORE_FIBRE_LAUNCH, AT_FIBRE_LAUNCH]) {
+      expect(noteMaterialName('en', { material, issuedAt })).toBe(english)
+      expect(noteMaterialName('cy', { material, issuedAt })).toBe(welsh)
+    }
   })
+
+  test.each([
+    ['the second before the fibre launch', BEFORE_FIBRE_LAUNCH],
+    ['an unknown date', undefined]
+  ])('names paper issued at %s as including fibre', (_label, issuedAt) => {
+    const prn = { material: 'Paper', issuedAt }
+
+    expect(noteMaterialName('en', prn)).toBe(LONG_PAPER)
+    expect(noteMaterialName('cy', prn)).toBe(LONG_PAPER_CY)
+  })
+
+  test.each([AT_FIBRE_LAUNCH, '2026-11-19T10:00:00+00:00'])(
+    'names paper issued at %s as paper or board',
+    (issuedAt) => {
+      const prn = { material: 'Paper', issuedAt }
+
+      expect(noteMaterialName('en', prn)).toBe('Paper or board')
+      expect(noteMaterialName('cy', prn)).toBe('Papur neu fwrdd')
+    }
+  )
 
   test.each(['Copper', 'toString', '', undefined])(
     'has no name for %s',

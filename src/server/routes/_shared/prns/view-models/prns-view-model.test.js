@@ -396,7 +396,7 @@ describe('buildPrnsViewModel', () => {
       'Glass other',
       'Glass re-melt',
       'Paper, board or fibre-based composite material',
-      'Paper, board or fibre-based composite material',
+      'Paper or board',
       'Plastic',
       'Steel',
       'Wood'
@@ -448,9 +448,7 @@ describe('buildPrnsViewModel', () => {
       now
     })
 
-    expect(model.rows[0].material.text).toBe(
-      "Papur, bwrdd neu ddeunydd cyfansawdd sy'n seiliedig ar ffeibrau"
-    )
+    expect(model.rows[0].material.text).toBe('Papur neu fwrdd')
   })
 
   test('uses blank text when material or issued date is missing', () => {

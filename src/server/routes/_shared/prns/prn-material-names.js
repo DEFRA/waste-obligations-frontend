@@ -1,3 +1,4 @@
+import { FIBRE_LAUNCH_DATE } from '#/config/constants.js'
 import { translate } from '#/server/common/helpers/i18n/translate.js'
 
 // `materials.<key>` for each API material.
@@ -6,7 +7,7 @@ const MATERIAL_KEYS = new Map([
   ['Fibre', 'fibre'],
   ['Glass', 'glassOther'],
   ['GlassRemelt', 'glassRemelt'],
-  ['Paper', 'paperBoardOrFibre'],
+  ['Paper', 'paperOrBoard'],
   ['Plastic', 'plastic'],
   ['Steel', 'steel'],
   ['Wood', 'wood']
@@ -32,19 +33,28 @@ export function countsTowardsMaterial(material) {
 }
 
 /**
- * The name of a PRN/PERN's own material.
+ * The name of a PRN/PERN's own material. Until fibre-based composite had notes
+ * of its own, a paper note covered it too, so a paper note's name depends on
+ * when it was issued. A paper note with no issue date counts as an earlier one.
  *
  * @param {string} locale
- * @param {{ material?: string }} prn
+ * @param {{ material?: string, issuedAt?: string }} prn
  * @returns {string|undefined} undefined for a material with no name
  */
-export function noteMaterialName(locale, { material }) {
-  return materialName(locale, MATERIAL_KEYS.get(material))
+export function noteMaterialName(locale, { material, issuedAt }) {
+  const issuedSinceFibreLaunch = new Date(issuedAt) >= FIBRE_LAUNCH_DATE
+
+  return materialName(
+    locale,
+    material === 'Paper' && !issuedSinceFibreLaunch
+      ? PAPER_AND_FIBRE_KEY
+      : MATERIAL_KEYS.get(material)
+  )
 }
 
 /**
  * The name of the material a note counts towards, as used when accepting and in
- * the material filter. Paper and fibre share one name.
+ * the material filter. Paper and fibre share one name whatever the date.
  *
  * @param {string} locale
  * @param {string} [material]
@@ -65,7 +75,7 @@ export function countsTowardsMaterialName(locale, material) {
  * is shown as the API names it.
  *
  * @param {string} locale
- * @param {{ material?: string }} prn
+ * @param {{ material?: string, issuedAt?: string }} prn
  */
 export function prnPageMaterialNames(locale, prn) {
   return {
