@@ -440,6 +440,32 @@ describe('prnSingleController', () => {
     expect(model.backLink).toBe(`/cso/${schemeId}/prns?year=2026`)
   })
 
+  test('names the scheme for the accreditation year of a note with no obligation year, not the browsed year', async () => {
+    const h = { view: vi.fn((_viewName, model) => ({ model })) }
+    const request = {
+      params: { schemeId },
+      query: { year: 2027 },
+      pre: {
+        organisation: {
+          name: 'Example Operator Ltd',
+          tradingName: 'Example Trading Name',
+          registrations: [
+            {
+              type: 'COMPLIANCE_SCHEME',
+              status: 'REGISTERED',
+              registrationYear: 2026
+            }
+          ]
+        },
+        prn: { id: 'prn-1', status: 'Rejected', accreditationYear: 2026 }
+      }
+    }
+
+    const { model } = await prnSingleController.handler(request, h)
+
+    expect(model.organisationName).toBe('Example Trading Name')
+  })
+
   test("keeps the accept-or-reject-more link on the chosen year, not the note's year", async () => {
     const h = { view: vi.fn((_viewName, model) => ({ model })) }
     const prn = {

@@ -21,10 +21,11 @@ export function formatOrganisationAddress(address) {
     .join(', ')
 }
 
-function organisationRegistration(organisation, year) {
+function organisationRegistration(organisation, year, type) {
   const registrations = organisation.registrations ?? []
   const matchingRegistrations = registrations
     .filter((x) => x.registrationYear === Number(year))
+    .filter((x) => !type || x.type === type)
     .sort((a, b) => new Date(b.updated) - new Date(a.updated))
   return (
     matchingRegistrations.find((x) => x.status === 'REGISTERED') ??
@@ -63,8 +64,11 @@ export function formatComplianceSchemeDisplayName(
   year,
   schemeName
 ) {
+  // Only the scheme's own registration counts: the same organisation can also
+  // be registered as a producer for the year.
   const registration =
-    organisation && organisationRegistration(organisation, year)
+    organisation &&
+    organisationRegistration(organisation, year, 'COMPLIANCE_SCHEME')
   const tradingName = schemeTradingName(organisation, registration)
 
   if (tradingName) {

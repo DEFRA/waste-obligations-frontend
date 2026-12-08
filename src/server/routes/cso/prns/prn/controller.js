@@ -65,7 +65,7 @@ export const prnSingleController = {
       organisationName: formatComplianceSchemeDisplayName(
         request.pre?.organisation,
         // A note can have no obligation year, such as a rejected one
-        year ?? prn?.accreditationYear,
+        prn?.obligationYear ?? prn?.accreditationYear,
         request.pre?.currentComplianceScheme?.scheme?.name
       ),
       year,

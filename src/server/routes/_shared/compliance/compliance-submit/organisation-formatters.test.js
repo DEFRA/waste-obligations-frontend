@@ -205,6 +205,30 @@ describe('formatComplianceSchemeDisplayName', () => {
     }
   )
 
+  test.each([
+    ['is newer', {}],
+    ['is registered when the scheme registration is not', { status: 'PENDING' }]
+  ])(
+    'returns the trading name when a producer registration for the year %s',
+    (_, schemeOverrides) => {
+      const registrations = [
+        registration(schemeOverrides),
+        registration({
+          type: 'LARGE_PRODUCER',
+          updated: '2026-09-01T00:00:00Z'
+        })
+      ]
+
+      expect(
+        formatComplianceSchemeDisplayName(
+          scheme({ registrations }),
+          2026,
+          'Scheme Record Name'
+        )
+      ).toBe('Scheme Trading Name')
+    }
+  )
+
   test('returns the record name when the organisation is missing', () => {
     expect(
       formatComplianceSchemeDisplayName(null, 2026, 'Scheme Record Name')
