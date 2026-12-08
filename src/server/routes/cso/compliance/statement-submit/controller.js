@@ -173,6 +173,7 @@ export const statementSubmitPostController = {
     try {
       const payload = buildStatementComplianceDeclarationPayload({
         cachedPayload,
+        schemeName: request.pre?.currentComplianceScheme?.scheme?.name,
         user,
         fullName,
         regulation43Compliant,

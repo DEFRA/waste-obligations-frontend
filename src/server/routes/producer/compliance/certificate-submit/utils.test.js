@@ -84,7 +84,43 @@ describe('formatOrganisationAddress', () => {
       })
     ).toBe('1 The Street, Cardiff, CF10 1AA')
   })
+
+  test('keeps every field in order, trimmed, and skips blank ones', () => {
+    expect(
+      formatOrganisationAddress({
+        country: 'England',
+        postcode: ' BS1 1AA ',
+        county: '   ',
+        town: 'Bristol',
+        addressLine2: '',
+        addressLine1: '1 High Street'
+      })
+    ).toBe('1 High Street, Bristol, BS1 1AA, England')
+  })
+
+  test('returns empty string for an address with no fields', () => {
+    expect(formatOrganisationAddress({})).toBe('')
+  })
 })
+
+function registration(overrides = {}) {
+  return {
+    type: 'COMPLIANCE_SCHEME',
+    status: 'REGISTERED',
+    registrationYear: 2026,
+    updated: '2026-05-18T11:20:00Z',
+    ...overrides
+  }
+}
+
+function scheme(overrides = {}) {
+  return {
+    name: 'Scheme Parent Ltd',
+    tradingName: 'Scheme Trading Name',
+    registrations: [registration()],
+    ...overrides
+  }
+}
 
 describe('formatOrganisationName', () => {
   test('returns organisation name for large producer', () => {
@@ -138,6 +174,73 @@ describe('formatOrganisationName', () => {
     ).toThrow('No registration found, using year 2026')
   })
 
+  test.each([
+    ['missing', undefined],
+    ['null', null],
+    ['empty', ''],
+    ['only spaces', '   ']
+  ])(
+    'returns the organisation name when the trading name is %s',
+    (_, tradingName) => {
+      expect(formatOrganisationName(scheme({ tradingName }), 2026)).toBe(
+        'Scheme Parent Ltd'
+      )
+    }
+  )
+
+  test('trims the trading name', () => {
+    expect(
+      formatOrganisationName(scheme({ tradingName: '  Trading  ' }), 2026)
+    ).toBe('Trading')
+  })
+
+  test('accepts the year as a string', () => {
+    expect(formatOrganisationName(scheme(), '2026')).toBe('Scheme Trading Name')
+  })
+
+  test('throws when the only registration is for another year', () => {
+    expect(() => formatOrganisationName(scheme(), 2027)).toThrow(
+      'No registration found, using year 2027'
+    )
+  })
+
+  test('prefers a REGISTERED registration over a more recently updated one', () => {
+    const organisation = scheme({
+      registrations: [
+        registration({
+          type: 'LARGE_PRODUCER',
+          status: 'CANCELLED',
+          updated: '2026-09-01T00:00:00Z'
+        }),
+        registration()
+      ]
+    })
+
+    expect(formatOrganisationName(organisation, 2026)).toBe(
+      'Scheme Trading Name'
+    )
+  })
+
+  test.each(['REGISTERED', 'CANCELLED'])(
+    'uses the most recently updated registration when all are %s',
+    (status) => {
+      const organisation = scheme({
+        registrations: [
+          registration({ status, updated: '2026-01-01T00:00:00Z' }),
+          registration({
+            type: 'LARGE_PRODUCER',
+            status,
+            updated: '2026-09-01T00:00:00Z'
+          })
+        ]
+      })
+
+      expect(formatOrganisationName(organisation, 2026)).toBe(
+        'Scheme Parent Ltd'
+      )
+    }
+  )
+
   test('returns empty string when organisation is null', () => {
     expect(formatOrganisationName(null, 2026)).toBe('')
   })
@@ -146,7 +249,7 @@ describe('formatOrganisationName', () => {
     expect(formatOrganisationName('invalid', 2026)).toBe('')
   })
 
-  test('throws when registrations property is missing', () => {
+  test('throws when registrations are missing', () => {
     expect(() =>
       formatOrganisationName(
         {
@@ -190,8 +293,11 @@ describe('writeCertificateSubmitCache', () => {
 })
 
 describe('readCertificateSubmitCacheRaw', () => {
-  test('returns null when cache entry is missing', async () => {
-    const cacheClient = { get: vi.fn().mockResolvedValue(null) }
+  test.each([
+    ['missing', null],
+    ['empty', '']
+  ])('returns null when cache entry is %s', async (_, raw) => {
+    const cacheClient = { get: vi.fn().mockResolvedValue(raw) }
 
     await expect(
       readCertificateSubmitCacheRaw(cacheClient, 'cache-key')

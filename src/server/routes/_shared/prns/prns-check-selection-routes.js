@@ -237,7 +237,6 @@ async function renderCheckSelection(request, h, { paramKey, userType }) {
 
   return h.view(CHECK_SELECTION_VIEW, {
     [paramKey]: id,
-    organisationName: request.pre?.organisation?.name,
     year,
     backLink: withForwardedPrefix(
       request,

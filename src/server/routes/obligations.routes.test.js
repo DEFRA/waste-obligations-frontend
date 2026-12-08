@@ -33,6 +33,12 @@ function buildOrganisation(overrides = {}) {
   return {
     id: organisationId,
     name: 'Example Operator Ltd',
+    tradingName: 'Example Trading Name',
+    registrations: [currentYear, currentYear + 1].map((registrationYear) => ({
+      type: 'COMPLIANCE_SCHEME',
+      status: 'REGISTERED',
+      registrationYear
+    })),
     businessCountry: 'GB-ENG',
     ...overrides
   }
@@ -1505,6 +1511,33 @@ describe('obligations routes', () => {
       expect(getNonPrefixedServiceLinkHrefs(result, FORWARDED_PREFIX)).toEqual(
         []
       )
+    })
+
+    test('names the scheme by its trading name for the year', async () => {
+      const { result } = await injectAuthed(
+        server,
+        { method: 'GET', url },
+        authHeaders
+      )
+
+      expect(result).toContain('Compliance scheme: Example Trading Name')
+      expect(result).not.toContain('Example Operator Ltd')
+    })
+
+    test('names the scheme by its compliance scheme record name when it has no registration for the year', async () => {
+      getOrganisationMock.mockResolvedValue(
+        buildOrganisation({ registrations: [] })
+      )
+
+      const { result, statusCode } = await injectAuthed(
+        server,
+        { method: 'GET', url },
+        authHeaders
+      )
+
+      expect(statusCode).toBe(statusCodes.ok)
+      expect(result).toContain('Compliance scheme: Test Compliance Scheme')
+      expect(result).not.toContain('Example Operator Ltd')
     })
 
     test('returns 403 when the user does not operate the scheme', async () => {

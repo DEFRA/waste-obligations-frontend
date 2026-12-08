@@ -1,3 +1,4 @@
+import { formatComplianceSchemeDisplayName } from '#/server/routes/_shared/compliance/compliance-submit/organisation-formatters.js'
 import { now } from '#/server/common/helpers/clock.js'
 import {
   getComplianceYear,
@@ -62,13 +63,91 @@ function resolveGlassTarget(obligations) {
   return DEFAULT_GLASS_REMELT_TARGET_PERCENT
 }
 
+function buildOrganisationSection(
+  request,
+  { locale, isProducer, obligationYear }
+) {
+  const organisation = request.pre.organisation
+  const schemeName = isProducer
+    ? null
+    : formatComplianceSchemeDisplayName(
+        organisation,
+        obligationYear,
+        request.pre.currentComplianceScheme?.scheme?.name
+      )
+  const { nameWithArticle, name } = getRegulatorDetails(
+    organisation?.businessCountry,
+    locale,
+    true
+  )
+
+  return {
+    ...buildOrganisationFields(organisation, isProducer, schemeName),
+    regulatorName: name,
+    regulatorNameWithArticle: nameWithArticle
+  }
+}
+
+/**
+ * The material tables, the awaiting notes and what to say about them.
+ */
+function buildObligationSection(request, { locale, routeContext }) {
+  const obligations = request.pre.obligations
+  const awaitingAcceptancePrns = request.pre.awaitingAcceptancePrns
+  const obligationsHaveData = hasObligationData(obligations)
+  const { obligationsTableRows, glassTableRows } = buildObligationTables(
+    obligations,
+    locale,
+    buildMaterialHref(request, routeContext),
+    PAGE_LOCALE_BASE
+  )
+
+  return {
+    awaitingAcceptanceCount: awaitingAcceptancePrns?.total ?? 0,
+    hasObligationData: obligationsHaveData,
+    notCalculated: !obligationsHaveData,
+    showDecemberWasteDetails: hasDecemberWasteChoiceForFutureYear(
+      routeContext.obligationYear,
+      awaitingAcceptancePrns?.prns,
+      now()
+    ),
+    glassTarget: resolveGlassTarget(obligations),
+    obligationsTableRows,
+    glassTableRows
+  }
+}
+
+function buildPermissionFields(user) {
+  const isApprovedOrDelegated = Boolean(isApprovedOrDelegatedUser(user))
+
+  return {
+    showButton: isApprovedOrDelegated,
+    showLink: isApprovedOrDelegated || Boolean(isBasicUser(user))
+  }
+}
+
+function buildNavigationFields(request, routeContext) {
+  const { isProducer, pathId, obligationYear } = routeContext
+
+  return {
+    acceptRejectPath: buildAcceptRejectPath(request, routeContext),
+    downloadPrnsPath: buildDownloadPrnsPath(request, routeContext),
+    prnSearchHref: packagingPrnSearchUrl(request, { year: obligationYear }),
+    // Back goes to Choose a year whichever page the user saw before, except
+    // for a user who came straight from Packaging: they return to account home.
+    backLink:
+      resolvePackagingEntryBackLink(request) ??
+      buildChooseYearHref(request, routeContext),
+    submitCertificatePath: buildSubmitCertificatePath(request, routeContext),
+    ...buildPageLinks(request, pathId, isProducer, obligationYear)
+  }
+}
+
 /**
  * The submitted declaration (if any) and the single deadline tile that applies.
  */
-function buildDeclarationState(
-  request,
-  { locale, isProducer, organisation, pathId, obligationYear, deadlineYear }
-) {
+function buildDeclarationState(request, { locale, routeContext }) {
+  const { isProducer, pathId, obligationYear } = routeContext
   const declarations = request.pre.declarations
   const submittedDeclaration = buildSubmittedDeclaration({
     request,
@@ -81,15 +160,15 @@ function buildDeclarationState(
   const deadlineStatus = buildDeadlineStatus({
     locale,
     isProducer,
-    organisation,
+    organisation: request.pre.organisation,
     obligationYear,
-    deadlineYear,
+    deadlineYear: obligationYear + 1,
     declarations,
     submittedDeclaration,
     date: now()
   })
 
-  return { submittedDeclaration, deadlineStatus }
+  return { submittedDeclaration, ...deadlineStatus }
 }
 
 export function buildManageObligationsViewModel({
@@ -98,69 +177,26 @@ export function buildManageObligationsViewModel({
   obligationYear
 }) {
   const locale = getLocale(request)
-  const user = request.yar.get('user')
-  const organisation = request.pre.organisation
-  const obligations = request.pre.obligations
-  const { nameWithArticle, name } = getRegulatorDetails(
-    organisation?.businessCountry,
-    locale,
-    true
-  )
-
   const isProducer = userType === 'producer'
   const pathId = isProducer
     ? request.params.organisationId
     : request.params.schemeId
-  const deadlineYear = obligationYear + 1
-  const date = now()
-  const obligationsHaveData = hasObligationData(obligations)
   const routeContext = { isProducer, pathId, obligationYear }
-
-  const { submittedDeclaration, deadlineStatus } = buildDeclarationState(
-    request,
-    { locale, isProducer, organisation, pathId, obligationYear, deadlineYear }
-  )
-  const { obligationsTableRows, glassTableRows } = buildObligationTables(
-    obligations,
-    locale,
-    buildMaterialHref(request, routeContext),
-    PAGE_LOCALE_BASE
-  )
 
   return {
     locale,
     localeBase: PAGE_LOCALE_BASE,
     obligationYear,
-    deadlineYear,
-    ...buildOrganisationFields(organisation, isProducer),
-    regulatorName: name,
-    regulatorNameWithArticle: nameWithArticle,
-    awaitingAcceptanceCount: request.pre.awaitingAcceptancePrns?.total ?? 0,
-    hasObligationData: obligationsHaveData,
-    notCalculated: !obligationsHaveData,
-    showDecemberWasteDetails: hasDecemberWasteChoiceForFutureYear(
-      obligationYear,
-      request.pre.awaitingAcceptancePrns?.prns,
-      date
-    ),
-    showButton: Boolean(isApprovedOrDelegatedUser(user)),
-    showLink:
-      Boolean(isApprovedOrDelegatedUser(user)) || Boolean(isBasicUser(user)),
-    glassTarget: resolveGlassTarget(obligations),
-    obligationsTableRows,
-    glassTableRows,
-    acceptRejectPath: buildAcceptRejectPath(request, routeContext),
-    downloadPrnsPath: buildDownloadPrnsPath(request, routeContext),
-    prnSearchHref: packagingPrnSearchUrl(request, { year: obligationYear }),
-    // Back goes to Choose a year whichever page the user saw before, except
-    // for a user who came straight from Packaging: they return to account home.
-    backLink:
-      resolvePackagingEntryBackLink(request) ??
-      buildChooseYearHref(request, routeContext),
-    submitCertificatePath: buildSubmitCertificatePath(request, routeContext),
-    ...buildPageLinks(request, pathId, isProducer, obligationYear),
-    submittedDeclaration,
-    ...deadlineStatus,
+    deadlineYear: obligationYear + 1,
+    ...buildOrganisationSection(request, {
+      locale,
+      isProducer,
+      obligationYear
+    }),
+    ...buildObligationSection(request, { locale, routeContext }),
+    ...buildPermissionFields(request.yar.get('user')),
+    ...buildNavigationFields(request, routeContext),
+    ...buildDeclarationState(request, { locale, routeContext }),
     isProducer
   }
 }

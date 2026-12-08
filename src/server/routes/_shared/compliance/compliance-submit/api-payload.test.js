@@ -169,6 +169,23 @@ describe('buildStatementComplianceDeclarationPayload', () => {
     })
   })
 
+  test('names a scheme with no trading name by its compliance scheme record', () => {
+    const cachedPayload = buildStatementCachedPayload()
+    cachedPayload.organisation = { ...cachedPayload.organisation }
+    delete cachedPayload.organisation.tradingName
+
+    expect(
+      buildStatementComplianceDeclarationPayload({
+        cachedPayload,
+        schemeName: 'Scheme Record Name',
+        user: buildUser(),
+        fullName: 'Jane Doe',
+        regulation43Compliant: 'yes',
+        locale: 'en'
+      }).organisation.complianceSchemeName
+    ).toBe('Scheme Record Name')
+  })
+
   test('maps regulation 43 no to false', () => {
     expect(
       buildStatementComplianceDeclarationPayload({

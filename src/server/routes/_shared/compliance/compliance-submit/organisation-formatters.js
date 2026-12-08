@@ -21,37 +21,75 @@ export function formatOrganisationAddress(address) {
     .join(', ')
 }
 
+function organisationRegistration(organisation, year, type) {
+  const registrations = organisation.registrations ?? []
+  const matchingRegistrations = registrations
+    .filter((x) => x.registrationYear === Number(year))
+    .filter((x) => !type || x.type === type)
+    .sort((a, b) => new Date(b.updated) - new Date(a.updated))
+  return (
+    matchingRegistrations.find((x) => x.status === 'REGISTERED') ??
+    matchingRegistrations[0]
+  )
+}
+
+function schemeTradingName(organisation, registration) {
+  const tradingName =
+    registration?.type === 'COMPLIANCE_SCHEME'
+      ? organisation.tradingName
+      : undefined
+
+  return tradingName?.trim()
+}
+
 export function formatOrganisationName(organisation, year) {
   if (organisation == null || typeof organisation !== 'object') {
     return ''
   }
 
-  const registrations = organisation.registrations ?? []
-  const matchingRegistrations = registrations
-    .filter((x) => x.registrationYear === Number(year))
-    .sort((a, b) => new Date(b.updated) - new Date(a.updated))
-  const registration =
-    matchingRegistrations.find((x) => x.status === 'REGISTERED') ??
-    matchingRegistrations[0]
+  const registration = organisationRegistration(organisation, year)
 
   if (!registration) {
     throw new Error(`No registration found, using year ${year}`)
   }
 
-  const result = (() => {
-    switch (registration.type) {
-      case 'LARGE_PRODUCER':
-        return organisation.name
+  return schemeTradingName(organisation, registration) || organisation.name
+}
 
-      case 'COMPLIANCE_SCHEME':
-        return organisation.tradingName
+// The name a compliance scheme is shown by on its own pages: the trading name
+// for the year, then the name on its compliance scheme record, so a scheme is
+// not shown by its operator organisation's name when it has no trading name.
+export function formatComplianceSchemeDisplayName(
+  organisation,
+  year,
+  schemeName
+) {
+  // Only the scheme's own registration counts: the same organisation can also
+  // be registered as a producer for the year.
+  const registration =
+    organisation &&
+    organisationRegistration(organisation, year, 'COMPLIANCE_SCHEME')
+  const tradingName = schemeTradingName(organisation, registration)
 
-      default:
-        return organisation.name
-    }
-  })()
+  if (tradingName) {
+    return tradingName
+  }
 
-  return result ?? organisation.name
+  if (schemeName?.trim()) {
+    return schemeName
+  }
+
+  return organisation?.name ?? ''
+}
+
+// The name on a statement of compliance: the same as on the scheme's other
+// pages, but a statement is not made for a year with no registration.
+export function formatStatementSchemeName(organisation, year, schemeName) {
+  if (organisation && !organisationRegistration(organisation, year)) {
+    throw new Error(`No registration found, using year ${year}`)
+  }
+
+  return formatComplianceSchemeDisplayName(organisation, year, schemeName)
 }
 
 export function formatSchemeOperatorName(organisation) {

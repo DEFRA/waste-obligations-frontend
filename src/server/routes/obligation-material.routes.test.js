@@ -76,6 +76,14 @@ function mockObligationApis(server) {
     getOrganisation: vi.fn().mockResolvedValue({
       id: organisationId,
       name: 'Example Operator Ltd',
+      tradingName: 'Example Trading Name',
+      registrations: [
+        {
+          type: 'COMPLIANCE_SCHEME',
+          status: 'REGISTERED',
+          registrationYear: currentYear
+        }
+      ],
       businessCountry: 'GB-ENG'
     })
   }
@@ -559,9 +567,25 @@ describe('obligation material calculation routes', () => {
       expect(result).not.toContain('Compliance Scheme:')
     })
 
-    test('shows the compliance scheme name, not its operator organisation name', async () => {
+    test('shows the compliance scheme trading name, not its operator organisation name', async () => {
       const { result } = await get(url('plastic'))
 
+      expect(result).toContain('Example Trading Name')
+      expect(result).not.toContain('Example Operator Ltd')
+    })
+
+    test('shows the compliance scheme record name when the scheme has no registration for the year', async () => {
+      server.app.wasteOrganisationsApi.getOrganisation.mockResolvedValue({
+        id: organisationId,
+        name: 'Example Operator Ltd',
+        tradingName: 'Example Trading Name',
+        registrations: [],
+        businessCountry: 'GB-ENG'
+      })
+
+      const { result, statusCode } = await get(url('plastic'))
+
+      expect(statusCode).toBe(statusCodes.ok)
       expect(result).toContain('Test Compliance Scheme')
       expect(result).not.toContain('Example Operator Ltd')
     })

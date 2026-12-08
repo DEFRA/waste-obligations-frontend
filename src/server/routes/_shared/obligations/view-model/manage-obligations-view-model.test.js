@@ -288,6 +288,14 @@ describe('buildManageObligationsViewModel', () => {
 
   test('builds CSO view model with compliance scheme name', () => {
     const request = buildRequest({ userType: 'cso' })
+    request.pre.organisation.tradingName = 'Greener Scheme'
+    request.pre.organisation.registrations = [
+      {
+        type: 'COMPLIANCE_SCHEME',
+        status: 'REGISTERED',
+        registrationYear: 2026
+      }
+    ]
 
     const result = buildManageObligationsViewModel({
       request,
@@ -296,7 +304,7 @@ describe('buildManageObligationsViewModel', () => {
     })
 
     expect(result.organisationName).toBeNull()
-    expect(result.complianceSchemeName).toBe('Green Compliance Scheme')
+    expect(result.complianceSchemeName).toBe('Greener Scheme')
     expect(result.isProducer).toBe(false)
     expect(result.acceptRejectPath).toBe('/cso/scheme-uuid-1/prns?year=2026')
     expect(result.downloadPrnsPath).toBe(
@@ -306,6 +314,35 @@ describe('buildManageObligationsViewModel', () => {
       '/cso/scheme-uuid-1/compliance/statement?year=2026'
     )
   })
+
+  test.each([
+    [2027, 'Greener Scheme'],
+    [2026, 'Scheme Record Name']
+  ])(
+    'names the scheme from the registration for the selected year, %i',
+    (obligationYear, expected) => {
+      const request = buildRequest({ userType: 'cso' })
+      request.pre.currentComplianceScheme = {
+        scheme: { name: 'Scheme Record Name' }
+      }
+      request.pre.organisation.tradingName = 'Greener Scheme'
+      request.pre.organisation.registrations = [
+        {
+          type: 'COMPLIANCE_SCHEME',
+          status: 'REGISTERED',
+          registrationYear: 2027
+        }
+      ]
+
+      const result = buildManageObligationsViewModel({
+        request,
+        userType: 'cso',
+        obligationYear
+      })
+
+      expect(result.complianceSchemeName).toBe(expected)
+    }
+  )
 
   test('defaults glass target to 76 when no GlassRemelt obligation', () => {
     const request = buildRequest()

@@ -7,8 +7,8 @@ import {
   buildSubmitPageTitle
 } from '#/server/routes/_shared/compliance/compliance-submit/view-model-base.js'
 import {
-  formatOrganisationName,
-  formatSchemeOperatorName
+  formatSchemeOperatorName,
+  formatStatementSchemeName
 } from '#/server/routes/_shared/compliance/compliance-submit/organisation-formatters.js'
 import { manageObligationsHref } from '#/server/routes/_shared/obligations/manage-obligations-href.js'
 
@@ -34,7 +34,11 @@ export function buildStatementSubmitViewModel(
     locale
   )
 
-  const complianceSchemeName = formatOrganisationName(organisation, year)
+  const complianceSchemeName = formatStatementSchemeName(
+    organisation,
+    year,
+    request.pre?.currentComplianceScheme?.scheme?.name
+  )
   const obligationTables = buildSubmitObligationTables(
     obligations,
     locale,

@@ -53,7 +53,17 @@ function buildRequest({
     pre: {
       organisation: {
         name: isProducer ? 'Best Foods Ltd' : 'Green Operator Ltd',
-        businessCountry
+        businessCountry,
+        ...(!isProducer && {
+          tradingName: 'Green Trading Name',
+          registrations: [
+            {
+              type: 'COMPLIANCE_SCHEME',
+              status: 'REGISTERED',
+              registrationYear: 2026
+            }
+          ]
+        })
       },
       currentComplianceScheme: isProducer
         ? undefined
@@ -84,20 +94,35 @@ describe('buildMaterialCalculationViewModel', () => {
     expect(result.isGlass).toBe(false)
   })
 
-  test('shows the organisation name for a producer and the scheme name for a compliance scheme', () => {
+  test('shows the organisation name for a producer and the trading name for a compliance scheme', () => {
     const producer = build()
     const cso = build({ userType: 'cso' })
 
     expect(producer.organisationName).toBe('Best Foods Ltd')
     expect(producer.complianceSchemeName).toBeNull()
     expect(cso.organisationName).toBeNull()
-    expect(cso.complianceSchemeName).toBe('Green Compliance Scheme')
+    expect(cso.complianceSchemeName).toBe('Green Trading Name')
     expect(cso.complianceSchemeName).not.toBe('Green Operator Ltd')
   })
 
-  test('falls back to the organisation name when the scheme record is missing', () => {
+  test('falls back to the compliance scheme record name when the scheme has no trading name', () => {
     const request = buildRequest({ userType: 'cso' })
-    request.pre.currentComplianceScheme = null
+    request.pre.organisation.tradingName = null
+
+    const result = buildMaterialCalculationViewModel({
+      request,
+      userType: 'cso',
+      obligationYear: 2026,
+      material: 'aluminium'
+    })
+
+    expect(result.complianceSchemeName).toBe('Green Compliance Scheme')
+  })
+
+  test('falls back to the organisation name when the scheme has no trading name or record name', () => {
+    const request = buildRequest({ userType: 'cso' })
+    request.pre.organisation.tradingName = null
+    request.pre.currentComplianceScheme.scheme.name = ''
 
     const result = buildMaterialCalculationViewModel({
       request,

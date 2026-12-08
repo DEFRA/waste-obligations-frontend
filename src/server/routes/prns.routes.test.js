@@ -92,6 +92,12 @@ function buildOrganisation(overrides = {}) {
   return {
     id: organisationId,
     name: 'Example Operator Ltd',
+    tradingName: 'Example Trading Name',
+    registrations: [2026].map((registrationYear) => ({
+      type: 'COMPLIANCE_SCHEME',
+      status: 'REGISTERED',
+      registrationYear
+    })),
     businessCountry: 'GB-ENG',
     ...overrides
   }
@@ -1155,6 +1161,55 @@ describe('prn routes', () => {
         .text()
         .replace(/\s+/g, ' ')
         .trim()
+
+    test.each([
+      ['producer', 'Example Operator Ltd'],
+      ['cso', 'Example Trading Name']
+    ])('names the %s that holds the note', async (account, name) => {
+      const $ = await openNote(account)
+
+      expect(rowText($, 'Packaging producer or compliance scheme')).toBe(name)
+    })
+
+    test("names a compliance scheme by its trading name, not the note's recipient", async () => {
+      const $ = await openNote('cso', {
+        recipient: { displayName: 'Recipient On Note' }
+      })
+
+      expect(rowText($, 'Packaging producer or compliance scheme')).toBe(
+        'Example Trading Name'
+      )
+    })
+
+    test("uses the accreditation year's trading name when the note has no obligation year", async () => {
+      getPrnMock.mockResolvedValue(
+        buildPrn({
+          status: 'Rejected',
+          obligationYear: undefined,
+          accreditationYear: 2026
+        })
+      )
+
+      const { result, statusCode } = await injectAuthed(
+        server,
+        { method: 'GET', url: `/cso/${schemeId}/prns/${prnId}` },
+        authHeaders
+      )
+
+      expect(statusCode).toBe(statusCodes.ok)
+      const { load } = await import('cheerio')
+      expect(
+        rowText(load(result), 'Packaging producer or compliance scheme')
+      ).toBe('Example Trading Name')
+    })
+
+    test("names the compliance scheme record when the scheme has no registration for the note's year", async () => {
+      const $ = await openNote('cso', { obligationYear: 2025 })
+
+      expect(rowText($, 'Packaging producer or compliance scheme')).toBe(
+        'Test Compliance Scheme'
+      )
+    })
 
     describe.each(['producer', 'cso'])('%s', (account) => {
       test.each(
