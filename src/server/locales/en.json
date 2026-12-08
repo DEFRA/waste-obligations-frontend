@@ -771,10 +771,8 @@
       "statusMeaningText": {
         "accepted": "The producer or compliance scheme accepted the {{prnOrPern}}.",
         "rejected": "The producer or compliance scheme rejected the {{prnOrPern}}.",
-        "cancelled": "has cancelled the {{prnOrPern}}.",
-        "awaitingAcceptance": "The producer or compliance scheme has not yet accepted the {{prnOrPern}}.",
-        "common": "The reprocessor issued the {{prnOrPern}} to the producer or compliance scheme. The producer or compliance scheme {{meaning}}",
-        "commonPern": "The exporter issued the {{prnOrPern}} to the producer or compliance scheme. The producer or compliance scheme {{meaning}}"
+        "cancelled": "The reprocessor, exporter or regulator cancelled the {{prnOrPern}}.",
+        "awaitingAcceptance": "The producer or compliance scheme has not yet accepted the {{prnOrPern}}."
       },
       "issuedBy": "Issued by",
       "reprocessingSite": "Reprocessing site",

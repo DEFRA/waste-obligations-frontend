@@ -22,7 +22,6 @@
    status -> display text/colour mapping below stays here as view concern. #}
 {% set noteType = "PRN" if isPrn else "PERN" %}
 {% set statusMeaningText = "" %}
-{% set cancelledMeaning = "" %}
 {% set approvalStatusText = "" %}
 {% set approvalStatusDisplayCssColour = "grey" %}
 {% set acceptedDescription = "" %}
@@ -36,8 +35,7 @@
 {% elif prn.status == "Cancelled" %}
     {% set approvalStatusText = p.t("statusTypes.cancelled") %}
     {% set approvalStatusDisplayCssColour = "yellow" %}
-    {% set cancelledMeaning = p.t("statusMeaningText.cancelled", { prnOrPern: noteType }) %}
-    {% set statusMeaningText = p.t("statusMeaningText.common" if isPrn else "statusMeaningText.commonPern", { prnOrPern: noteType, meaning: cancelledMeaning }) %}
+    {% set statusMeaningText = p.t("statusMeaningText.cancelled", { prnOrPern: noteType }) %}
 {% elif prn.status == "Rejected" %}
     {% set approvalStatusText = p.t("statusTypes.rejected") %}
     {% set approvalStatusDisplayCssColour = "red" %}

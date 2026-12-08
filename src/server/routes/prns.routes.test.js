@@ -1233,24 +1233,6 @@ describe('prn routes', () => {
         }
       )
 
-      test('a Cancelled note still says who issued it', async () => {
-        const pern = await openNote(account, {
-          type: 'PERN',
-          status: 'Cancelled'
-        })
-        expect(rowText(pern, 'Status meaning')).toBe(
-          'The exporter issued the PERN to the producer or compliance scheme. The producer or compliance scheme has cancelled the PERN.'
-        )
-
-        const prn = await openNote(account, {
-          type: 'PRN',
-          status: 'Cancelled'
-        })
-        expect(rowText(prn, 'Status meaning')).toBe(
-          'The reprocessor issued the PRN to the producer or compliance scheme. The producer or compliance scheme has cancelled the PRN.'
-        )
-      })
-
       // One row outside the page-only and PDF-only blocks serves both.
       test.each(
         [
@@ -1263,7 +1245,9 @@ describe('prn routes', () => {
               Accepted: (type) =>
                 `The producer or compliance scheme accepted the ${type}.`,
               Rejected: (type) =>
-                `The producer or compliance scheme rejected the ${type}.`
+                `The producer or compliance scheme rejected the ${type}.`,
+              Cancelled: (type) =>
+                `The reprocessor, exporter or regulator cancelled the ${type}.`
             }
           ],
           [
@@ -1275,7 +1259,10 @@ describe('prn routes', () => {
               Accepted: (type) =>
                 `Cafodd y ${type} ei dderbyn gan y cynhyrchydd neu'r cynllun cydymffurfio.`,
               Rejected: (type) =>
-                `Cafodd y ${type} ei wrthod gan y cynhyrchydd neu'r cynllun cydymffurfio.`
+                `Cafodd y ${type} ei wrthod gan y cynhyrchydd neu'r cynllun cydymffurfio.`,
+              // No Welsh translation has been supplied for this one yet.
+              Cancelled: (type) =>
+                `The reprocessor, exporter or regulator cancelled the ${type}.`
             }
           ]
         ].flatMap(([lang, label, meanings]) =>

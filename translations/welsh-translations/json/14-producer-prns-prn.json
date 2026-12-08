@@ -373,14 +373,6 @@
       "figmaUrl": ""
     },
     {
-      "translationKey": "prns.prn.statusMeaningText.cancelled",
-      "parentKey": "producer-prns-prn",
-      "section": "Single PRN/PERN detail page for producer with accept or reject submission when status is awaiting accepted.",
-      "english": "has cancelled the {{prnOrPern}}.",
-      "welsh": "",
-      "figmaUrl": ""
-    },
-    {
       "translationKey": "prns.prn.success.title",
       "parentKey": "producer-prns-prn",
       "section": "Single PRN/PERN detail page for producer with accept or reject submission when status is awaiting accepted.",
@@ -509,10 +501,10 @@
       "figmaUrl": ""
     },
     {
-      "translationKey": "prns.prn.statusMeaningText.common",
+      "translationKey": "prns.prn.statusMeaningText.cancelled",
       "parentKey": "producer-prns-prn",
       "section": "Single PRN/PERN detail page for producer with accept or reject submission when status is awaiting accepted.",
-      "english": "The reprocessor issued the {{prnOrPern}} to the producer or compliance scheme. The producer or compliance scheme {{meaning}}",
+      "english": "The reprocessor, exporter or regulator cancelled the {{prnOrPern}}.",
       "welsh": "",
       "figmaUrl": ""
     },
@@ -537,14 +529,6 @@
       "parentKey": "producer-prns-prn",
       "section": "Single PRN/PERN detail page for producer with accept or reject submission when status is awaiting accepted.",
       "english": "You accepted this {{type}} towards your recycling obligations",
-      "welsh": "",
-      "figmaUrl": ""
-    },
-    {
-      "translationKey": "prns.prn.statusMeaningText.commonPern",
-      "parentKey": "producer-prns-prn",
-      "section": "Single PRN/PERN detail page for producer with accept or reject submission when status is awaiting accepted.",
-      "english": "The exporter issued the {{prnOrPern}} to the producer or compliance scheme. The producer or compliance scheme {{meaning}}",
       "welsh": "",
       "figmaUrl": ""
     }

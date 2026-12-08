@@ -480,12 +480,10 @@
       "status": "Statws",
       "statusMeaning": "Ystyr y statws",
       "statusMeaningText": {
-        "common": "The reprocessor issued the {{prnOrPern}} to the producer or compliance scheme. The producer or compliance scheme {{meaning}}",
-        "commonPern": "The exporter issued the {{prnOrPern}} to the producer or compliance scheme. The producer or compliance scheme {{meaning}}",
         "awaitingAcceptance": "Mae'r cynhyrchydd neu'r cynllun cydymffurfio heb dderbyn y {{prnOrPern}} eto.",
         "accepted": "Cafodd y {{prnOrPern}} ei dderbyn gan y cynhyrchydd neu'r cynllun cydymffurfio.",
         "rejected": "Cafodd y {{prnOrPern}} ei wrthod gan y cynhyrchydd neu'r cynllun cydymffurfio.",
-        "cancelled": "has cancelled the {{prnOrPern}}."
+        "cancelled": "The reprocessor, exporter or regulator cancelled the {{prnOrPern}}."
       },
       "statusTypes": {
         "accepted": "WEDI'I DDERBYN",
