@@ -420,6 +420,62 @@ describe('navigation history recording', () => {
     expect(request.yar.get('navigationHistory')).toBeUndefined()
   })
 
+  test('does not record a file download, so Back stays on the page it was started from', () => {
+    const request = mockRequest()
+    const obligationsPath = '/producer/org/obligations?year=2026'
+
+    setStoredNavigationPreviousUrl(request, obligationsPath)
+
+    recordNavigationHistory(
+      mockRequest({
+        path: '/producer/org/obligations/prns.csv',
+        url: { search: '?year=2026' },
+        response: {
+          statusCode: 200,
+          headers: {
+            'Content-Disposition': 'attachment; filename="PRNDetail_2026.csv"'
+          }
+        },
+        yar: request.yar
+      })
+    )
+
+    expect(request.yar.get('navigationHistory')).toEqual([obligationsPath])
+    expect(
+      resolveBackLinkHref(
+        mockRequest({
+          path: '/producer/org/prns',
+          url: { search: '?year=2026' },
+          yar: request.yar
+        })
+      )
+    ).toBe(obligationsPath)
+  })
+
+  test('does not record a download whatever the case of its header name', () => {
+    expect(
+      shouldRecordNavigationHistory(mockRequest(), {
+        statusCode: 200,
+        headers: { 'content-disposition': 'ATTACHMENT; filename="a.csv"' }
+      })
+    ).toBe(false)
+  })
+
+  test('records a page shown inline', () => {
+    expect(
+      shouldRecordNavigationHistory(mockRequest(), {
+        statusCode: 200,
+        headers: { 'Content-Disposition': 'inline' }
+      })
+    ).toBe(true)
+  })
+
+  test('records a page with no headers set', () => {
+    expect(shouldRecordNavigationHistory(mockRequest(), { statusCode: 200 })).toBe(
+      true
+    )
+  })
+
   test('does not record public auth routes', () => {
     const request = mockRequest({
       path: '/signed-out',
