@@ -3,7 +3,8 @@ import { isRegulation43Compliant } from '#/server/routes/_shared/compliance/regu
 
 import {
   formatOrganisationName,
-  formatSchemeOperatorName
+  formatSchemeOperatorName,
+  formatStatementSchemeName
 } from './organisation-formatters.js'
 
 function buildSubmitterUser(user, locale) {
@@ -53,6 +54,7 @@ export function buildProducerComplianceDeclarationPayload({
 
 export function buildStatementComplianceDeclarationPayload({
   cachedPayload,
+  schemeName,
   user,
   fullName,
   regulation43Compliant,
@@ -67,9 +69,10 @@ export function buildStatementComplianceDeclarationPayload({
     regulatorEmail,
     organisationNumber
   } = cachedPayload
-  const complianceSchemeName = formatOrganisationName(
+  const complianceSchemeName = formatStatementSchemeName(
     organisation,
-    obligationYear
+    obligationYear,
+    schemeName
   )
 
   return {

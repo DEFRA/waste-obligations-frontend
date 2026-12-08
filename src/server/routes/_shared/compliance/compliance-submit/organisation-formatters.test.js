@@ -4,7 +4,8 @@ import {
   formatComplianceSchemeDisplayName,
   formatOrganisationAddress,
   formatOrganisationName,
-  formatSchemeOperatorName
+  formatSchemeOperatorName,
+  formatStatementSchemeName
 } from './organisation-formatters.js'
 
 describe('formatOrganisationAddress', () => {
@@ -237,6 +238,45 @@ describe('formatComplianceSchemeDisplayName', () => {
 
   test('returns empty string when nothing names the scheme', () => {
     expect(formatComplianceSchemeDisplayName(null, 2026, undefined)).toBe('')
+  })
+})
+
+describe('formatStatementSchemeName', () => {
+  const registration = (overrides = {}) => ({
+    type: 'COMPLIANCE_SCHEME',
+    status: 'REGISTERED',
+    registrationYear: 2026,
+    updated: '2026-05-18T11:20:00Z',
+    ...overrides
+  })
+
+  const scheme = (overrides = {}) => ({
+    name: 'Operator Ltd',
+    tradingName: 'Scheme Trading Name',
+    registrations: [registration()],
+    ...overrides
+  })
+
+  const name = (organisation) =>
+    formatStatementSchemeName(organisation, 2026, 'Scheme Record Name')
+
+  test('returns the trading name when a newer producer registration exists', () => {
+    const registrations = [
+      registration(),
+      registration({ type: 'LARGE_PRODUCER', updated: '2026-09-01T00:00:00Z' })
+    ]
+
+    expect(name(scheme({ registrations }))).toBe('Scheme Trading Name')
+  })
+
+  test('returns the compliance scheme record name when there is no trading name', () => {
+    expect(name(scheme({ tradingName: '' }))).toBe('Scheme Record Name')
+  })
+
+  test('throws when nothing is registered for the year', () => {
+    expect(() => name(scheme({ registrations: [] }))).toThrow(
+      'No registration found, using year 2026'
+    )
   })
 })
 

@@ -82,6 +82,16 @@ export function formatComplianceSchemeDisplayName(
   return organisation?.name ?? ''
 }
 
+// The name on a statement of compliance: the same as on the scheme's other
+// pages, but a statement is not made for a year with no registration.
+export function formatStatementSchemeName(organisation, year, schemeName) {
+  if (organisation && !organisationRegistration(organisation, year)) {
+    throw new Error(`No registration found, using year ${year}`)
+  }
+
+  return formatComplianceSchemeDisplayName(organisation, year, schemeName)
+}
+
 export function formatSchemeOperatorName(organisation) {
   return organisation?.name ?? ''
 }

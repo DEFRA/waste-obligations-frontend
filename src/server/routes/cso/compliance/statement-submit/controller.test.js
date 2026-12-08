@@ -178,6 +178,30 @@ describe('statementSubmitController', () => {
     )
   })
 
+  test('names a scheme with no trading name by its compliance scheme record', async () => {
+    const h = { view: vi.fn((_viewName, model) => model) }
+
+    const model = await statementSubmitController.handler(
+      withServer({
+        params: { schemeId },
+        query: { year: 2026 },
+        pre: {
+          organisation: { businessCountry: 'GB-ENG', name: 'Operator Ltd' },
+          currentComplianceScheme: {
+            operatorOrganisationId: MOCK_AUTH_ORGANISATION_ID,
+            scheme: { name: 'Scheme Record Name' }
+          },
+          obligations: metObligationsResponse.obligations
+        },
+        app: { traceId: null },
+        logger: { error: vi.fn() }
+      }),
+      h
+    )
+
+    expect(model.complianceSchemeName).toBe('Scheme Record Name')
+  })
+
   test('throws bad gateway when submit cache write fails', async () => {
     const h = { view: vi.fn() }
     const logger = { error: vi.fn() }
@@ -442,6 +466,37 @@ describe('statementSubmitPostController', () => {
       `/cso/${schemeId}/compliance/statement/${createdComplianceDeclarationId}/success`
     )
     expect(result).toBe('REDIRECT')
+  })
+
+  test('submits the compliance scheme record name for a scheme with no trading name', async () => {
+    const request = withServer({
+      params: { schemeId },
+      query: { year: 2026 },
+      payload: { fullName: 'Jane Doe', regulation43Compliant: 'yes' },
+      pre: {
+        organisation: { id: schemeId, name: 'Operator Ltd' },
+        currentComplianceScheme: {
+          operatorOrganisationId: MOCK_AUTH_ORGANISATION_ID,
+          scheme: { name: 'Scheme Record Name' }
+        },
+        obligations: metObligationsResponse.obligations
+      },
+      app: { traceId: 'tr-1' },
+      logger: { error: vi.fn() }
+    })
+
+    await statementSubmitPostController.handler(request, { redirect: vi.fn() })
+
+    expect(
+      wasteObligationsApi.createComplianceDeclaration
+    ).toHaveBeenLastCalledWith(
+      schemeId,
+      expect.objectContaining({
+        organisation: expect.objectContaining({
+          complianceSchemeName: 'Scheme Record Name'
+        })
+      })
+    )
   })
 
   test('posts user locale CY when lang=cy', async () => {
