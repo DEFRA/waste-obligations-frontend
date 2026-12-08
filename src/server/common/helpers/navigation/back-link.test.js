@@ -471,9 +471,9 @@ describe('navigation history recording', () => {
   })
 
   test('records a page with no headers set', () => {
-    expect(shouldRecordNavigationHistory(mockRequest(), { statusCode: 200 })).toBe(
-      true
-    )
+    expect(
+      shouldRecordNavigationHistory(mockRequest(), { statusCode: 200 })
+    ).toBe(true)
   })
 
   test('does not record public auth routes', () => {
