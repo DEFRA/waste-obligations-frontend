@@ -1,16 +1,17 @@
 import { resolveComponentLocaleKey } from '#/server/common/helpers/i18n/translate.js'
 
-const MATERIAL_KEY_SUFFIX = {
-  Paper: 'material.paperComposite',
-  Plastic: 'material.plastic',
-  Wood: 'material.wood',
-  Steel: 'material.steel',
-  Aluminium: 'material.aluminium',
-  GlassRemelt: 'material.glassRemelt'
+// Materials named as everywhere else in the service.
+const GLASS_AGGREGATE_KEY = 'materials.glass'
+const SHARED_MATERIAL_KEYS = {
+  Plastic: 'materials.plastic',
+  Wood: 'materials.wood',
+  Steel: 'materials.steel',
+  Aluminium: 'materials.aluminium',
+  GlassRemelt: 'materials.glassRemelt'
 }
 
-const GLASS_AGGREGATE_KEY_SUFFIX = 'material.glass'
-const GLASS_REMAINING_KEY_SUFFIX = 'material.glassRemaining'
+const PAPER_KEY = 'materials.paperBoardOrFibre'
+const GLASS_REMAINING_KEY = 'materials.glassRemaining'
 const TOTALS_KEY_SUFFIX = 'table.totalsRow'
 
 const STATUS_VARIANT = {
@@ -35,29 +36,23 @@ function obligationsTableKey(locale, pageLocaleBase, key) {
 }
 
 /**
- * The obligations table locale key naming a material, or undefined for a
+ * The locale key naming a material in the obligations table, or undefined for a
  * material the table has no name for. Non-remelt glass ('Glass') is named
- * "Remaining glass". Shared so other pages name materials as this table does.
+ * "Remaining glass".
  *
- * @param {string} locale
- * @param {string|null} pageLocaleBase
  * @param {string} material
  * @returns {string|undefined}
  */
-export function materialI18nKey(locale, pageLocaleBase, material) {
+export function materialI18nKey(material) {
   if (material === 'Glass') {
-    return obligationsTableKey(
-      locale,
-      pageLocaleBase,
-      GLASS_REMAINING_KEY_SUFFIX
-    )
+    return GLASS_REMAINING_KEY
   }
 
-  const suffix = MATERIAL_KEY_SUFFIX[material]
+  if (material === 'Paper') {
+    return PAPER_KEY
+  }
 
-  return suffix
-    ? obligationsTableKey(locale, pageLocaleBase, suffix)
-    : undefined
+  return SHARED_MATERIAL_KEYS[material]
 }
 
 function statusTag(locale, pageLocaleBase, status) {
@@ -161,7 +156,7 @@ function toRow(obligation, locale, pageLocaleBase) {
 
   return {
     material,
-    materialKey: materialI18nKey(locale, pageLocaleBase, material),
+    materialKey: materialI18nKey(material),
     obligationToMeet: nullableTonnage(tonnages?.obligated, status),
     awaitingAcceptance: Number(tonnages?.awaitingAcceptance ?? 0),
     accepted: Number(tonnages?.accepted ?? 0),
@@ -182,7 +177,7 @@ function glassRow(obligations, material, locale, pageLocaleBase) {
 
   return {
     material,
-    materialKey: materialI18nKey(locale, pageLocaleBase, material),
+    materialKey: materialI18nKey(material),
     ...zeroTotals(),
     status: 'Met',
     tag: statusTag(locale, pageLocaleBase, 'Met')
@@ -194,11 +189,7 @@ function aggregateGlassRow(glassDataRows, locale, pageLocaleBase, sumOptions) {
 
   return {
     material: 'GlassAggregate',
-    materialKey: obligationsTableKey(
-      locale,
-      pageLocaleBase,
-      GLASS_AGGREGATE_KEY_SUFFIX
-    ),
+    materialKey: GLASS_AGGREGATE_KEY,
     ...sumRows(glassDataRows, sumOptions),
     status,
     tag: statusTag(locale, pageLocaleBase, status)

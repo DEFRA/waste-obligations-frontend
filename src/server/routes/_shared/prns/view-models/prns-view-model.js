@@ -1,13 +1,11 @@
-import {
-  hasLocaleKey,
-  translate
-} from '#/server/common/helpers/i18n/translate.js'
+import { translate } from '#/server/common/helpers/i18n/translate.js'
 import { now as applicationNow } from '#/server/common/helpers/clock.js'
 import { withForwardedPrefix } from '#/server/common/helpers/proxy/forwarded-prefix.js'
 import {
   buildDecemberWasteFlash,
   canMultiSelectPrn
 } from '#/server/routes/_shared/prns/available-acceptance-years.js'
+import { noteMaterialName } from '#/server/routes/_shared/prns/prn-material-names.js'
 import { buildPrnsPagination } from '#/server/routes/_shared/prns/prns-pagination.js'
 import { buildPrnsSortFilter } from '#/server/routes/_shared/prns/prns-sort-filter.js'
 import {
@@ -18,30 +16,10 @@ import {
   prnTonnage
 } from './prn-row-fields.js'
 
-// `prns.list.material.<key>` for each API material.
-const ROW_MATERIAL_KEYS = Object.freeze({
-  Aluminium: 'aluminium',
-  Glass: 'glassOther',
-  GlassRemelt: 'glassRemelt',
-  Paper: 'paper',
-  Fibre: 'fibre',
-  Plastic: 'plastic',
-  Steel: 'steel',
-  Wood: 'wood'
-})
-
-// A row's material from `prns.list.material`. A material with no key there is
-// shown as the API names it; a missing one is left blank.
-function rowMaterialText(locale, material) {
-  if (!material) {
-    return ''
-  }
-
-  const key = `prns.list.material.${ROW_MATERIAL_KEYS[material]}`
-
-  return ROW_MATERIAL_KEYS[material] && hasLocaleKey(locale, key)
-    ? translate(locale, key)
-    : material
+// A material with no name is shown as the API names it; a missing one is left
+// blank.
+function rowMaterialText(locale, prn) {
+  return noteMaterialName(locale, prn) ?? prn.material ?? ''
 }
 
 /**
@@ -155,7 +133,7 @@ function buildRow({
       })
     },
     material: {
-      text: rowMaterialText(locale, prn.material)
+      text: rowMaterialText(locale, prn)
     },
     issuedAt: { text: formatPrnIssuedAt(prn) },
     decemberWaste: { text: decemberWasteText(locale, prn) },

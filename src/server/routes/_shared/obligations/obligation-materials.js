@@ -42,7 +42,7 @@ const ARIA_LABEL_KEYS = {
 }
 
 /**
- * The key, under obligations.material.ariaLabels, of the text that names a
+ * The key, under materials.ariaLabels, of the text that names a
  * row's link for screen readers. In the glass breakdown 'Glass' is the
  * remaining glass; in the main table 'GlassAggregate' is glass as a whole.
  *

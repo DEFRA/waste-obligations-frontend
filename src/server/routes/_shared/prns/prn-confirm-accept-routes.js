@@ -1,6 +1,8 @@
 import { now } from '#/server/common/helpers/clock.js'
 import { withQuery } from '#/server/common/helpers/paths.js'
 import { withForwardedPrefix } from '#/server/common/helpers/proxy/forwarded-prefix.js'
+import { getLocale } from '#/server/common/helpers/i18n/get-locale.js'
+import { countsTowardsMaterialName } from './prn-material-names.js'
 import { prnRouteOptions } from './prns-route-options.js'
 import { isPrnStatusEditable } from './prn-status.js'
 import { submitPrnStatusUpdate } from './prn-status-update.js'
@@ -108,6 +110,9 @@ function buildConfirmView(request, context, { paramKey, chooseYearPath }) {
     // confirmation copy, so the template omits the year when this is undefined.
     obligationYear: acceptYear ?? prn.obligationYear,
     prn,
+    materialName:
+      countsTowardsMaterialName(getLocale(request), prn.material) ??
+      prn.material,
     backLink: chooseYearHref,
     goBackHref: backHref
   }

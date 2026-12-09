@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 
-import { buildPrnsSortFilter, prnMaterialLabel } from './prns-sort-filter.js'
+import { buildPrnsSortFilter } from './prns-sort-filter.js'
 
 const id = 'b6f76437-65b6-4ed2-a7d5-c50e9af76201'
 
@@ -82,19 +82,41 @@ describe('buildPrnsSortFilter', () => {
   })
 })
 
-describe('prnMaterialLabel', () => {
+describe('material filter names', () => {
   test.each([
-    ['Glass', 'Glass other'],
-    ['GlassRemelt', 'Glass re-melt'],
-    ['Plastic', 'Plastic']
-  ])('names %s as the material filter does', (material, label) => {
-    expect(prnMaterialLabel('en', material)).toBe(label)
-  })
+    [
+      'en',
+      [
+        'All materials',
+        'Aluminium',
+        'Glass other',
+        'Glass re-melt',
+        'Paper, board or fibre-based composite material',
+        'Plastic',
+        'Steel',
+        'Wood'
+      ]
+    ],
+    [
+      'cy',
+      [
+        'Pob deunydd',
+        'Alwminiwm',
+        'Gwydr arall',
+        'Gwydr aildoddi',
+        "Papur, bwrdd neu ddeunydd cyfansawdd sy'n seiliedig ar ffeibrau",
+        'Plastig',
+        'Dur',
+        'Pren'
+      ]
+    ]
+  ])('names each option in %s', (locale, names) => {
+    const { filterOptions } = buildPrnsSortFilter({
+      userType: 'producer',
+      pathId: id,
+      locale
+    })
 
-  test.each([['Copper'], [''], [undefined]])(
-    'returns undefined for a material the filter has no option for (%s)',
-    (material) => {
-      expect(prnMaterialLabel('en', material)).toBeUndefined()
-    }
-  )
+    expect(filterOptions.map((option) => option.text)).toEqual(names)
+  })
 })

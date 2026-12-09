@@ -341,18 +341,6 @@
         "tableOutstanding": "Tunelli sy’n aros",
         "tableStatus": "Statws",
         "notAvailableYet": "Ddim ar gael eto",
-        "material": {
-          "paperComposite": "Papur, cardfwrdd neu ddeunydd cyfansawdd ffeibr",
-          "plastic": "Plastig",
-          "wood": "Pren",
-          "steel": "Dur",
-          "aluminium": "Alwminiwm",
-          "glass": "Gwydr",
-          "glassRemelt": "Gwydr aildoddi",
-          "glassRemaining": "Gwydr sy’n weddill",
-          "other": "Arall",
-          "default": "{{name}}"
-        },
         "table": {
           "totalsRow": "Cyfansymiau"
         },
@@ -508,8 +496,8 @@
         "title": "Llwyddiant",
         "headingNoYear": "You accepted this {{type}} towards your recycling obligations",
         "heading": "Derbynioch chi y {{type}} yma at eich rhwymedigaethau ailgylchu {{year}}",
-        "description": "You have accepted {{tonnage}} tonnes towards your {{year}} recycling obligation for {{material}} material.",
-        "description-one-tonne": "You have accepted {{tonnage}} tonne towards your {{year}} recycling obligation for {{material}} material."
+        "description": "You have accepted {{tonnage}} tonnes towards your {{year}} recycling obligation for {{material}}.",
+        "description-one-tonne": "You have accepted {{tonnage}} tonne towards your {{year}} recycling obligation for {{material}}."
       },
       "downloadThisAcceptedPrn": "Lawrlwytho'r PRN yma fel PDF",
       "downloadThisAcceptedPern": "Lawrlwytho'r PERN yma fel PDF"
@@ -551,29 +539,12 @@
         "tonnageAscending": "Tunelli (ysgafnaf yn gyntaf)"
       },
       "filter": {
-        "all": "Pob deunydd",
-        "aluminium": "Alwminiwm",
-        "glassOther": "Gwydr arall",
-        "glassRemelt": "Gwydr aildoddi",
-        "paper": "Papur, bwrdd neu ddeunydd cyfansawdd sy'n seiliedig ar ffeibrau",
-        "plastic": "Plastig",
-        "steel": "Dur",
-        "wood": "Pren"
+        "all": "Pob deunydd"
       },
       "pagination": {
         "landmark": "o ganlyniadau",
         "previous": "Blaenorol",
         "next": "Nesaf"
-      },
-      "material": {
-        "paper": "Papur neu fwrdd",
-        "plastic": "Plastig",
-        "wood": "Pren",
-        "steel": "Dur",
-        "aluminium": "Alwminiwm",
-        "glassOther": "Gwydr arall",
-        "glassRemelt": "Gwydr aildoddi",
-        "fibre": "Deunydd cyfansawdd sy'n seiliedig ar ffibr"
       }
     },
     "checkSelection": {
@@ -588,16 +559,7 @@
       "total": "Cyfanswm",
       "removeFromSelection": "Tynnu o'r dewis",
       "acceptButton": "Derbyn",
-      "goBackButton": "Go back",
-      "material": {
-        "paper": "Papur, bwrdd neu ddeunydd cyfansawdd sy'n seiliedig ar ffeibrau",
-        "plastic": "Plastig",
-        "wood": "Pren",
-        "steel": "Dur",
-        "aluminium": "Alwminiwm",
-        "glassOther": "Gwydr arall",
-        "glassRemelt": "Gwydr aildoddi"
-      }
+      "goBackButton": "Go back"
     },
     "acceptedSelection": {
       "pageTitle": "PRNs and PERNs accepted",
@@ -767,13 +729,6 @@
           "paragraphPrefix": "{{regulator}} cancelled your {{year}} statement of compliance.",
           "paragraphSuffix": "As the deadline of 31 January {{year}} has now passed, you can no longer resubmit your statement. {{regulator}} will contact you to discuss what happens next."
         }
-      },
-      "components": {
-        "obligationsTable": {
-          "material": {
-            "glassRemelt": "Gwydr aildoddi"
-          }
-        }
       }
     },
     "chooseYear": {
@@ -799,24 +754,6 @@
     },
     "material": {
       "title": "Eich rhwymedigaeth ailgylchu {{year}} ar gyfer {{material}}",
-      "names": {
-        "aluminium": "alwminiwm",
-        "glass": "gwydr",
-        "paper": "papur, bwrdd neu ddeunydd cyfansawdd sy'n seiliedig ar ffeibrau",
-        "plastic": "plastig",
-        "steel": "dur",
-        "wood": "pren"
-      },
-      "ariaLabels": {
-        "aluminium": "Tudalen rhwymedigaeth ailgylchu alwminiwm",
-        "glass": "Tudalen rhwymedigaeth ailgylchu gwydr",
-        "glassRemelt": "Tudalen rhwymedigaeth ailgylchu gwydr aildoddi",
-        "remainingGlass": "Tudalen rhwymedigaeth ailgylchu gweddill y gwydr",
-        "paper": "Tudalen rhwymedigaeth ailgylchu papur, bwrdd neu ddeunydd cyfansawdd sy'n seiliedig ar ffeibrau",
-        "plastic": "Tudalen rhwymedigaeth ailgylchu plastig",
-        "steel": "Tudalen rhwymedigaeth ailgylchu dur",
-        "wood": "Tudalen rhwymedigaeth ailgylchu pren"
-      },
       "tableCaption": "Statws presennol eich rhwymedigaeth ailgylchu ar gyfer {{material}}",
       "glassIntro": "Mae'r tabl yma yn dangos sut mae cyfanswm eich rhwymedigaeth ailgylchu ar gyfer gwydr yn cael ei rannu rhwng gwydr i’w ail-doddi a gweddill y gwydr.",
       "regulationsPrefix": "Gweler",
@@ -856,16 +793,6 @@
           "tableAccepted": "Tunelli wedi'u derbyn",
           "tableOutstanding": "Tunelli sy'n weddill",
           "tableStatus": "Statws",
-          "material": {
-            "aluminium": "Alwminiwm",
-            "glass": "Gwydr",
-            "glassRemelt": "Gwydr aildoddi",
-            "glassRemaining": "Gweddill y gwydr",
-            "paperComposite": "Papur, bwrdd neu ddeunydd cyfansawdd sy'n seiliedig ar ffeibrau",
-            "plastic": "Plastig",
-            "steel": "Dur",
-            "wood": "Pren"
-          },
           "notAvailableYet": "Heb fod ar gael eto",
           "obligationStatus": {
             "met": "Wedi’i gyflawni",
@@ -883,6 +810,29 @@
       "title": "Lawrlwythwch restr o'r holl PRNs a PERNs",
       "none": "Nid oes gennych PRNs na PERNs a roddwyd i'ch rhwymedigaethau ailgylchu {{year}}.",
       "back": "Rheoli'ch rhwymedigaeth ailgylchu"
+    }
+  },
+  "materials": {
+    "aluminium": "Alwminiwm",
+    "fibre": "Deunydd cyfansawdd sy'n seiliedig ar ffibr",
+    "glass": "Gwydr",
+    "glassOther": "Gwydr arall",
+    "glassRemelt": "Gwydr aildoddi",
+    "glassRemaining": "Gweddill y gwydr",
+    "paperOrBoard": "Papur neu fwrdd",
+    "paperBoardOrFibre": "Papur, bwrdd neu ddeunydd cyfansawdd sy'n seiliedig ar ffeibrau",
+    "plastic": "Plastig",
+    "steel": "Dur",
+    "wood": "Pren",
+    "ariaLabels": {
+      "aluminium": "Tudalen rhwymedigaeth ailgylchu alwminiwm",
+      "glass": "Tudalen rhwymedigaeth ailgylchu gwydr",
+      "glassRemelt": "Tudalen rhwymedigaeth ailgylchu gwydr aildoddi",
+      "remainingGlass": "Tudalen rhwymedigaeth ailgylchu gweddill y gwydr",
+      "paper": "Tudalen rhwymedigaeth ailgylchu papur, bwrdd neu ddeunydd cyfansawdd sy'n seiliedig ar ffeibrau",
+      "plastic": "Tudalen rhwymedigaeth ailgylchu plastig",
+      "steel": "Tudalen rhwymedigaeth ailgylchu dur",
+      "wood": "Tudalen rhwymedigaeth ailgylchu pren"
     }
   }
 }

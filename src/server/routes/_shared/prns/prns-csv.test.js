@@ -122,11 +122,6 @@ describe('buildPrnsCsv', () => {
       expect(rowOf({ material: 'Slate' })[9]).toBe('Slate')
     })
 
-    test('writes the Glass materials in the service wording', () => {
-      expect(rowOf({ material: 'Glass' })[9]).toBe('Glass Other')
-      expect(rowOf({ material: 'GlassRemelt' })[9]).toBe('Glass Re-melt')
-    })
-
     test('leaves the issue date empty when there is none', () => {
       expect(rowOf({ issuedAt: null })[6]).toBe('')
     })
@@ -258,4 +253,56 @@ describe('buildPrnsCsv', () => {
       expect(lines[1]).toContain(',not accepted,not cancelled,not provided')
     })
   })
+})
+
+describe('the material column', () => {
+  const BEFORE_FIBRE_LAUNCH = '2026-04-12T23:59:59Z'
+  const AT_FIBRE_LAUNCH = '2026-04-13T00:00:00Z'
+
+  // The material column alone, unquoted.
+  const materialOf = (locale, overrides) =>
+    buildPrnsCsv([buildPrn(overrides)], locale, ['material'])
+      .split('\r\n')[1]
+      .replace(/^"(.*)"$/, '$1')
+
+  test.each([
+    ['Aluminium', 'Aluminium', 'Alwminiwm'],
+    [
+      'Fibre',
+      'Fibre-based composite material',
+      "Deunydd cyfansawdd sy'n seiliedig ar ffibr"
+    ],
+    ['Glass', 'Glass other', 'Gwydr arall'],
+    ['GlassRemelt', 'Glass re-melt', 'Gwydr aildoddi'],
+    ['Plastic', 'Plastic', 'Plastig'],
+    ['Steel', 'Steel', 'Dur'],
+    ['Wood', 'Wood', 'Pren']
+  ])('names %s as the PRNs list does', (material, english, welsh) => {
+    expect(materialOf('en', { material })).toBe(english)
+    expect(materialOf('cy', { material })).toBe(welsh)
+  })
+
+  test.each([
+    ['the second before the fibre launch', BEFORE_FIBRE_LAUNCH],
+    ['an unknown date', null]
+  ])('names paper issued at %s as including fibre', (_label, issuedAt) => {
+    expect(materialOf('en', { material: 'Paper', issuedAt })).toBe(
+      'Paper, board or fibre-based composite material'
+    )
+    expect(materialOf('cy', { material: 'Paper', issuedAt })).toBe(
+      "Papur, bwrdd neu ddeunydd cyfansawdd sy'n seiliedig ar ffeibrau"
+    )
+  })
+
+  test.each([AT_FIBRE_LAUNCH, '2026-11-19T10:00:00+00:00'])(
+    'names paper issued at %s as paper or board',
+    (issuedAt) => {
+      expect(materialOf('en', { material: 'Paper', issuedAt })).toBe(
+        'Paper or board'
+      )
+      expect(materialOf('cy', { material: 'Paper', issuedAt })).toBe(
+        'Papur neu fwrdd'
+      )
+    }
+  )
 })

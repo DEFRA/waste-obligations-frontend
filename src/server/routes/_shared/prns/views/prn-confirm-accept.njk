@@ -12,7 +12,7 @@
      param or the current year), so year-less wording is used instead. #}
   {% set hasYear = obligationYear is defined and obligationYear %}
   {% set isSingleTonne = prn.tonnage == 1 %}
-  {% set material = prn.material and (prn.material | lower) %}
+  {% set material = materialName and (materialName | lower) %}
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
       {% if hasYear %}

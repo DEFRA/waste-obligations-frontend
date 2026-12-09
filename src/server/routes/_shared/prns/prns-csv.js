@@ -1,5 +1,6 @@
 import { formatDate } from '#/config/nunjucks/filters/format-date.js'
 import { translate } from '#/server/common/helpers/i18n/translate.js'
+import { noteMaterialName } from '#/server/routes/_shared/prns/prn-material-names.js'
 import { PRN_STATUS } from '#/server/services/schemas/waste-obligations.schemas.js'
 
 const CSV_DATE_FORMAT = 'dd/MM/yyyy'
@@ -11,17 +12,6 @@ const STATUS_KEYS = Object.freeze({
   [PRN_STATUS.ACCEPTED]: 'accepted',
   [PRN_STATUS.REJECTED]: 'rejected',
   [PRN_STATUS.CANCELLED]: 'cancelled'
-})
-
-const MATERIAL_KEYS = Object.freeze({
-  Aluminium: 'aluminium',
-  Glass: 'glassOther',
-  GlassRemelt: 'glassRemelt',
-  Paper: 'paper',
-  Fibre: 'fibre',
-  Plastic: 'plastic',
-  Steel: 'steel',
-  Wood: 'wood'
 })
 
 export const ALL_COLUMNS = Object.freeze([
@@ -71,14 +61,14 @@ export function csvCell(value) {
   return NEEDS_QUOTING.test(text) ? `"${text.replaceAll('"', '""')}"` : text
 }
 
-function materialName(locale, material) {
-  if (!material) {
+// The note's own material, named as the PRNs list names it (by its issue date
+// for paper). A material with no name is written as it was sent.
+function materialName(locale, prn) {
+  if (!prn.material) {
     return ''
   }
 
-  const key = MATERIAL_KEYS[material]
-
-  return key ? translate(locale, `prns.list.material.${key}`) : material
+  return noteMaterialName(locale, prn) ?? prn.material
 }
 
 function csvDate(value) {
@@ -110,7 +100,7 @@ function cellGetters(prn, locale) {
     dateIssued: () => csvDate(prn.issuedAt),
     decemberWaste: () => t(prn.decemberWaste ? 'yes' : 'no'),
     obligationYear: () => prn.obligationYear,
-    material: () => materialName(locale, prn.material),
+    material: () => materialName(locale, prn),
     recyclingProcess: () => prn.recyclingProcess,
     tonnes: () => prn.tonnage ?? 0,
     dateAccepted: () =>

@@ -7,7 +7,7 @@
     {
       "translationKey": "prns.checkSelection.pageHeading",
       "parentKey": "producer-prns-check-selection",
-      "section": "Check selection page for producer, reached by selecting PRNs/PERNs on the list page and choosing 'Accept selected PRNs and PERNs'. Lists the selected PRNs/PERNs in one table per material with a total tonnage row, and lets the user remove any from the selection. Material table headings come from prns.checkSelection.material, with paper and fibre-based composite PRNs sharing the paper table. Accept submits every selected PRN/PERN.",
+      "section": "Check selection page for producer, reached by selecting PRNs/PERNs on the list page and choosing 'Accept selected PRNs and PERNs'. Lists the selected PRNs/PERNs in one table per material with a total tonnage row, and lets the user remove any from the selection. Material table headings come from materials, with paper and fibre-based composite PRNs sharing the paper table. Accept submits every selected PRN/PERN.",
       "english": "Check your selection before accepting",
       "welsh": "",
       "figmaUrl": "https://www.figma.com/design/T6jnQSPgRrAAYGSykX5Fca/Multi-year-and-Dec-Waste?node-id=1915-113674&t=cq3wYKAh6mSYJFyA-0"
@@ -15,7 +15,7 @@
     {
       "translationKey": "prns.checkSelection.total",
       "parentKey": "producer-prns-check-selection",
-      "section": "Check selection page for producer, reached by selecting PRNs/PERNs on the list page and choosing 'Accept selected PRNs and PERNs'. Lists the selected PRNs/PERNs in one table per material with a total tonnage row, and lets the user remove any from the selection. Material table headings come from prns.checkSelection.material, with paper and fibre-based composite PRNs sharing the paper table. Accept submits every selected PRN/PERN.",
+      "section": "Check selection page for producer, reached by selecting PRNs/PERNs on the list page and choosing 'Accept selected PRNs and PERNs'. Lists the selected PRNs/PERNs in one table per material with a total tonnage row, and lets the user remove any from the selection. Material table headings come from materials, with paper and fibre-based composite PRNs sharing the paper table. Accept submits every selected PRN/PERN.",
       "english": "Total",
       "welsh": "Cyfanswm",
       "figmaUrl": ""
@@ -23,7 +23,7 @@
     {
       "translationKey": "prns.checkSelection.removeFromSelection",
       "parentKey": "producer-prns-check-selection",
-      "section": "Check selection page for producer, reached by selecting PRNs/PERNs on the list page and choosing 'Accept selected PRNs and PERNs'. Lists the selected PRNs/PERNs in one table per material with a total tonnage row, and lets the user remove any from the selection. Material table headings come from prns.checkSelection.material, with paper and fibre-based composite PRNs sharing the paper table. Accept submits every selected PRN/PERN.",
+      "section": "Check selection page for producer, reached by selecting PRNs/PERNs on the list page and choosing 'Accept selected PRNs and PERNs'. Lists the selected PRNs/PERNs in one table per material with a total tonnage row, and lets the user remove any from the selection. Material table headings come from materials, with paper and fibre-based composite PRNs sharing the paper table. Accept submits every selected PRN/PERN.",
       "english": "Remove from selection",
       "welsh": "Tynnu o'r dewis",
       "figmaUrl": ""
@@ -31,7 +31,7 @@
     {
       "translationKey": "prns.checkSelection.acceptButton",
       "parentKey": "producer-prns-check-selection",
-      "section": "Check selection page for producer, reached by selecting PRNs/PERNs on the list page and choosing 'Accept selected PRNs and PERNs'. Lists the selected PRNs/PERNs in one table per material with a total tonnage row, and lets the user remove any from the selection. Material table headings come from prns.checkSelection.material, with paper and fibre-based composite PRNs sharing the paper table. Accept submits every selected PRN/PERN.",
+      "section": "Check selection page for producer, reached by selecting PRNs/PERNs on the list page and choosing 'Accept selected PRNs and PERNs'. Lists the selected PRNs/PERNs in one table per material with a total tonnage row, and lets the user remove any from the selection. Material table headings come from materials, with paper and fibre-based composite PRNs sharing the paper table. Accept submits every selected PRN/PERN.",
       "english": "Accept",
       "welsh": "Derbyn",
       "figmaUrl": ""
@@ -39,7 +39,7 @@
     {
       "translationKey": "prns.checkSelection.goBackButton",
       "parentKey": "producer-prns-check-selection",
-      "section": "Check selection page for producer, reached by selecting PRNs/PERNs on the list page and choosing 'Accept selected PRNs and PERNs'. Lists the selected PRNs/PERNs in one table per material with a total tonnage row, and lets the user remove any from the selection. Material table headings come from prns.checkSelection.material, with paper and fibre-based composite PRNs sharing the paper table. Accept submits every selected PRN/PERN.",
+      "section": "Check selection page for producer, reached by selecting PRNs/PERNs on the list page and choosing 'Accept selected PRNs and PERNs'. Lists the selected PRNs/PERNs in one table per material with a total tonnage row, and lets the user remove any from the selection. Material table headings come from materials, with paper and fibre-based composite PRNs sharing the paper table. Accept submits every selected PRN/PERN.",
       "english": "Go back",
       "welsh": "",
       "figmaUrl": ""
@@ -47,7 +47,7 @@
     {
       "translationKey": "prns.checkSelection.table.number",
       "parentKey": "producer-prns-check-selection",
-      "section": "Check selection page for producer, reached by selecting PRNs/PERNs on the list page and choosing 'Accept selected PRNs and PERNs'. Lists the selected PRNs/PERNs in one table per material with a total tonnage row, and lets the user remove any from the selection. Material table headings come from prns.checkSelection.material, with paper and fibre-based composite PRNs sharing the paper table. Accept submits every selected PRN/PERN.",
+      "section": "Check selection page for producer, reached by selecting PRNs/PERNs on the list page and choosing 'Accept selected PRNs and PERNs'. Lists the selected PRNs/PERNs in one table per material with a total tonnage row, and lets the user remove any from the selection. Material table headings come from materials, with paper and fibre-based composite PRNs sharing the paper table. Accept submits every selected PRN/PERN.",
       "english": "PRN or PERN number",
       "welsh": "Rhif PRN neu PERN",
       "figmaUrl": ""
@@ -55,7 +55,7 @@
     {
       "translationKey": "prns.checkSelection.table.issuedAt",
       "parentKey": "producer-prns-check-selection",
-      "section": "Check selection page for producer, reached by selecting PRNs/PERNs on the list page and choosing 'Accept selected PRNs and PERNs'. Lists the selected PRNs/PERNs in one table per material with a total tonnage row, and lets the user remove any from the selection. Material table headings come from prns.checkSelection.material, with paper and fibre-based composite PRNs sharing the paper table. Accept submits every selected PRN/PERN.",
+      "section": "Check selection page for producer, reached by selecting PRNs/PERNs on the list page and choosing 'Accept selected PRNs and PERNs'. Lists the selected PRNs/PERNs in one table per material with a total tonnage row, and lets the user remove any from the selection. Material table headings come from materials, with paper and fibre-based composite PRNs sharing the paper table. Accept submits every selected PRN/PERN.",
       "english": "Date issued",
       "welsh": "Dyddiad rhoi",
       "figmaUrl": ""
@@ -63,7 +63,7 @@
     {
       "translationKey": "prns.checkSelection.table.issuer",
       "parentKey": "producer-prns-check-selection",
-      "section": "Check selection page for producer, reached by selecting PRNs/PERNs on the list page and choosing 'Accept selected PRNs and PERNs'. Lists the selected PRNs/PERNs in one table per material with a total tonnage row, and lets the user remove any from the selection. Material table headings come from prns.checkSelection.material, with paper and fibre-based composite PRNs sharing the paper table. Accept submits every selected PRN/PERN.",
+      "section": "Check selection page for producer, reached by selecting PRNs/PERNs on the list page and choosing 'Accept selected PRNs and PERNs'. Lists the selected PRNs/PERNs in one table per material with a total tonnage row, and lets the user remove any from the selection. Material table headings come from materials, with paper and fibre-based composite PRNs sharing the paper table. Accept submits every selected PRN/PERN.",
       "english": "Issued by",
       "welsh": "Wedi'u rhoi gan",
       "figmaUrl": ""
@@ -71,7 +71,7 @@
     {
       "translationKey": "prns.checkSelection.table.tonnage",
       "parentKey": "producer-prns-check-selection",
-      "section": "Check selection page for producer, reached by selecting PRNs/PERNs on the list page and choosing 'Accept selected PRNs and PERNs'. Lists the selected PRNs/PERNs in one table per material with a total tonnage row, and lets the user remove any from the selection. Material table headings come from prns.checkSelection.material, with paper and fibre-based composite PRNs sharing the paper table. Accept submits every selected PRN/PERN.",
+      "section": "Check selection page for producer, reached by selecting PRNs/PERNs on the list page and choosing 'Accept selected PRNs and PERNs'. Lists the selected PRNs/PERNs in one table per material with a total tonnage row, and lets the user remove any from the selection. Material table headings come from materials, with paper and fibre-based composite PRNs sharing the paper table. Accept submits every selected PRN/PERN.",
       "english": "Tonnage",
       "welsh": "Tunelli",
       "figmaUrl": ""
@@ -79,65 +79,9 @@
     {
       "translationKey": "prns.checkSelection.table.action",
       "parentKey": "producer-prns-check-selection",
-      "section": "Check selection page for producer, reached by selecting PRNs/PERNs on the list page and choosing 'Accept selected PRNs and PERNs'. Lists the selected PRNs/PERNs in one table per material with a total tonnage row, and lets the user remove any from the selection. Material table headings come from prns.checkSelection.material, with paper and fibre-based composite PRNs sharing the paper table. Accept submits every selected PRN/PERN.",
+      "section": "Check selection page for producer, reached by selecting PRNs/PERNs on the list page and choosing 'Accept selected PRNs and PERNs'. Lists the selected PRNs/PERNs in one table per material with a total tonnage row, and lets the user remove any from the selection. Material table headings come from materials, with paper and fibre-based composite PRNs sharing the paper table. Accept submits every selected PRN/PERN.",
       "english": "Action",
       "welsh": "Camau",
-      "figmaUrl": ""
-    },
-    {
-      "translationKey": "prns.checkSelection.material.paper",
-      "parentKey": "producer-prns-check-selection",
-      "section": "Check selection page for producer, reached by selecting PRNs/PERNs on the list page and choosing 'Accept selected PRNs and PERNs'. Lists the selected PRNs/PERNs in one table per material with a total tonnage row, and lets the user remove any from the selection. Material table headings come from prns.checkSelection.material, with paper and fibre-based composite PRNs sharing the paper table. Accept submits every selected PRN/PERN.",
-      "english": "Paper, board or fibre-based composite material",
-      "welsh": "Papur, bwrdd neu ddeunydd cyfansawdd sy'n seiliedig ar ffeibrau",
-      "figmaUrl": ""
-    },
-    {
-      "translationKey": "prns.checkSelection.material.plastic",
-      "parentKey": "producer-prns-check-selection",
-      "section": "Check selection page for producer, reached by selecting PRNs/PERNs on the list page and choosing 'Accept selected PRNs and PERNs'. Lists the selected PRNs/PERNs in one table per material with a total tonnage row, and lets the user remove any from the selection. Material table headings come from prns.checkSelection.material, with paper and fibre-based composite PRNs sharing the paper table. Accept submits every selected PRN/PERN.",
-      "english": "Plastic",
-      "welsh": "Plastig",
-      "figmaUrl": ""
-    },
-    {
-      "translationKey": "prns.checkSelection.material.wood",
-      "parentKey": "producer-prns-check-selection",
-      "section": "Check selection page for producer, reached by selecting PRNs/PERNs on the list page and choosing 'Accept selected PRNs and PERNs'. Lists the selected PRNs/PERNs in one table per material with a total tonnage row, and lets the user remove any from the selection. Material table headings come from prns.checkSelection.material, with paper and fibre-based composite PRNs sharing the paper table. Accept submits every selected PRN/PERN.",
-      "english": "Wood",
-      "welsh": "Pren",
-      "figmaUrl": ""
-    },
-    {
-      "translationKey": "prns.checkSelection.material.steel",
-      "parentKey": "producer-prns-check-selection",
-      "section": "Check selection page for producer, reached by selecting PRNs/PERNs on the list page and choosing 'Accept selected PRNs and PERNs'. Lists the selected PRNs/PERNs in one table per material with a total tonnage row, and lets the user remove any from the selection. Material table headings come from prns.checkSelection.material, with paper and fibre-based composite PRNs sharing the paper table. Accept submits every selected PRN/PERN.",
-      "english": "Steel",
-      "welsh": "Dur",
-      "figmaUrl": ""
-    },
-    {
-      "translationKey": "prns.checkSelection.material.aluminium",
-      "parentKey": "producer-prns-check-selection",
-      "section": "Check selection page for producer, reached by selecting PRNs/PERNs on the list page and choosing 'Accept selected PRNs and PERNs'. Lists the selected PRNs/PERNs in one table per material with a total tonnage row, and lets the user remove any from the selection. Material table headings come from prns.checkSelection.material, with paper and fibre-based composite PRNs sharing the paper table. Accept submits every selected PRN/PERN.",
-      "english": "Aluminium",
-      "welsh": "Alwminiwm",
-      "figmaUrl": ""
-    },
-    {
-      "translationKey": "prns.checkSelection.material.glassOther",
-      "parentKey": "producer-prns-check-selection",
-      "section": "Check selection page for producer, reached by selecting PRNs/PERNs on the list page and choosing 'Accept selected PRNs and PERNs'. Lists the selected PRNs/PERNs in one table per material with a total tonnage row, and lets the user remove any from the selection. Material table headings come from prns.checkSelection.material, with paper and fibre-based composite PRNs sharing the paper table. Accept submits every selected PRN/PERN.",
-      "english": "Glass Other",
-      "welsh": "Gwydr arall",
-      "figmaUrl": ""
-    },
-    {
-      "translationKey": "prns.checkSelection.material.glassRemelt",
-      "parentKey": "producer-prns-check-selection",
-      "section": "Check selection page for producer, reached by selecting PRNs/PERNs on the list page and choosing 'Accept selected PRNs and PERNs'. Lists the selected PRNs/PERNs in one table per material with a total tonnage row, and lets the user remove any from the selection. Material table headings come from prns.checkSelection.material, with paper and fibre-based composite PRNs sharing the paper table. Accept submits every selected PRN/PERN.",
-      "english": "Glass Re-melt",
-      "welsh": "Gwydr aildoddi",
       "figmaUrl": ""
     }
   ]

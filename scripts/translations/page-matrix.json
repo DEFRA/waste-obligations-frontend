@@ -34,6 +34,14 @@
         "cookies.success"
       ]
     },
+    "materials": {
+      "fileName": "01-material-names.xlsx",
+      "route": "shared material names",
+      "template": "layouts/page.njk",
+      "figmaUrl": "",
+      "notes": "Material names shared by the PRN and PERN pages and download, and the obligations and compliance tables. Pages lower-case a name used inside a sentence. materials.ariaLabels are the screen-reader names of the material links on the obligations pages, translated by the Welsh Language Unit.",
+      "translationKeyPrefixes": ["materials"]
+    },
     "auth-signed-out": {
       "fileName": "03-auth-signed-out.xlsx",
       "route": "/signed-out",
@@ -80,7 +88,6 @@
       "figmaUrl": "https://www.figma.com/design/eG3Z7k6gmh9ZCtooRy0iBz/Certificate-Statement-of-Certification?node-id=4297-32941&t=i61f1BsSBR1bSqaq-4",
       "notes": "Check and submit certificate page",
       "translationKeyPrefixes": [
-        "compliance.components.obligationsTable.material",
         "compliance.components.obligationsTable.notAvailableYet",
         "compliance.components.obligationsTable.obligationStatus",
         "compliance.components.obligationsTable.table",
@@ -97,7 +104,6 @@
       "notes": "Certificate of compliance view page",
       "translationKeyPrefixes": [
         "compliance.certificateView.components.obligationsTable.obligationStatus",
-        "compliance.components.obligationsTable.material",
         "compliance.components.obligationsTable.table"
       ]
     },
@@ -132,7 +138,6 @@
         "The regulation 43 radios legend is legendPrefix + common.regulation43Text + legendSuffix. The shared link text is translated in 10-cso-statement-start.xlsx."
       ],
       "translationKeyPrefixes": [
-        "compliance.components.obligationsTable.material",
         "compliance.components.obligationsTable.obligationStatus",
         "compliance.components.obligationsTable.table",
         "compliance.errors",
@@ -148,7 +153,6 @@
       "figmaUrl": "https://www.figma.com/design/eG3Z7k6gmh9ZCtooRy0iBz/Certificate-Statement-of-Certification?node-id=4297-37777&t=i61f1BsSBR1bSqaq-4",
       "notes": "Statement of compliance view page",
       "translationKeyPrefixes": [
-        "compliance.components.obligationsTable.material",
         "compliance.components.obligationsTable.table",
         "compliance.statementSubmit.components.declaration",
         "compliance.statementView.components.obligationsTable.obligationStatus"
@@ -194,17 +198,9 @@
         "prns.list.sort.tonnageDescending",
         "prns.list.sort.tonnageAscending",
         "prns.list.filter.all",
-        "prns.list.filter.aluminium",
-        "prns.list.filter.glassOther",
-        "prns.list.filter.glassRemelt",
-        "prns.list.filter.paper",
-        "prns.list.filter.plastic",
-        "prns.list.filter.steel",
-        "prns.list.filter.wood",
         "prns.list.pagination.landmark",
         "prns.list.pagination.previous",
-        "prns.list.pagination.next",
-        "prns.list.material"
+        "prns.list.pagination.next"
       ]
     },
     "cso-prns-prn": {
@@ -238,17 +234,9 @@
         "prns.list.sort.tonnageDescending",
         "prns.list.sort.tonnageAscending",
         "prns.list.filter.all",
-        "prns.list.filter.aluminium",
-        "prns.list.filter.glassOther",
-        "prns.list.filter.glassRemelt",
-        "prns.list.filter.paper",
-        "prns.list.filter.plastic",
-        "prns.list.filter.steel",
-        "prns.list.filter.wood",
         "prns.list.pagination.landmark",
         "prns.list.pagination.previous",
-        "prns.list.pagination.next",
-        "prns.list.material"
+        "prns.list.pagination.next"
       ]
     },
     "obligations-home": {
@@ -283,12 +271,8 @@
       "template": "_shared/obligations/views/obligation-material",
       "localeBase": "obligations.material",
       "figmaUrl": "",
-      "notes": "How a material's recycling obligation was calculated, for producer and CSO users. The Welsh for the page title, glass sentence, regulations sentence, calculation heading, data warning, back link, Met status and screen-reader page names is the Welsh Language Unit's translation; the rest of the Welsh is still taken from the Azure Packaging pages.",
-      "translationKeyPrefixes": [
-        "obligations.material.names",
-        "obligations.material.ariaLabels",
-        "obligations.material.components"
-      ]
+      "notes": "How a material's recycling obligation was calculated, for producer and CSO users. The Welsh for the page title, glass sentence, regulations sentence, calculation heading, data warning, back link and Met status is the Welsh Language Unit's translation; the rest of the Welsh is still taken from the Azure Packaging pages.",
+      "translationKeyPrefixes": ["obligations.material.components"]
     },
     "producer-prns-prn-confirm-accept": {
       "fileName": "19-producer-prns-prn-confirm-accept.xlsx",
@@ -312,16 +296,7 @@
       "template": "_shared/prns/views/prns-check-selection",
       "localeBase": "prns.checkSelection",
       "figmaUrl": "https://www.figma.com/design/T6jnQSPgRrAAYGSykX5Fca/Multi-year-and-Dec-Waste?node-id=1915-113674&t=cq3wYKAh6mSYJFyA-0",
-      "notes": "Check selection page for producer, reached by selecting PRNs/PERNs on the list page and choosing 'Accept selected PRNs and PERNs'. Lists the selected PRNs/PERNs in one table per material with a total tonnage row, and lets the user remove any from the selection. Material table headings come from prns.checkSelection.material, with paper and fibre-based composite PRNs sharing the paper table. Accept submits every selected PRN/PERN.",
-      "translationKeyPrefixes": [
-        "prns.checkSelection.material.paper",
-        "prns.checkSelection.material.plastic",
-        "prns.checkSelection.material.wood",
-        "prns.checkSelection.material.steel",
-        "prns.checkSelection.material.aluminium",
-        "prns.checkSelection.material.glassOther",
-        "prns.checkSelection.material.glassRemelt"
-      ]
+      "notes": "Check selection page for producer, reached by selecting PRNs/PERNs on the list page and choosing 'Accept selected PRNs and PERNs'. Lists the selected PRNs/PERNs in one table per material with a total tonnage row, and lets the user remove any from the selection. Material table headings come from materials, with paper and fibre-based composite PRNs sharing the paper table. Accept submits every selected PRN/PERN."
     },
     "cso-prns-check-selection": {
       "fileName": "22-cso-prns-check-selection.xlsx",
@@ -329,16 +304,7 @@
       "template": "_shared/prns/views/prns-check-selection",
       "localeBase": "prns.checkSelection",
       "figmaUrl": "https://www.figma.com/design/T6jnQSPgRrAAYGSykX5Fca/Multi-year-and-Dec-Waste?node-id=1915-113674&t=cq3wYKAh6mSYJFyA-0",
-      "notes": "Check selection page for CSO user, reached by selecting PRNs/PERNs on the list page and choosing 'Accept selected PRNs and PERNs'. Lists the selected PRNs/PERNs in one table per material with a total tonnage row, and lets the user remove any from the selection. Material table headings come from prns.checkSelection.material, with paper and fibre-based composite PRNs sharing the paper table. Accept submits every selected PRN/PERN.",
-      "translationKeyPrefixes": [
-        "prns.checkSelection.material.paper",
-        "prns.checkSelection.material.plastic",
-        "prns.checkSelection.material.wood",
-        "prns.checkSelection.material.steel",
-        "prns.checkSelection.material.aluminium",
-        "prns.checkSelection.material.glassOther",
-        "prns.checkSelection.material.glassRemelt"
-      ]
+      "notes": "Check selection page for CSO user, reached by selecting PRNs/PERNs on the list page and choosing 'Accept selected PRNs and PERNs'. Lists the selected PRNs/PERNs in one table per material with a total tonnage row, and lets the user remove any from the selection. Material table headings come from materials, with paper and fibre-based composite PRNs sharing the paper table. Accept submits every selected PRN/PERN."
     },
     "producer-prns-accepted-selection": {
       "fileName": "23-producer-prns-accepted-selection.xlsx",
@@ -353,8 +319,7 @@
         "prns.acceptedSelection.headingOne",
         "prns.acceptedSelection.headingOneNoYear",
         "prns.acceptedSelection.tonnes",
-        "prns.acceptedSelection.tonne",
-        "compliance.components.obligationsTable.material"
+        "prns.acceptedSelection.tonne"
       ]
     },
     "cso-prns-accepted-selection": {
@@ -370,8 +335,7 @@
         "prns.acceptedSelection.headingOne",
         "prns.acceptedSelection.headingOneNoYear",
         "prns.acceptedSelection.tonnes",
-        "prns.acceptedSelection.tonne",
-        "compliance.components.obligationsTable.material"
+        "prns.acceptedSelection.tonne"
       ]
     },
     "producer-prns-prn-confirm-reject": {

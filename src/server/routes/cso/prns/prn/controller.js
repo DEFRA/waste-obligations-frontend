@@ -10,6 +10,7 @@ import {
   csoConfirmRejectPrnPath,
   csoPrnsPath
 } from '#/server/routes/_shared/prns/prns-paths.js'
+import { prnPageMaterialNames } from '#/server/routes/_shared/prns/prn-material-names.js'
 import { resolvePrnPageYears } from '#/server/routes/_shared/prns/resolve-prn-year.js'
 import { prnPageBackLink } from '#/server/routes/_shared/prns/prn-back-link.js'
 import { digitsAsWords } from '#/server/routes/_shared/prns/digits-as-words.js'
@@ -70,6 +71,7 @@ export const prnSingleController = {
       ),
       year,
       prn,
+      ...prnPageMaterialNames(locale, prn),
       isStatusEditable: isPrnStatusEditable(prn),
       canAcceptOrReject: canAcceptOrRejectPrns(request),
       isAcceptanceConfirmation,

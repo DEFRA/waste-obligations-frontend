@@ -2,13 +2,12 @@ import { config } from '#/config/config.js'
 import { now } from '#/server/common/helpers/clock.js'
 import { getComplianceYear } from '#/server/common/helpers/compliance-year.js'
 import { getLocale } from '#/server/common/helpers/i18n/get-locale.js'
-import { translate } from '#/server/common/helpers/i18n/translate.js'
 import { withForwardedPrefix } from '#/server/common/helpers/proxy/forwarded-prefix.js'
 import {
   csoObligationsHomePath,
   producerObligationsHomePath
 } from '#/server/routes/_shared/obligations/obligations-paths.js'
-import { materialI18nKey } from '#/server/routes/producer/compliance/certificate-submit/obligation-presenter.js'
+import { countsTowardsMaterialName } from './prn-material-names.js'
 import { csoPrnsPath, producerPrnsPath } from './prns-paths.js'
 import { prnsCheckSelectionRouteOptions } from './prns-route-options.js'
 import { withQuery } from '#/server/common/helpers/paths.js'
@@ -22,19 +21,6 @@ import { groupPrnsByMaterial } from './view-models/group-prns-by-material.js'
 import { formatTonnage } from './view-models/prn-row-fields.js'
 
 const ACCEPTED_SELECTION_VIEW = '_shared/prns/views/prns-accepted-selection'
-
-// The material's name from the obligations table component
-// (compliance.components.obligationsTable.material), using the same mapping
-// as the obligations pages. Keyed by the grouped material (paper and fibre are
-// grouped as 'Paper'). No page base: resolve straight to the shared
-// obligations table keys. Undefined for a missing or unrecognised material, so
-// the tile leaves the material out rather than showing 'not provided' or a raw
-// API value.
-function materialLabel(locale, material) {
-  const key = materialI18nKey(locale, null, material)
-
-  return key ? translate(locale, key) : undefined
-}
 
 // The year the PRNs were accepted into, from the PRNs themselves, so the page
 // shows it even when the list was opened without ?year. If they don't agree on
@@ -107,7 +93,9 @@ export function buildPrnsAcceptedSelectionRoute({
         count: prns.length,
         materials: groupPrnsByMaterial(prns, locale).map((group) => ({
           material: group.material,
-          label: materialLabel(locale, group.material),
+          // Undefined for a missing or unrecognised material, so the tile
+          // leaves it out rather than showing a raw API value.
+          label: countsTowardsMaterialName(locale, group.material),
           totalTonnage: group.totalTonnage,
           totalTonnageText: formatTonnage(group.totalTonnage)
         })),

@@ -1,5 +1,6 @@
 import { translate } from '#/server/common/helpers/i18n/translate.js'
 import { withForwardedPrefix } from '#/server/common/helpers/proxy/forwarded-prefix.js'
+import { countsTowardsMaterialName } from '#/server/routes/_shared/prns/prn-material-names.js'
 import {
   csoPrnsPath,
   producerPrnsPath
@@ -22,46 +23,28 @@ export const PRN_SORT_OPTIONS = Object.freeze([
  * Material filter options in display order. The empty value means "all
  * materials" and is the default; other values are API material names.
  */
-export const PRN_MATERIAL_FILTER_OPTIONS = Object.freeze([
-  { value: '', key: 'all' },
-  { value: 'Aluminium', key: 'aluminium' },
-  { value: 'Glass', key: 'glassOther' },
-  { value: 'GlassRemelt', key: 'glassRemelt' },
-  { value: 'Paper', key: 'paper' },
-  { value: 'Plastic', key: 'plastic' },
-  { value: 'Steel', key: 'steel' },
-  { value: 'Wood', key: 'wood' }
-])
+export const PRN_MATERIAL_FILTER_OPTIONS = Object.freeze(
+  [
+    '',
+    'Aluminium',
+    'Glass',
+    'GlassRemelt',
+    'Paper',
+    'Plastic',
+    'Steel',
+    'Wood'
+  ].map((value) => Object.freeze({ value }))
+)
 
-/**
- * The `prns.list.filter.<key>` label for an API material name (e.g. 'Glass'
- * is "Glass other", 'GlassRemelt' is "Glass re-melt"), so every PRNs page
- * names a material as the material filter does.
- *
- * @param {string} locale
- * @param {string} [material]
- * @returns {string|undefined} undefined for a material the filter has no
- *   option for
- */
-export function prnMaterialLabel(locale, material) {
-  const option = PRN_MATERIAL_FILTER_OPTIONS.find(
-    ({ value }) => value && value === material
-  )
-
-  return option
-    ? translate(locale, `prns.list.filter.${option.key}`)
-    : undefined
-}
-
-function buildOptions({ options, selected, locale, labelPrefix }) {
+function buildOptions({ options, selected, label }) {
   const selectedValue = options.some((option) => option.value === selected)
     ? selected
     : options[0].value
 
-  return options.map(({ value, key }) => ({
-    value,
-    text: translate(locale, `${labelPrefix}.${key}`),
-    selected: value === selectedValue
+  return options.map((option) => ({
+    value: option.value,
+    text: label(option),
+    selected: option.value === selectedValue
   }))
 }
 
@@ -98,14 +81,15 @@ export function buildPrnsSortFilter({
     sortOptions: buildOptions({
       options: PRN_SORT_OPTIONS,
       selected: sort,
-      locale,
-      labelPrefix: 'prns.list.sort'
+      label: ({ key }) => translate(locale, `prns.list.sort.${key}`)
     }),
     filterOptions: buildOptions({
       options: PRN_MATERIAL_FILTER_OPTIONS,
       selected: material,
-      locale,
-      labelPrefix: 'prns.list.filter'
+      label: ({ value }) =>
+        value
+          ? countsTowardsMaterialName(locale, value)
+          : translate(locale, 'prns.list.filter.all')
     })
   }
 }
