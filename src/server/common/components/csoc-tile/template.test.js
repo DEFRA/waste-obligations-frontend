@@ -30,7 +30,7 @@ describe('CSoC tile component', () => {
   })
 
   test('Should render the paragraph prefix with the deadline in bold', () => {
-    const $paragraph = $tile('p.govuk-body')
+    const $paragraph = $tile('p.govuk-body').first()
 
     expect($paragraph.text().replace(/\s+/g, ' ').trim()).toBe(
       'You must submit your statement of compliance by 31 May 2027'
@@ -44,6 +44,10 @@ describe('CSoC tile component', () => {
     expect($button.hasClass('govuk-button--secondary')).toBe(true)
     expect($button.text().trim()).toBe('Submit your statement')
     expect($button.attr('href')).toBe('/producer/compliance/submit')
+  })
+
+  test('Should wrap the button in a body paragraph', () => {
+    expect($tile('p.govuk-body > a.govuk-button--secondary')).toHaveLength(1)
   })
 
   describe('showButton', () => {
@@ -160,6 +164,7 @@ describe('CSoC tile component', () => {
       const $link = $submitted('a.govuk-link')
 
       expect($link).toHaveLength(1)
+      expect($link.parent().is('p.govuk-body')).toBe(true)
       expect($link.text().trim()).toBe('View your statement')
       expect($link.attr('href')).toBe(
         '/cso/scheme-1/compliance/statement/statement-1'
@@ -236,7 +241,7 @@ describe('CSoC tile component', () => {
         'Resubmit your certificate of compliance'
       )
       expect(
-        $cancelled('p.govuk-body').text().replace(/\s+/g, ' ').trim()
+        $cancelled('p.govuk-body').first().text().replace(/\s+/g, ' ').trim()
       ).toBe(
         'The Environment Agency cancelled your 2026 certificate of compliance.'
       )
@@ -271,19 +276,19 @@ describe('CSoC tile component', () => {
     const cases = [
       {
         type: 'submit',
-        paragraphs: 1,
+        paragraphs: 2,
         buttons: 1,
         links: 0
       },
       {
         type: 'submitted',
-        paragraphs: 1,
+        paragraphs: 2,
         buttons: 0,
         links: 1
       },
       {
         type: 'cancelled',
-        paragraphs: 1,
+        paragraphs: 2,
         buttons: 1,
         links: 0
       },
