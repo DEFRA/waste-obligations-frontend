@@ -15,21 +15,39 @@ const MATERIAL_KEYS = new Map([
 
 const PAPER_AND_FIBRE_KEY = 'paperBoardOrFibre'
 
-// Fibre-based composite counts towards paper, whatever variant name the API
-// returns for either.
-const PAPER_MATERIAL_PATTERN = /^(paper|fibre|fiber)/i
+const PAPER_VARIANT_PATTERN = /^paper/i
+const FIBRE_VARIANT_PATTERN = /^(fibre|fiber)/i
 
 function materialName(locale, key) {
   return key ? translate(locale, `materials.${key}`) : undefined
 }
 
 /**
+ * A material's API name with any variant spelling or case of paper and fibre
+ * put right ('paper' and 'PAPER' are 'Paper', 'fiber' is 'Fibre'). Every other
+ * material is returned as it is. Used for naming and grouping alike so the two
+ * agree on what a note's material is.
+ *
+ * @param {string} [material]
+ */
+export function canonicalMaterial(material) {
+  if (PAPER_VARIANT_PATTERN.test(material)) {
+    return 'Paper'
+  }
+
+  return FIBRE_VARIANT_PATTERN.test(material) ? 'Fibre' : material
+}
+
+/**
  * The material a PRN/PERN's material counts towards, as an API material name.
+ * Fibre-based composite counts towards paper.
  *
  * @param {string} material
  */
 export function countsTowardsMaterial(material) {
-  return PAPER_MATERIAL_PATTERN.test(material) ? 'Paper' : material
+  const canonical = canonicalMaterial(material)
+
+  return canonical === 'Fibre' ? 'Paper' : canonical
 }
 
 /**
@@ -43,12 +61,13 @@ export function countsTowardsMaterial(material) {
  */
 export function noteMaterialName(locale, { material, issuedAt }) {
   const issuedSinceFibreLaunch = new Date(issuedAt) >= FIBRE_LAUNCH_DATE
+  const canonical = canonicalMaterial(material)
 
   return materialName(
     locale,
-    material === 'Paper' && !issuedSinceFibreLaunch
+    canonical === 'Paper' && !issuedSinceFibreLaunch
       ? PAPER_AND_FIBRE_KEY
-      : MATERIAL_KEYS.get(material)
+      : MATERIAL_KEYS.get(canonical)
   )
 }
 

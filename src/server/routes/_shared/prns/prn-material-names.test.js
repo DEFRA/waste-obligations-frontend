@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
 
 import {
+  canonicalMaterial,
   countsTowardsMaterial,
   countsTowardsMaterialName,
   noteMaterialName
@@ -12,6 +13,23 @@ const LONG_PAPER_CY =
 
 const BEFORE_FIBRE_LAUNCH = '2026-04-12T23:59:59Z'
 const AT_FIBRE_LAUNCH = '2026-04-13T00:00:00Z'
+
+describe('canonicalMaterial', () => {
+  test.each([
+    ['Paper', 'Paper'],
+    ['paper', 'Paper'],
+    ['PAPER', 'Paper'],
+    ['Fibre', 'Fibre'],
+    ['fibre', 'Fibre'],
+    ['Fiber', 'Fibre'],
+    ['Plastic', 'Plastic'],
+    ['plastic', 'plastic'],
+    ['', ''],
+    [undefined, undefined]
+  ])('reads %s as %s', (material, expected) => {
+    expect(canonicalMaterial(material)).toBe(expected)
+  })
+})
 
 describe('noteMaterialName', () => {
   test.each([
@@ -53,6 +71,29 @@ describe('noteMaterialName', () => {
     }
   )
 
+  test.each(['paper', 'PAPER'])(
+    'names a variant %s as paper, by when it was issued',
+    (material) => {
+      expect(
+        noteMaterialName('en', { material, issuedAt: BEFORE_FIBRE_LAUNCH })
+      ).toBe(LONG_PAPER)
+      expect(
+        noteMaterialName('en', { material, issuedAt: AT_FIBRE_LAUNCH })
+      ).toBe('Paper or board')
+    }
+  )
+
+  test.each(['fibre', 'Fiber'])(
+    'names a variant %s as fibre-based composite whenever it was issued',
+    (material) => {
+      for (const issuedAt of [BEFORE_FIBRE_LAUNCH, AT_FIBRE_LAUNCH]) {
+        expect(noteMaterialName('en', { material, issuedAt })).toBe(
+          'Fibre-based composite material'
+        )
+      }
+    }
+  )
+
   test.each(['Copper', 'toString', '', undefined])(
     'has no name for %s',
     (material) => {
@@ -62,7 +103,7 @@ describe('noteMaterialName', () => {
 })
 
 describe('countsTowardsMaterialName', () => {
-  test.each(['Paper', 'Fibre'])(
+  test.each(['Paper', 'Fibre', 'paper', 'Fiber'])(
     'groups %s with paper and fibre',
     (material) => {
       expect(countsTowardsMaterial(material)).toBe('Paper')
