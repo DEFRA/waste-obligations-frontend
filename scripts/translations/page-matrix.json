@@ -39,7 +39,7 @@
       "route": "shared material names",
       "template": "layouts/page.njk",
       "figmaUrl": "",
-      "notes": "Material names shared by the PRN and PERN pages and download, and the obligations and compliance tables. Pages lower-case a name used inside a sentence. materials.ariaLabels are the screen-reader names of the material links on the obligations pages, translated by the Welsh Language Unit. materials.complianceObligationsTable names rows of the Manage obligations and compliance tables; materials.obligationsTable names rows of the material calculation table.",
+      "notes": "Material names shared by the PRN and PERN pages and download, and the obligations and compliance tables. Pages lower-case a name used inside a sentence. materials.ariaLabels are the screen-reader names of the material links on the obligations pages, translated by the Welsh Language Unit.",
       "translationKeyPrefixes": ["materials"]
     },
     "auth-signed-out": {

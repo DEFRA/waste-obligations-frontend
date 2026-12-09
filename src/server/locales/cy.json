@@ -818,6 +818,7 @@
     "glass": "Gwydr",
     "glassOther": "Gwydr arall",
     "glassRemelt": "Gwydr aildoddi",
+    "glassRemaining": "Gweddill y gwydr",
     "paperOrBoard": "Papur neu fwrdd",
     "paperBoardOrFibre": "Papur, bwrdd neu ddeunydd cyfansawdd sy'n seiliedig ar ffeibrau",
     "plastic": "Plastig",
@@ -832,14 +833,6 @@
       "plastic": "Tudalen rhwymedigaeth ailgylchu plastig",
       "steel": "Tudalen rhwymedigaeth ailgylchu dur",
       "wood": "Tudalen rhwymedigaeth ailgylchu pren"
-    },
-    "obligationsTable": {
-      "glassRemaining": "Gweddill y gwydr",
-      "paperComposite": "Papur, bwrdd neu ddeunydd cyfansawdd sy'n seiliedig ar ffeibrau"
-    },
-    "complianceObligationsTable": {
-      "paperComposite": "Papur, cardfwrdd neu ddeunydd cyfansawdd ffeibr",
-      "glassRemaining": "Gwydr sy’n weddill"
     }
   }
 }

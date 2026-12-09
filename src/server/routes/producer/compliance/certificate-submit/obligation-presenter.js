@@ -10,14 +10,8 @@ const SHARED_MATERIAL_KEYS = {
   GlassRemelt: 'materials.glassRemelt'
 }
 
-// The tables' own wording. The material calculation page's table is worded apart
-// from the rest.
-const TABLE_NAMES_KEY = 'materials.complianceObligationsTable'
-const TABLE_NAMES_KEY_BY_PAGE = {
-  'obligations.material': 'materials.obligationsTable'
-}
-const PAPER_KEY_SUFFIX = 'paperComposite'
-const GLASS_REMAINING_KEY_SUFFIX = 'glassRemaining'
+const PAPER_KEY = 'materials.paperBoardOrFibre'
+const GLASS_REMAINING_KEY = 'materials.glassRemaining'
 const TOTALS_KEY_SUFFIX = 'table.totalsRow'
 
 const STATUS_VARIANT = {
@@ -41,12 +35,6 @@ function obligationsTableKey(locale, pageLocaleBase, key) {
   )
 }
 
-function tableMaterialKey(pageLocaleBase, keySuffix) {
-  const base = TABLE_NAMES_KEY_BY_PAGE[pageLocaleBase] ?? TABLE_NAMES_KEY
-
-  return `${base}.${keySuffix}`
-}
-
 /**
  * The locale key naming a material in the obligations table, or undefined for a
  * material the table has no name for. Non-remelt glass ('Glass') is named
@@ -58,11 +46,11 @@ function tableMaterialKey(pageLocaleBase, keySuffix) {
  */
 export function materialI18nKey(pageLocaleBase, material) {
   if (material === 'Glass') {
-    return tableMaterialKey(pageLocaleBase, GLASS_REMAINING_KEY_SUFFIX)
+    return GLASS_REMAINING_KEY
   }
 
   if (material === 'Paper') {
-    return tableMaterialKey(pageLocaleBase, PAPER_KEY_SUFFIX)
+    return PAPER_KEY
   }
 
   return SHARED_MATERIAL_KEYS[material]

@@ -822,6 +822,7 @@
     "glass": "Glass",
     "glassOther": "Glass other",
     "glassRemelt": "Glass re-melt",
+    "glassRemaining": "Remaining glass",
     "paperOrBoard": "Paper or board",
     "paperBoardOrFibre": "Paper, board or fibre-based composite material",
     "plastic": "Plastic",
@@ -836,14 +837,6 @@
       "plastic": "Plastic recycling obligation page",
       "steel": "Steel recycling obligation page",
       "wood": "Wood recycling obligation page"
-    },
-    "obligationsTable": {
-      "glassRemaining": "Remaining glass",
-      "paperComposite": "Paper, board or fibre-based composite material"
-    },
-    "complianceObligationsTable": {
-      "paperComposite": "Paper, board or fibre-based composite material",
-      "glassRemaining": "Remaining glass"
     }
   }
 }

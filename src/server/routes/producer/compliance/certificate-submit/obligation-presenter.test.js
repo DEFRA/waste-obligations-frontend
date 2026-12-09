@@ -60,11 +60,7 @@ describe('presentObligationsForCertificateSubmit', () => {
       obligationsRows.find((r) => r.materialKey?.includes('glassRemelt'))
     ).toBeUndefined()
     expect(
-      obligationsRows.find(
-        (r) =>
-          r.materialKey ===
-          'materials.complianceObligationsTable.glassRemaining'
-      )
+      obligationsRows.find((r) => r.materialKey === 'materials.glassRemaining')
     ).toBeUndefined()
 
     const aggregateGlass = obligationsRows.find(
@@ -93,9 +89,7 @@ describe('presentObligationsForCertificateSubmit', () => {
     )
     expect(glassRows).toHaveLength(3)
     expect(glassRows[0].materialKey).toBe('materials.glassRemelt')
-    expect(glassRows[1].materialKey).toBe(
-      'materials.complianceObligationsTable.glassRemaining'
-    )
+    expect(glassRows[1].materialKey).toBe('materials.glassRemaining')
   })
 
   test('sorts all main-table materials alphabetically by material name', () => {
