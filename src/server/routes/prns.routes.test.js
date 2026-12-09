@@ -1417,26 +1417,60 @@ describe('prn routes', () => {
   })
 
   describe('PRN detail year of issue', () => {
-    test('shows the year the PRN was issued for, separate from the year it was accepted into', async () => {
-      getPrnMock.mockResolvedValue(
-        buildPrn({
-          status: 'Accepted',
-          decemberWaste: true,
-          accreditationYear: 2026,
-          obligationYear: 2027
-        })
-      )
-
-      const { result, statusCode } = await injectAuthed(
+    const getPage = async (prn, query = '') => {
+      getPrnMock.mockResolvedValue(prn)
+      return injectAuthed(
         server,
         {
           method: 'GET',
-          url: `/producer/${organisationId}/prns/${prnId}?year=2027`
+          url: `/producer/${organisationId}/prns/${prnId}${query}`
         },
         authHeaders
       )
+    }
 
-      expect(statusCode).toBe(statusCodes.ok)
+    test.each([
+      [
+        'January issue under the previous year accreditation',
+        '2026-01-15',
+        2025,
+        '2026'
+      ],
+      [
+        'March issue under the previous year accreditation',
+        '2025-03-01',
+        2024,
+        '2025'
+      ],
+      ['first day of the year', '2026-01-01', 2025, '2026'],
+      ['last day of the year', '2025-12-31', 2026, '2025']
+    ])(
+      'shows the year of the date issued: %s',
+      async (_, issuedAt, accreditationYear, expected) => {
+        const { result, statusCode } = await getPage(
+          buildPrn({ issuedAt, accreditationYear, obligationYear: 2026 }),
+          '?year=2026'
+        )
+
+        expect(statusCode).toBe(statusCodes.ok)
+        expect(result).toEqual(
+          expect.stringContaining(`Year of issue: <strong>${expected}</strong>`)
+        )
+      }
+    )
+
+    test('shows the year of the date issued on an accepted note, apart from the year it was accepted into', async () => {
+      const { result } = await getPage(
+        buildPrn({
+          status: 'Accepted',
+          decemberWaste: true,
+          issuedAt: '2026-01-15',
+          accreditationYear: 2025,
+          obligationYear: 2027
+        }),
+        '?year=2027'
+      )
+
       expect(result).toEqual(
         expect.stringContaining('Year of issue: <strong>2026</strong>')
       )
@@ -1445,16 +1479,14 @@ describe('prn routes', () => {
       )
     })
 
-    test('falls back to the obligation year when the PRN has no accreditation year', async () => {
-      getPrnMock.mockResolvedValue(buildPrn({ obligationYear: 2026 }))
-
-      const { result } = await injectAuthed(
-        server,
-        {
-          method: 'GET',
-          url: `/producer/${organisationId}/prns/${prnId}?year=2026`
-        },
-        authHeaders
+    test('falls back to the obligation year when the PRN has no date issued', async () => {
+      const { result } = await getPage(
+        buildPrn({
+          issuedAt: undefined,
+          accreditationYear: 2025,
+          obligationYear: 2026
+        }),
+        '?year=2026'
       )
 
       expect(result).toEqual(
