@@ -40,11 +40,10 @@ function obligationsTableKey(locale, pageLocaleBase, key) {
  * material the table has no name for. Non-remelt glass ('Glass') is named
  * "Remaining glass".
  *
- * @param {string|null} pageLocaleBase
  * @param {string} material
  * @returns {string|undefined}
  */
-export function materialI18nKey(pageLocaleBase, material) {
+export function materialI18nKey(material) {
   if (material === 'Glass') {
     return GLASS_REMAINING_KEY
   }
@@ -157,7 +156,7 @@ function toRow(obligation, locale, pageLocaleBase) {
 
   return {
     material,
-    materialKey: materialI18nKey(pageLocaleBase, material),
+    materialKey: materialI18nKey(material),
     obligationToMeet: nullableTonnage(tonnages?.obligated, status),
     awaitingAcceptance: Number(tonnages?.awaitingAcceptance ?? 0),
     accepted: Number(tonnages?.accepted ?? 0),
@@ -178,7 +177,7 @@ function glassRow(obligations, material, locale, pageLocaleBase) {
 
   return {
     material,
-    materialKey: materialI18nKey(pageLocaleBase, material),
+    materialKey: materialI18nKey(material),
     ...zeroTotals(),
     status: 'Met',
     tag: statusTag(locale, pageLocaleBase, 'Met')
