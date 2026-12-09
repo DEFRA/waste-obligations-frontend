@@ -114,7 +114,7 @@
                 <strong>{{ prn.number }}</strong>
               </div>
               <div class="govuk-heading-m">
-                  {{  p.t('year') }}: <strong>{{ prn.accreditationYear or year }}</strong>
+                  {{  p.t('year') }}: <strong>{{ (prn.issuedAt | formatDate("yyyy")) if prn.issuedAt else year }}</strong>
               </div>
               {%if prn.status == "Accepted" %}
                 <div class="govuk-heading-m">
