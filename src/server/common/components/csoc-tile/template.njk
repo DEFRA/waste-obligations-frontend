@@ -10,13 +10,11 @@
   {% endif %}
 
   {% if (params.showButton and (params.type == "submit" or params.type == "cancelled")) %}
-    <p class="govuk-body">
-      {{ govukButton({
-        text: params.buttonLabel,
-        href: params.submitPath,
-        classes: "govuk-button--secondary"
-      }) }}
-    </p>
+    {{ govukButton({
+      text: params.buttonLabel,
+      href: params.submitPath,
+      classes: "govuk-button--secondary"
+    }) }}
   {% endif %}
 
   {% if (params.showLink and params.type == "submitted") %}

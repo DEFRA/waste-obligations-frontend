@@ -30,7 +30,7 @@ describe('CSoC tile component', () => {
   })
 
   test('Should render the paragraph prefix with the deadline in bold', () => {
-    const $paragraph = $tile('p.govuk-body').first()
+    const $paragraph = $tile('p.govuk-body')
 
     expect($paragraph.text().replace(/\s+/g, ' ').trim()).toBe(
       'You must submit your statement of compliance by 31 May 2027'
@@ -44,10 +44,6 @@ describe('CSoC tile component', () => {
     expect($button.hasClass('govuk-button--secondary')).toBe(true)
     expect($button.text().trim()).toBe('Submit your statement')
     expect($button.attr('href')).toBe('/producer/compliance/submit')
-  })
-
-  test('Should wrap the button in a body paragraph', () => {
-    expect($tile('p.govuk-body > a.govuk-button--secondary')).toHaveLength(1)
   })
 
   describe('showButton', () => {
@@ -241,7 +237,7 @@ describe('CSoC tile component', () => {
         'Resubmit your certificate of compliance'
       )
       expect(
-        $cancelled('p.govuk-body').first().text().replace(/\s+/g, ' ').trim()
+        $cancelled('p.govuk-body').text().replace(/\s+/g, ' ').trim()
       ).toBe(
         'The Environment Agency cancelled your 2026 certificate of compliance.'
       )
@@ -276,7 +272,7 @@ describe('CSoC tile component', () => {
     const cases = [
       {
         type: 'submit',
-        paragraphs: 2,
+        paragraphs: 1,
         buttons: 1,
         links: 0
       },
@@ -288,7 +284,7 @@ describe('CSoC tile component', () => {
       },
       {
         type: 'cancelled',
-        paragraphs: 2,
+        paragraphs: 1,
         buttons: 1,
         links: 0
       },
