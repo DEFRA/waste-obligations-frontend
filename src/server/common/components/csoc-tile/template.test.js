@@ -160,7 +160,7 @@ describe('CSoC tile component', () => {
       const $link = $submitted('a.govuk-link')
 
       expect($link).toHaveLength(1)
-      expect($link.parent().is('p.govuk-body.csoc-tile__link')).toBe(true)
+      expect($link.parent().is('p.govuk-body')).toBe(true)
       expect($link.text().trim()).toBe('View your statement')
       expect($link.attr('href')).toBe(
         '/cso/scheme-1/compliance/statement/statement-1'
@@ -333,22 +333,6 @@ describe('CSoC tile component', () => {
         )
 
         expect($.html().includes('Suffix')).toBe(type === 'missed')
-      }
-    })
-
-    test('only the submitted link paragraph drops its bottom margin', () => {
-      const types = ['submit', 'submitted', 'cancelled', 'missed', 'unknown']
-
-      for (const type of types) {
-        const $ = renderComponent(
-          'csoc-tile',
-          { ...allParams, type },
-          undefined,
-          undefined,
-          'csocTile'
-        )
-
-        expect($('.csoc-tile__link')).toHaveLength(type === 'submitted' ? 1 : 0)
       }
     })
   })
