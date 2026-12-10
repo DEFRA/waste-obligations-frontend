@@ -52,16 +52,12 @@ export const obligationsHomeController = {
   path: '/cso/{schemeId}/obligations',
   options: {
     ...csoObligationsRouteOptions,
-    pre: csoObligationsPre(
-      middlewares.allUsers,
-      obligationsYearRule,
-      [
-        middlewares.organisation,
-        middlewares.obligationsForYear,
-        middlewares.declarations,
-        middlewares.awaitingAcceptancePrns
-      ]
-    )
+    pre: csoObligationsPre(middlewares.allUsers, obligationsYearRule, [
+      middlewares.organisation,
+      middlewares.obligationsForYear,
+      middlewares.declarations,
+      middlewares.awaitingAcceptancePrns
+    ])
   },
   handler(request, h) {
     const obligationYear = request.query.year

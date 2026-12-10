@@ -184,19 +184,22 @@ describe('obligations routes', () => {
   test.each([
     ['producer', `/producer/${unauthorisedOrganisationId}/obligations`],
     ['CSO', `/cso/${unauthorisedSchemeId}/obligations`]
-  ])('%s obligations does not load page data without access', async (_, path) => {
-    const response = await injectAuthed(
-      server,
-      { method: 'GET', url: `${path}?year=${currentYear}` },
-      authHeaders
-    )
+  ])(
+    '%s obligations does not load page data without access',
+    async (_, path) => {
+      const response = await injectAuthed(
+        server,
+        { method: 'GET', url: `${path}?year=${currentYear}` },
+        authHeaders
+      )
 
-    expect(response.statusCode).toBe(statusCodes.forbidden)
-    expect(getOrganisationMock).not.toHaveBeenCalled()
-    expect(getOrganisationObligationsMock).not.toHaveBeenCalled()
-    expect(getComplianceDeclarationsMock).not.toHaveBeenCalled()
-    expect(getOrganisationPrnsMock).not.toHaveBeenCalled()
-  })
+      expect(response.statusCode).toBe(statusCodes.forbidden)
+      expect(getOrganisationMock).not.toHaveBeenCalled()
+      expect(getOrganisationObligationsMock).not.toHaveBeenCalled()
+      expect(getComplianceDeclarationsMock).not.toHaveBeenCalled()
+      expect(getOrganisationPrnsMock).not.toHaveBeenCalled()
+    }
+  )
 
   describe('producer obligations home', () => {
     const url = `/producer/${organisationId}/obligations?year=${currentYear}`
