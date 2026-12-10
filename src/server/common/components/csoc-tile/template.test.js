@@ -160,6 +160,7 @@ describe('CSoC tile component', () => {
       const $link = $submitted('a.govuk-link')
 
       expect($link).toHaveLength(1)
+      expect($link.parent().is('p.govuk-body')).toBe(true)
       expect($link.text().trim()).toBe('View your statement')
       expect($link.attr('href')).toBe(
         '/cso/scheme-1/compliance/statement/statement-1'
@@ -277,7 +278,7 @@ describe('CSoC tile component', () => {
       },
       {
         type: 'submitted',
-        paragraphs: 1,
+        paragraphs: 2,
         buttons: 0,
         links: 1
       },

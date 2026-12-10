@@ -18,6 +18,8 @@
   {% endif %}
 
   {% if (params.showLink and params.type == "submitted") %}
-    <a class="govuk-link" href="{{params.linkPath}}">{{params.linkText}}</a>
+    <p class="govuk-body">
+      <a class="govuk-link" href="{{params.linkPath}}">{{params.linkText}}</a>
+    </p>
   {% endif %}
 </div>
