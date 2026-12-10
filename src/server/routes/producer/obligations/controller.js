@@ -55,10 +55,12 @@ export const obligationsHomeController = {
     pre: producerObligationsPre(
       middlewares.allUsers,
       obligationsYearRule,
-      middlewares.organisation,
-      middlewares.obligationsForYear,
-      middlewares.declarations,
-      middlewares.awaitingAcceptancePrns
+      [
+        middlewares.organisation,
+        middlewares.obligationsForYear,
+        middlewares.declarations,
+        middlewares.awaitingAcceptancePrns
+      ]
     )
   },
   handler(request, h) {
