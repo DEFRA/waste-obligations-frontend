@@ -136,7 +136,7 @@
       "translationKey": "prns.prn.isDecemberWaste",
       "parentKey": "producer-prns-prn",
       "section": "Single PRN/PERN detail page for producer with accept or reject submission when status is awaiting accepted.",
-      "english": "yes",
+      "english": "Yes",
       "welsh": "Ydw",
       "figmaUrl": ""
     },
@@ -144,7 +144,7 @@
       "translationKey": "prns.prn.isNotDecemberWaste",
       "parentKey": "producer-prns-prn",
       "section": "Single PRN/PERN detail page for producer with accept or reject submission when status is awaiting accepted.",
-      "english": "no",
+      "english": "No",
       "welsh": "Nac ydw",
       "figmaUrl": ""
     },
