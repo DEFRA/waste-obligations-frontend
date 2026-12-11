@@ -148,6 +148,59 @@ describe('obligations routes', () => {
     config.set('features.showPrns', previousShowPrnsFlag)
   })
 
+  test.each([
+    ['producer', `/producer/${organisationId}/obligations`],
+    ['CSO', `/cso/${schemeId}/obligations`]
+  ])('%s obligations starts all page reads in parallel', async (_, path) => {
+    let release
+    const gate = new Promise((resolve) => {
+      release = resolve
+    })
+    getOrganisationMock.mockImplementation(async () => {
+      await gate
+      return buildOrganisation()
+    })
+
+    const response = injectAuthed(
+      server,
+      { method: 'GET', url: `${path}?year=${currentYear}` },
+      authHeaders
+    )
+
+    try {
+      await vi.waitFor(() => {
+        expect(getOrganisationMock).toHaveBeenCalledOnce()
+        expect(getOrganisationObligationsMock).toHaveBeenCalledOnce()
+        expect(getComplianceDeclarationsMock).toHaveBeenCalledOnce()
+        expect(getOrganisationPrnsMock).toHaveBeenCalledOnce()
+      })
+    } finally {
+      release()
+    }
+
+    expect((await response).statusCode).toBe(statusCodes.ok)
+  })
+
+  test.each([
+    ['producer', `/producer/${unauthorisedOrganisationId}/obligations`],
+    ['CSO', `/cso/${unauthorisedSchemeId}/obligations`]
+  ])(
+    '%s obligations does not load page data without access',
+    async (_, path) => {
+      const response = await injectAuthed(
+        server,
+        { method: 'GET', url: `${path}?year=${currentYear}` },
+        authHeaders
+      )
+
+      expect(response.statusCode).toBe(statusCodes.forbidden)
+      expect(getOrganisationMock).not.toHaveBeenCalled()
+      expect(getOrganisationObligationsMock).not.toHaveBeenCalled()
+      expect(getComplianceDeclarationsMock).not.toHaveBeenCalled()
+      expect(getOrganisationPrnsMock).not.toHaveBeenCalled()
+    }
+  )
+
   describe('producer obligations home', () => {
     const url = `/producer/${organisationId}/obligations?year=${currentYear}`
 

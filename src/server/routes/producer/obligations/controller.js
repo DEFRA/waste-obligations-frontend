@@ -52,14 +52,12 @@ export const obligationsHomeController = {
   path: '/producer/{organisationId}/obligations',
   options: {
     ...producerObligationsRouteOptions,
-    pre: producerObligationsPre(
-      middlewares.allUsers,
-      obligationsYearRule,
+    pre: producerObligationsPre(middlewares.allUsers, obligationsYearRule, [
       middlewares.organisation,
       middlewares.obligationsForYear,
       middlewares.declarations,
       middlewares.awaitingAcceptancePrns
-    )
+    ])
   },
   handler(request, h) {
     const obligationYear = request.query.year
