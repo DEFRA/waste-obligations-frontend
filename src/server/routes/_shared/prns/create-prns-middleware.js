@@ -1,5 +1,7 @@
 import Boom from '@hapi/boom'
 
+import { ApiError } from '#/server/services/base/api-error.js'
+import { statusCodes } from '#/server/common/constants/status-codes.js'
 import { logApplicationError } from '#/server/common/helpers/logging/application-error.js'
 import { loadAwaitingAcceptancePrns } from './load-awaiting-acceptance-prns.js'
 
@@ -23,6 +25,12 @@ export function createPrnsMiddleware(idParam) {
           { search, material, sort, page, pageSize, year }
         )
       } catch (error) {
+        if (
+          error instanceof ApiError &&
+          error.status === statusCodes.notFound
+        ) {
+          throw Boom.notFound()
+        }
         logApplicationError(
           request.logger,
           'warn',

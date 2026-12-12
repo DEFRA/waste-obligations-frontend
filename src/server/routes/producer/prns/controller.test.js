@@ -2,7 +2,6 @@ import { describe, expect, test } from 'vitest'
 
 import { currentOrganisation } from '#/server/common/routes/middleware/current-organisation.js'
 import { noteUser } from '#/server/common/routes/middleware/approved-user.js'
-import * as complianceMiddlewares from '#/server/routes/_shared/compliance/_middlewares/index.js'
 import * as producerPrnMiddlewares from '#/server/routes/producer/_middlewares/index.js'
 import { prnsRouteOptions } from '#/server/routes/_shared/prns/prns-route-options.js'
 import { prnsListPayloadSchema } from '#/server/routes/_shared/prns/schema.js'
@@ -55,11 +54,10 @@ describe('producer PRNs list routes', () => {
     )
   })
 
-  test('lets every user who can act on notes view the list: currentOrganisation and noteUser before loading the organisation and PRNs', () => {
+  test('lets every user who can act on notes view the list: currentOrganisation and noteUser before loading PRNs', () => {
     expect(prnsListController.options.pre).toEqual([
       currentOrganisation,
       noteUser,
-      complianceMiddlewares.organisation,
       producerPrnMiddlewares.prns
     ])
   })
@@ -68,7 +66,6 @@ describe('producer PRNs list routes', () => {
     expect(prnsListPostController.options.pre).toEqual([
       currentOrganisation,
       noteUser,
-      complianceMiddlewares.organisation,
       producerPrnMiddlewares.prns
     ])
   })
