@@ -1,5 +1,6 @@
 import { describe, expect, test, vi } from 'vitest'
 
+import { ApiError } from '#/server/services/base/api-error.js'
 import { loadPrnsForObligationYear } from './load-prns-for-obligation-year.js'
 
 const prn = (id, obligationYear) => ({ id, obligationYear })
@@ -11,7 +12,7 @@ describe('loadPrnsForObligationYear', () => {
         prns: [prn('a', 2025), prn('b', 2026), prn('c', 2025)],
         total: 3,
         page: 1,
-        pageSize: 100
+        pageSize: 500
       })
     }
 
@@ -21,19 +22,19 @@ describe('loadPrnsForObligationYear', () => {
     expect(api.getOrganisationPrns).toHaveBeenCalledWith('org', {
       obligationYear: 2025,
       page: 1,
-      pageSize: 100
+      pageSize: 500
     })
   })
 
   test('walks every page in turn and keeps a repeated PRN once', async () => {
-    const first = Array.from({ length: 100 }, (_, i) => prn(`p${i}`, 2025))
+    const first = Array.from({ length: 500 }, (_, i) => prn(`p${i}`, 2025))
     const api = {
       getOrganisationPrns: vi
         .fn()
-        .mockResolvedValueOnce({ prns: first, total: 102 })
+        .mockResolvedValueOnce({ prns: first, total: 502 })
         .mockResolvedValueOnce({
           prns: [prn('p99', 2025), prn('q1', 2025), prn('q2', 2024)],
-          total: 102
+          total: 502
         })
     }
 
@@ -43,9 +44,67 @@ describe('loadPrnsForObligationYear', () => {
     expect(api.getOrganisationPrns).toHaveBeenLastCalledWith('org', {
       obligationYear: 2025,
       page: 2,
-      pageSize: 100
+      pageSize: 500
     })
+    expect(result).toHaveLength(501)
+  })
+
+  test('uses smaller pages throughout when an older API rejects page size', async () => {
+    const error = new ApiError({
+      status: 400,
+      errors: { PageSize: ['max 100'] }
+    })
+    const getOrganisationPrns = vi
+      .fn()
+      .mockRejectedValueOnce(error)
+      .mockResolvedValueOnce({
+        prns: Array.from({ length: 100 }, (_, i) => prn(String(i), 2025)),
+        total: 101
+      })
+      .mockResolvedValueOnce({ prns: [prn('last', 2025)], total: 101 })
+    const result = await loadPrnsForObligationYear(
+      { getOrganisationPrns },
+      'org',
+      2025
+    )
     expect(result).toHaveLength(101)
+    expect(
+      getOrganisationPrns.mock.calls.map(([, { page, pageSize }]) => [
+        page,
+        pageSize
+      ])
+    ).toEqual([
+      [1, 500],
+      [1, 100],
+      [2, 100]
+    ])
+  })
+
+  test.each([
+    new ApiError({ status: 400, errors: { ObligationYear: ['invalid'] } }),
+    new ApiError({ status: 500 }),
+    new Error('offline')
+  ])('propagates other errors without retrying', async (error) => {
+    const getOrganisationPrns = vi.fn().mockRejectedValue(error)
+    await expect(
+      loadPrnsForObligationYear({ getOrganisationPrns }, 'org', 2025)
+    ).rejects.toBe(error)
+    expect(getOrganisationPrns).toHaveBeenCalledTimes(1)
+  })
+
+  test('does not switch sizes halfway through an export', async () => {
+    const error = new ApiError({
+      status: 400,
+      errors: { PageSize: ['max 100'] }
+    })
+    const getOrganisationPrns = vi
+      .fn()
+      .mockResolvedValueOnce({ prns: [prn('1', 2025)], total: 501 })
+      .mockRejectedValue(error)
+    await expect(
+      loadPrnsForObligationYear({ getOrganisationPrns }, 'org', 2025)
+    ).rejects.toBe(error)
+    expect(getOrganisationPrns).toHaveBeenCalledTimes(2)
   })
 
   test('stops on an empty page even if the total says there is more', async () => {
