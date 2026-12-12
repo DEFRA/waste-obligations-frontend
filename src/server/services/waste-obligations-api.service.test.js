@@ -734,6 +734,36 @@ describe('WasteObligationsApiService', () => {
     )
   })
 
+  test('getOrganisationPrns caches each obligationYear separately', async () => {
+    const fetchImpl = vi
+      .fn()
+      .mockImplementation(async () =>
+        mockOkResponse({ prns: [], total: 0, page: 1, pageSize: 20 })
+      )
+    const service = new WasteObligationsApiService({
+      baseUrl: 'http://localhost:8080',
+      clientId: 'Developer',
+      clientSecret: 'developer-pwd',
+      fetchImpl
+    })
+    const organisationId = 'b6f76437-65b6-4ed2-a7d5-c50e9af76201'
+
+    await service.getOrganisationPrns(organisationId, {
+      obligationYear: 2026
+    })
+    await service.getOrganisationPrns(organisationId, {
+      obligationYear: 2027
+    })
+
+    const prnCalls = fetchImpl.mock.calls.filter(([url]) =>
+      url.includes('/prns')
+    )
+    expect(prnCalls.map(([url]) => new URL(url).search)).toEqual([
+      '?obligationYear=2026',
+      '?obligationYear=2027'
+    ])
+  })
+
   test('getOrganisationPrns caches each acceptableIntoYear separately', async () => {
     const fetchImpl = vi
       .fn()

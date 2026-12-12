@@ -3,8 +3,8 @@ const FETCH_PAGE_SIZE = 100
 /**
  * Every PRN and PERN issued to `id` for an obligation year, in any status.
  *
- * The API cannot filter by obligation year, so every page is fetched, one at a
- * time, and filtered here. A PRN repeated across pages is kept once.
+ * Ask for the assigned year on every page. Keep the year check below for
+ * older servers that ignore the filter during a rolling deployment.
  *
  * @param {object} wasteObligationsApi
  * @param {string} id organisation or scheme id
@@ -25,6 +25,7 @@ export async function loadPrnsForObligationYear(
     // Pages depend on each other (the total comes from the first), so they
     // are fetched in turn.
     const response = await wasteObligationsApi.getOrganisationPrns(id, {
+      obligationYear,
       page,
       pageSize: FETCH_PAGE_SIZE
     })

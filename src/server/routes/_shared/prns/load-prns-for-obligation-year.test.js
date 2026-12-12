@@ -19,6 +19,7 @@ describe('loadPrnsForObligationYear', () => {
 
     expect(result.map((item) => item.id)).toEqual(['a', 'c'])
     expect(api.getOrganisationPrns).toHaveBeenCalledWith('org', {
+      obligationYear: 2025,
       page: 1,
       pageSize: 100
     })
@@ -40,6 +41,7 @@ describe('loadPrnsForObligationYear', () => {
 
     expect(api.getOrganisationPrns).toHaveBeenCalledTimes(2)
     expect(api.getOrganisationPrns).toHaveBeenLastCalledWith('org', {
+      obligationYear: 2025,
       page: 2,
       pageSize: 100
     })
