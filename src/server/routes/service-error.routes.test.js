@@ -57,7 +57,6 @@ const pages = [
   [
     'accept or reject list',
     (id) => `/producer/${id}/prns`,
-    'organisation',
     'getOrganisationPrns'
   ],
   [
@@ -98,7 +97,6 @@ const pages = [
   [
     'PRN and PERN search',
     (id) => `/producer/${id}/prns?search=DP`,
-    'organisation',
     'getOrganisationPrns'
   ],
   [
@@ -214,6 +212,18 @@ describe('service error page for server errors', () => {
 
       expect(statusCode).toBe(statusCodes.ok)
     })
+
+    if (apis.length === 1 && apis.includes('getOrganisationPrns')) {
+      test.each(serverErrorCases)(
+        'renders without calling the separate organisation lookup when it would fail with %s',
+        async (_kind, error) => {
+          mocks.organisation.mockRejectedValue(error())
+          const { statusCode } = await get(url(organisationId))
+          expect(statusCode).toBe(statusCodes.ok)
+          expect(mocks.organisation).not.toHaveBeenCalled()
+        }
+      )
+    }
 
     test.each(
       apis.flatMap((api) =>

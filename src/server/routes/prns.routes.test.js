@@ -177,6 +177,7 @@ describe('prn routes', () => {
       )
 
       expect(statusCode).toBe(statusCodes.ok)
+      expect(getOrganisationMock).not.toHaveBeenCalled()
       expect(getOrganisationPrnsMock).toHaveBeenCalledWith(organisationId, {
         search: undefined,
         status: 'AwaitingAcceptance',
@@ -1832,6 +1833,19 @@ describe('prn routes', () => {
   describe('CSO PRNs list', () => {
     const url = `/cso/${schemeId}/prns?year=2026`
 
+    test('returns 404 when the PRN API cannot find the scheme', async () => {
+      getOrganisationPrnsMock.mockRejectedValueOnce(
+        new ApiError({ status: statusCodes.notFound })
+      )
+      const { statusCode } = await injectAuthed(
+        server,
+        { method: 'GET', url },
+        authHeaders
+      )
+      expect(statusCode).toBe(statusCodes.notFound)
+      expect(getOrganisationMock).not.toHaveBeenCalled()
+    })
+
     test('renders the awaiting-acceptance table for the scheme', async () => {
       vi.useFakeTimers()
       vi.setSystemTime(new Date('2026-06-01T12:00:00Z'))
@@ -1843,6 +1857,7 @@ describe('prn routes', () => {
       )
 
       expect(statusCode).toBe(statusCodes.ok)
+      expect(getOrganisationMock).not.toHaveBeenCalled()
       expect(getOrganisationPrnsMock).toHaveBeenCalledWith(schemeId, {
         search: undefined,
         status: 'AwaitingAcceptance',

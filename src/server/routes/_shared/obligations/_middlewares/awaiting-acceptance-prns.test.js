@@ -12,7 +12,30 @@ function requestFor(getOrganisationPrns, overrides = {}) {
   }
 }
 
+vi.mock('#/server/common/helpers/clock.js', () => ({
+  now: () => new Date('2026-12-15T12:00:00Z')
+}))
+
 describe('awaitingAcceptancePrns middleware', () => {
+  test('retains the first 100 notes for the future-year December choice', async () => {
+    const notes = Array.from({ length: 100 }, (_, i) => ({
+      id: String(i),
+      decemberWaste: i === 99
+    }))
+    const getOrganisationPrns = vi
+      .fn()
+      .mockResolvedValue({ prns: notes, total: 155 })
+    const result = await awaitingAcceptancePrns.method(
+      requestFor(getOrganisationPrns, { query: { year: 2027 } })
+    )
+    expect(getOrganisationPrns).toHaveBeenCalledWith(
+      'org-uuid-1',
+      expect.objectContaining({ pageSize: 100, acceptableIntoYear: 2027 })
+    )
+    expect(result.prns).toEqual(notes)
+    expect(result.total).toBe(155)
+  })
+
   test('loads the notes the API says can be accepted into the requested year, with their total', async () => {
     const getOrganisationPrns = vi
       .fn()
@@ -26,7 +49,7 @@ describe('awaitingAcceptancePrns middleware', () => {
       status: 'AwaitingAcceptance',
       acceptableIntoYear: 2026,
       page: 1,
-      pageSize: 100
+      pageSize: 1
     })
     expect(result.total).toBe(12)
     expect(result.prns).toEqual([{ id: '1' }])
