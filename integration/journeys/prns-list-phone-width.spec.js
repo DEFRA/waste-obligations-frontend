@@ -74,6 +74,21 @@ for (const { name, path } of lists) {
       }
     })
 
+    test('the sort and filter drop-downs fit a 320px screen with the text size doubled', async ({
+      page
+    }) => {
+      await openList(page, path, NARROW_PHONE)
+      await page.evaluate(() => {
+        document.documentElement.style.fontSize = '200%'
+      })
+
+      const screenWidth = page.viewportSize().width
+      for (const name of ['Sort by', 'Filter by']) {
+        const box = await page.getByLabel(name).boundingBox()
+        expect(box.x + box.width).toBeLessThanOrEqual(screenWidth)
+      }
+    })
+
     test('on a desktop screen neither the page nor the table scrolls sideways', async ({
       page
     }) => {

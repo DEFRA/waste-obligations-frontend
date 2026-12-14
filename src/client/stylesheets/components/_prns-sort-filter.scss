@@ -28,7 +28,9 @@
 }
 
 // A select is as wide as its longest option, which is wider than a narrow
-// phone screen, so below tablet each one fills the row instead.
+// phone screen, so below tablet each one fills the row instead. GOV.UK also
+// gives a select a minimum width of 11.5em, which grows with the text size
+// and passes a narrow screen when the text is doubled, so that is lifted too.
 @include govuk-media-query($until: tablet) {
   .app-prns-sort-filter__item {
     width: 100%;
@@ -36,6 +38,7 @@
 
   .app-prns-sort-filter__item .govuk-select {
     width: 100%;
+    min-width: 0;
     max-width: 100%;
   }
 }
