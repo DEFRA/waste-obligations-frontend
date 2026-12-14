@@ -15,26 +15,37 @@ async function logoBoxes(page) {
   await expect(logos).toHaveCount(4)
 
   return logos.evaluateAll((images) =>
-    images.map((image) => {
-      const row = image.closest('.prn-logos-container').getBoundingClientRect()
-      const content = image.closest('main').getBoundingClientRect()
-      const box = image.getBoundingClientRect()
-      const column = image.parentElement.getBoundingClientRect()
-      return {
-        agency: image.className.match(/prn-logo--(\w+)/)[1],
-        left: box.left,
-        right: box.right,
-        width: box.width,
-        height: box.height,
-        columnLeft: column.left,
-        columnRight: column.right,
-        columnWidth: column.width,
-        rowLeft: row.left,
-        rowWidth: row.width,
-        contentLeft: content.left,
-        contentWidth: content.width
-      }
-    })
+    Promise.all(
+      images.map(async (image) => {
+        // The shape the logo should keep: its own file's viewBox.
+        const file = await (await fetch(image.currentSrc || image.src)).text()
+        const view = new globalThis.DOMParser()
+          .parseFromString(file, 'image/svg+xml')
+          .documentElement.getAttribute('viewBox')
+        const [, , viewWidth, viewHeight] = view.trim().split(/[\s,]+/)
+        const row = image
+          .closest('.prn-logos-container')
+          .getBoundingClientRect()
+        const content = image.closest('main').getBoundingClientRect()
+        const box = image.getBoundingClientRect()
+        const column = image.parentElement.getBoundingClientRect()
+        return {
+          agency: image.className.match(/prn-logo--(\w+)/)[1],
+          heightPerWidth: Number(viewHeight) / Number(viewWidth),
+          left: box.left,
+          right: box.right,
+          width: box.width,
+          height: box.height,
+          columnLeft: column.left,
+          columnRight: column.right,
+          columnWidth: column.width,
+          rowLeft: row.left,
+          rowWidth: row.width,
+          contentLeft: content.left,
+          contentWidth: content.width
+        }
+      })
+    )
   )
 }
 
@@ -65,14 +76,10 @@ function expectedPdfLogoHeight(rowWidth) {
 }
 
 // On screen each logo fills its quarter of the page, as on the service these
-// pages replace. The NIEA artwork is cropped to its edges, where the original
-// has a margin, so it takes less of its column to come out the same size.
-const SCREEN_LOGOS = {
-  ea: { widthShare: 1, heightPerWidth: 69.37 / 250.79 },
-  niea: { widthShare: 0.937, heightPerWidth: 34.94 / 265.69 },
-  sepa: { widthShare: 1, heightPerWidth: 595.28 / 3315.42 },
-  nrw: { widthShare: 1, heightPerWidth: 110.09 / 649.31 }
-}
+// pages replace, except NIEA. Its file is cropped to the artwork, 265.69 wide,
+// where the original is 283.46 wide with a margin, so it takes 265.69 / 283.46
+// of its column. _agency-logos.scss holds the same figure.
+const SCREEN_WIDTH_SHARE = { ea: 1, niea: 0.937, sepa: 1, nrw: 1 }
 
 // Each logo's artwork fills at least this share of its image's height, so the
 // size of the image is the size of the logo. The old NIEA SVG filled about a
@@ -120,10 +127,13 @@ async function checkLogoLayout(page, viewport) {
 
   // Four equal columns, each filled by its logo, which keeps its shape.
   for (const box of boxes) {
-    const { widthShare, heightPerWidth } = SCREEN_LOGOS[box.agency]
+    const widthShare = SCREEN_WIDTH_SHARE[box.agency]
     expect(box.columnWidth, box.agency).toBeCloseTo(rowWidth / 4, 0)
     expect(box.width, box.agency).toBeCloseTo(box.columnWidth * widthShare, 0)
-    expect(box.height, box.agency).toBeCloseTo(box.width * heightPerWidth, 0)
+    expect(box.height, box.agency).toBeCloseTo(
+      box.width * box.heightPerWidth,
+      0
+    )
   }
 
   // Each logo stays inside its own column, side by side.

@@ -56,14 +56,17 @@
   margin-inline: auto;
 }
 
-// The NIEA artwork is cropped to its edges, so it takes less of its column to
-// look the same size against the others.
+// The NIEA file is cropped to its artwork, 265.69 wide, where the Azure one is
+// 283.46 wide with a margin, so it takes 265.69 / 283.46 of its column to come
+// out the same size. producer-prn-agency-logos.spec.js holds the same figure.
 .prn-logo--niea.prn-hide-in-pdf {
   width: 93.7%;
 }
 
-// In the PDF the row is two thirds of the page wide, indented, and each column
-// is as wide as its logo, so logos of different shapes can share one height.
+// In the PDF each column is as wide as its logo, so logos of different shapes
+// can share one height. The row is indented, and the calc keeps it the width it
+// had as a two-thirds grid column, now that its column is full width: two thirds
+// of the row's width plus the gutter.
 .prn-logos-pdf-container {
   width: calc((100% + #{$govuk-gutter}) * 2 / 3);
   margin-left: govuk-spacing(4) - $govuk-gutter-half;
