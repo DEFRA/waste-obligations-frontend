@@ -21,8 +21,9 @@ import { resetWireMockScenario } from '../helpers/wiremock-scenarios.js'
 // A common phone width; the page must fit it with all four logos inside.
 const PHONE = { width: 390, height: 844 }
 
-// The logos are 4% of the row's width where it is narrow, about 14px here.
-const MIN_LOGO_HEIGHT = 12
+// Each logo fills a quarter of the screen, which makes the flattest, the NIEA
+// one, about 11px high here.
+const MIN_LOGO_HEIGHT = 10
 
 const pages = [
   {
@@ -90,10 +91,9 @@ async function expectLogosFitPhone(page) {
     expect(right, agency).toBeLessThanOrEqual(PHONE.width)
   }
 
-  // The logos stay readable, share one height and do not overlap.
+  // The logos stay readable and do not overlap.
   for (const { agency, height } of boxes) {
     expect(height, `${agency} height`).toBeGreaterThanOrEqual(MIN_LOGO_HEIGHT)
-    expect(height, `${agency} height`).toBeCloseTo(boxes[0].height, 0)
   }
   for (let index = 1; index < boxes.length; index++) {
     expect(boxes[index].left, boxes[index].agency).toBeGreaterThanOrEqual(

@@ -15,23 +15,37 @@ async function logoBoxes(page) {
   await expect(logos).toHaveCount(4)
 
   return logos.evaluateAll((images) =>
-    images.map((image) => {
-      // The row's content width, which the logo height is a share of.
-      const rowWidth = image.closest('.prn-logos-container').clientWidth
-      const box = image.getBoundingClientRect()
-      const column = image.parentElement.getBoundingClientRect()
-      return {
-        agency: image.className.match(/prn-logo--(\w+)/)[1],
-        left: box.left,
-        right: box.right,
-        width: box.width,
-        height: box.height,
-        columnLeft: column.left,
-        columnRight: column.right,
-        columnWidth: column.width,
-        rowWidth
-      }
-    })
+    Promise.all(
+      images.map(async (image) => {
+        // The shape the logo should keep: its own file's viewBox.
+        const file = await (await fetch(image.currentSrc || image.src)).text()
+        const view = new globalThis.DOMParser()
+          .parseFromString(file, 'image/svg+xml')
+          .documentElement.getAttribute('viewBox')
+        const [, , viewWidth, viewHeight] = view.trim().split(/[\s,]+/)
+        const row = image
+          .closest('.prn-logos-container')
+          .getBoundingClientRect()
+        const content = image.closest('main').getBoundingClientRect()
+        const box = image.getBoundingClientRect()
+        const column = image.parentElement.getBoundingClientRect()
+        return {
+          agency: image.className.match(/prn-logo--(\w+)/)[1],
+          heightPerWidth: Number(viewHeight) / Number(viewWidth),
+          left: box.left,
+          right: box.right,
+          width: box.width,
+          height: box.height,
+          columnLeft: column.left,
+          columnRight: column.right,
+          columnWidth: column.width,
+          rowLeft: row.left,
+          rowWidth: row.width,
+          contentLeft: content.left,
+          contentWidth: content.width
+        }
+      })
+    )
   )
 }
 
@@ -52,17 +66,24 @@ const VIEWPORTS = [
   { name: 'mobile', width: 375, height: 812 }
 ]
 
-// Every logo is this high, or less where the row is too narrow for four
+// Every PDF logo is this high, or less where its row is too narrow for four
 // logos at it: then 4% of the row (_agency-logos.scss).
 const LOGO_HEIGHT_PX = 30
 const LOGO_HEIGHT_SHARE_OF_ROW = 0.04
 
-function expectedLogoHeight(rowWidth) {
+function expectedPdfLogoHeight(rowWidth) {
   return Math.min(LOGO_HEIGHT_PX, rowWidth * LOGO_HEIGHT_SHARE_OF_ROW)
 }
 
-// Each logo's artwork fills at least this share of its image's height, so
-// logos of one height look one size. The old NIEA SVG filled about a third.
+// On screen each logo fills its quarter of the page, as on the service these
+// pages replace, except NIEA. Its file is cropped to the artwork, 265.69 wide,
+// where the original is 283.46 wide with a margin, so it takes 265.69 / 283.46
+// of its column. _agency-logos.scss holds the same figure.
+const SCREEN_WIDTH_SHARE = { ea: 1, niea: 0.937, sepa: 1, nrw: 1 }
+
+// Each logo's artwork fills at least this share of its image's height, so the
+// size of the image is the size of the logo. The old NIEA SVG filled about a
+// third.
 const MIN_ARTWORK_HEIGHT_SHARE = 0.85
 
 // Every status renders the same logo row; the accepted page only adds
@@ -90,9 +111,7 @@ const PRN_PAGES = [
   }
 ]
 
-// Without container units every logo keeps the 30px fallback height, and one
-// too wide for its column is scaled down inside its box.
-async function checkLogoLayout(page, viewport, { containerUnits = true } = {}) {
+async function checkLogoLayout(page, viewport) {
   const boxes = await logoBoxes(page)
   expect(boxes.map(({ agency }) => agency)).toEqual([
     'ea',
@@ -101,23 +120,26 @@ async function checkLogoLayout(page, viewport, { containerUnits = true } = {}) {
     'nrw'
   ])
 
-  // Every logo is the shared height: 30px, or 4% of a narrower row. With
-  // each artwork filling its image (checked below), one height means one
-  // visible size.
-  const expectedHeight = containerUnits
-    ? expectedLogoHeight(boxes[0].rowWidth)
-    : LOGO_HEIGHT_PX
+  // The row spans the width of the page content.
+  const [{ rowLeft, rowWidth, contentLeft, contentWidth }] = boxes
+  expect(rowLeft).toBeCloseTo(contentLeft, 0)
+  expect(rowWidth).toBeCloseTo(contentWidth, 0)
+
+  // Four equal columns, each filled by its logo, which keeps its shape.
   for (const box of boxes) {
-    expect(box.height, box.agency).toBeCloseTo(expectedHeight, 0)
+    const widthShare = SCREEN_WIDTH_SHARE[box.agency]
+    expect(box.columnWidth, box.agency).toBeCloseTo(rowWidth / 4, 0)
+    expect(box.width, box.agency).toBeCloseTo(box.columnWidth * widthShare, 0)
+    expect(box.height, box.agency).toBeCloseTo(
+      box.width * box.heightPerWidth,
+      0
+    )
   }
 
   // Each logo stays inside its own column, side by side.
   for (const box of boxes) {
-    expect(box.left).toBeGreaterThanOrEqual(box.columnLeft)
-    expect(box.right).toBeLessThanOrEqual(box.columnRight)
-  }
-  for (let index = 1; index < boxes.length; index++) {
-    expect(boxes[index].left).toBeGreaterThanOrEqual(boxes[index - 1].right)
+    expect(box.left).toBeGreaterThanOrEqual(box.columnLeft - 0.5)
+    expect(box.right).toBeLessThanOrEqual(box.columnRight + 0.5)
   }
 
   // The logo row does not make the page scroll sideways.
@@ -129,7 +151,7 @@ async function checkLogoLayout(page, viewport, { containerUnits = true } = {}) {
 
 // One page load per status; the window is then resized to each width.
 for (const { status, prnId, statusTag, viewports } of PRN_PAGES) {
-  test(`lays out the agency logos at one height and within the page on the ${status} PRN page, at ${viewports.map(({ name }) => name).join(', ')} width`, async ({
+  test(`spreads the agency logos across the page on the ${status} PRN page, at ${viewports.map(({ name }) => name).join(', ')} width`, async ({
     page
   }) => {
     await visitPrn(page, prnId, viewports[0])
@@ -145,41 +167,6 @@ for (const { status, prnId, statusTag, viewports } of PRN_PAGES) {
     }
   })
 }
-
-// A browser without container query units drops each declaration that uses
-// them when it reads the stylesheet. Removing those declarations from the
-// loaded stylesheets gives the page that browser would lay out.
-test('keeps the agency logos at the 30px fallback and within the page without container query units, on desktop, tablet and mobile', async ({
-  page
-}) => {
-  await visitPrn(page, PRODUCER_AWAITING_ACCEPTANCE_PRN_ID, VIEWPORTS[0])
-  const removed = await page.evaluate(() => {
-    const dropped = []
-    const visit = (rules) => {
-      for (const rule of rules) {
-        if (rule.style) {
-          for (const property of [...rule.style]) {
-            if (/\dcqi\b/.test(rule.style.getPropertyValue(property))) {
-              dropped.push(`${rule.selectorText} ${property}`)
-              rule.style.removeProperty(property)
-            }
-          }
-        }
-        if (rule.cssRules) visit(rule.cssRules)
-      }
-    }
-    for (const sheet of document.styleSheets) visit(sheet.cssRules)
-    return dropped
-  })
-  expect(removed).toEqual(['.prn-logo height'])
-
-  for (const viewport of VIEWPORTS) {
-    await test.step(viewport.name, async () => {
-      await page.setViewportSize(viewport)
-      await checkLogoLayout(page, viewport, { containerUnits: false })
-    })
-  }
-})
 
 // Measures how much of each logo file's height its artwork fills: for an SVG,
 // the drawn shapes' bounds within its viewBox; for a PNG, the rows with
@@ -341,10 +328,46 @@ test('lays out the PDF logos in one row, at one height, within the PDF width', a
 
   // Every logo is the shared height for the PDF's logo row: 30px, or 4% of
   // a narrower row.
-  const expectedHeight = expectedLogoHeight(pdf.rowWidth)
+  const expectedHeight = expectedPdfLogoHeight(pdf.rowWidth)
   for (const logo of pdf.logos) {
     expect(logo.height, logo.agency).toBeCloseTo(expectedHeight, 0)
   }
+})
+
+// A browser without container query units drops each declaration that uses
+// them when it reads the stylesheet. Removing those declarations from the
+// loaded stylesheets gives the logos that browser would put in the PDF.
+test('keeps the PDF logos at 30px high without container query units', async ({
+  page
+}) => {
+  await visitPrn(page, PRODUCER_AWAITING_ACCEPTANCE_PRN_ID, VIEWPORTS[0])
+  const result = await page.evaluate(() => {
+    const removed = []
+    const visit = (rules) => {
+      for (const rule of rules) {
+        if (rule.style) {
+          for (const property of [...rule.style]) {
+            if (/\dcqi\b/.test(rule.style.getPropertyValue(property))) {
+              removed.push(`${rule.selectorText} ${property}`)
+              rule.style.removeProperty(property)
+            }
+          }
+        }
+        if (rule.cssRules) visit(rule.cssRules)
+      }
+    }
+    for (const sheet of document.styleSheets) visit(sheet.cssRules)
+    const heights = [...document.querySelectorAll('img.prn-pdf-logo')].map(
+      (image) => {
+        image.style.display = 'block'
+        return image.getBoundingClientRect().height
+      }
+    )
+    return { removed, heights }
+  })
+
+  expect(result.removed).toEqual(['.prn-logo height'])
+  expect(result.heights).toEqual([30, 30, 30, 30])
 })
 
 // The PDF is an image of the page that html2pdf draws onto a canvas
@@ -474,7 +497,7 @@ test('html2pdf draws the four agency logos in one row, at one size, within the P
   expect(rendered.logos[3].right).toBeLessThan(PDF_WIDTH_PX)
   // Each logo's drawing is at least 85% of the shared logo height for the
   // PDF's logo row, and no taller than it, so the four look one size.
-  const expectedHeight = expectedLogoHeight(rendered.rowWidth)
+  const expectedHeight = expectedPdfLogoHeight(rendered.rowWidth)
   for (const logo of rendered.logos) {
     expect(logo.height).toBeGreaterThanOrEqual(
       expectedHeight * MIN_ARTWORK_HEIGHT_SHARE
