@@ -1,0 +1,8 @@
+@use 'govuk-frontend' as *;
+
+// An orange inset: the note can no longer be accepted or rejected.
+.app-expired-note-inset {
+  border-left-color: govuk-colour('orange');
+  background-color: govuk-tint(govuk-colour('orange'), 95%);
+  padding: govuk-spacing(4);
+}

@@ -1,8 +1,9 @@
+import { now } from '#/server/common/helpers/clock.js'
 import { withQuery } from '#/server/common/helpers/paths.js'
 import { getLocale } from '#/server/common/helpers/i18n/get-locale.js'
 import { translate } from '#/server/common/helpers/i18n/translate.js'
 import { prnRouteOptions } from './prns-route-options.js'
-import { isPrnStatusEditable } from './prn-status.js'
+import { isPrnActionable } from './available-acceptance-years.js'
 import { submitPrnStatusUpdate } from './prn-status-update.js'
 import {
   buildPrnConfirmGetController,
@@ -76,7 +77,7 @@ export function buildPrnConfirmRejectRoutes({ path, paramKey, pre, prnPath }) {
       const context = resolvePrnConfirmContext(request, paramKey, prnPath)
       const { prn, prnHref } = context
 
-      if (!isPrnStatusEditable(prn)) {
+      if (!isPrnActionable(prn, { now: now() })) {
         return h.redirect(prnHref)
       }
 

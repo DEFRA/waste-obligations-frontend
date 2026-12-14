@@ -1,6 +1,7 @@
+import { now } from '#/server/common/helpers/clock.js'
 import { withForwardedPrefix } from '#/server/common/helpers/proxy/forwarded-prefix.js'
 import { prnRouteOptions } from './prns-route-options.js'
-import { isPrnStatusEditable } from './prn-status.js'
+import { isPrnActionable } from './available-acceptance-years.js'
 
 export function resolvePrnConfirmContext(request, paramKey, prnPath) {
   const id = request.params[paramKey]
@@ -65,7 +66,7 @@ export function buildPrnConfirmGetController({
         prnPath
       )
 
-      if (!isPrnStatusEditable(prn)) {
+      if (!isPrnActionable(prn, { now: now() })) {
         return h.redirect(prnHref)
       }
 

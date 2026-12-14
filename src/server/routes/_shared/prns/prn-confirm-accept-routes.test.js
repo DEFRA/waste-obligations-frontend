@@ -1,4 +1,4 @@
-import { describe, expect, test, vi } from 'vitest'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 
 import Boom from '@hapi/boom'
 import { ApiError } from '#/server/services/base/api-error.js'
@@ -6,6 +6,10 @@ import { statusCodes } from '#/server/common/constants/status-codes.js'
 import { csoPrnPath, producerPrnPath } from './prns-paths.js'
 import { prnRouteOptions } from './prns-route-options.js'
 import { buildPrnConfirmAcceptRoutes } from './prn-confirm-accept-routes.js'
+
+afterEach(() => {
+  vi.useRealTimers()
+})
 
 const id = 'b6f76437-65b6-4ed2-a7d5-c50e9af76201'
 const prnId = 'f2b1c3d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d'
@@ -147,6 +151,9 @@ describe.each(journeys)(
       })
 
       test('uses the PRN obligation year for the copy and the query year for the back link', async () => {
+        // While 2024 is still open, so the note can be accepted.
+        vi.useFakeTimers({ toFake: ['Date'] })
+        vi.setSystemTime(new Date('2024-06-01T12:00:00Z'))
         const h = { view: vi.fn((_view, model) => ({ model })) }
         const request = buildRequest({
           query: { year: 2026 },
@@ -205,6 +212,9 @@ describe.each(journeys)(
       })
 
       test('redirects with the query year even when it differs from the PRN obligation year', async () => {
+        // While 2024 is still open, so the note can be accepted.
+        vi.useFakeTimers({ toFake: ['Date'] })
+        vi.setSystemTime(new Date('2024-06-01T12:00:00Z'))
         const request = buildRequest({
           query: { year: 2026 },
           pre: {

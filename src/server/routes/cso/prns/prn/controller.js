@@ -17,7 +17,8 @@ import { digitsAsWords } from '#/server/routes/_shared/prns/digits-as-words.js'
 import { isPrnStatusEditable } from '#/server/routes/_shared/prns/prn-status.js'
 import {
   buildDecemberWasteFlash,
-  hasAcceptanceYearChoice
+  hasAcceptanceYearChoice,
+  isPrnExpired
 } from '#/server/routes/_shared/prns/available-acceptance-years.js'
 import { now } from '#/server/common/helpers/clock.js'
 import {
@@ -74,6 +75,7 @@ export const prnSingleController = {
       ...prnPageMaterialNames(locale, prn),
       isStatusEditable: isPrnStatusEditable(prn),
       canAcceptOrReject: canAcceptOrRejectPrns(request),
+      isExpired: isPrnExpired(prn, { now: now() }),
       isAcceptanceConfirmation,
       isRejectionConfirmation,
       tonnageInWords: digitsAsWords(prn?.tonnage),
