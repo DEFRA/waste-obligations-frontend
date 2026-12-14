@@ -1,27 +1,25 @@
 @use 'govuk-frontend' as *;
 
 .prn-logos-row {
-  padding-inline: 0;
   margin-top: govuk-spacing(6);
-  margin-left: govuk-spacing(4);
 }
 
 .prn-logos-row-accepted {
   margin-top: 0;
 }
 
+// On screen the logos fill the width of the page, a quarter each, at every
+// width. They take their heights from their shapes, so they differ.
 .prn-logos-container {
   display: flex;
   flex-wrap: nowrap;
   justify-content: space-evenly;
   align-items: center;
-  column-gap: 0.25rem;
+  margin-inline: 0;
   container-type: inline-size;
 
-  // Each column is as wide as its logo, so logos of different shapes can
-  // share one height.
   .prn-logos-items {
-    flex: 0 1 auto;
+    flex: 0 0 25%;
     width: auto;
     min-width: 0;
     margin-bottom: 20px;
@@ -33,7 +31,7 @@
   content: none;
 }
 
-// Every logo is 30px high. Where the row is too narrow for four logos at
+// The PDF's logos are 30px high. Where the row is too narrow for four logos at
 // that height (about 750px), they all shrink together: 4% of the row is the
 // height at which the four fit. Browsers without container units keep 30px,
 // and a logo wider than its column is then scaled down inside its box.
@@ -51,23 +49,35 @@
   object-fit: contain;
 }
 
-// On a phone the row takes the full width, so it keeps the page gutter and
-// drops the desktop indent and the grid row's negative margins, which would
-// otherwise push it off the right of the page.
-@include govuk-media-query($until: tablet) {
-  .prn-logos-row {
-    margin-left: 0;
-    padding-inline: govuk-spacing(3);
-  }
+// The screen logos, which the PDF leaves out.
+.prn-logo.prn-hide-in-pdf {
+  width: 100%;
+  height: auto;
+  margin-inline: auto;
+}
 
-  .prn-logos-container {
-    margin-inline: 0;
+// The NIEA artwork is cropped to its edges, so it takes less of its column to
+// look the same size against the others.
+.prn-logo--niea.prn-hide-in-pdf {
+  width: 93.7%;
+}
+
+// In the PDF the row is two thirds of the page wide, indented, and each column
+// is as wide as its logo, so logos of different shapes can share one height.
+.prn-logos-pdf-container {
+  width: calc((100% + #{$govuk-gutter}) * 2 / 3);
+  margin-left: govuk-spacing(4) - $govuk-gutter-half;
+  column-gap: 0.25rem;
+
+  .prn-logos-items {
+    flex: 0 1 auto;
   }
 }
 
-// In the PDF the row drops the grid row's negative margins, so its first logo
-// is not cut off at the left edge of the page.
-.prn-logos-pdf-container {
-  width: 100%;
-  margin-inline: 0;
+// On a phone the PDF's logo row takes the full width, without the indent.
+@include govuk-media-query($until: tablet) {
+  .prn-logos-pdf-container {
+    width: 100%;
+    margin-left: 0;
+  }
 }
