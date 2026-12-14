@@ -26,3 +26,16 @@
   justify-content: flex-end;
   margin-bottom: 0;
 }
+
+// A select is as wide as its longest option, which is wider than a narrow
+// phone screen, so below tablet each one fills the row instead.
+@include govuk-media-query($until: tablet) {
+  .app-prns-sort-filter__item {
+    width: 100%;
+  }
+
+  .app-prns-sort-filter__item .govuk-select {
+    width: 100%;
+    max-width: 100%;
+  }
+}
