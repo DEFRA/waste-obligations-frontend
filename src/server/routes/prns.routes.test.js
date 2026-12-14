@@ -1416,6 +1416,29 @@ describe('prn routes', () => {
     })
   })
 
+  describe('PRN detail December waste answer', () => {
+    test.each([
+      [true, 'Yes'],
+      [false, 'No']
+    ])('answers %s in sentence case', async (decemberWaste, answer) => {
+      getPrnMock.mockResolvedValue(buildPrn({ decemberWaste }))
+
+      const { result, statusCode } = await injectAuthed(
+        server,
+        {
+          method: 'GET',
+          url: `/producer/${organisationId}/prns/${prnId}?year=2026`
+        },
+        authHeaders
+      )
+
+      expect(statusCode).toBe(statusCodes.ok)
+      expect(result).toMatch(
+        new RegExp(`December Waste\\?(?:\\s|<[^>]*>)*${answer}\\s*<`)
+      )
+    })
+  })
+
   describe('PRN detail year of issue', () => {
     const getPage = async (prn, query = '') => {
       getPrnMock.mockResolvedValue(prn)
@@ -3445,7 +3468,7 @@ describe('prn routes', () => {
       expect($('.prn-hide-in-pdf .govuk-tag').hasClass('govuk-tag--red')).toBe(
         true
       )
-      expect($('.prn-view').text()).toMatch(/December Waste\?\s*no/)
+      expect($('.prn-view').text()).toMatch(/December Waste\?\s*No/)
     })
 
     test('shows the rejection banner only immediately after rejecting', async () => {
@@ -3500,7 +3523,7 @@ describe('prn routes', () => {
         true
       )
       expect($('.prn-pdf-only').text()).toContain('Awaiting cancellation')
-      expect($('.pern-view').text()).toMatch(/December Waste\?\s*yes/)
+      expect($('.pern-view').text()).toMatch(/December Waste\?\s*Yes/)
     })
 
     test('shows the accepted-confirmation actions, using the CDP obligations page when it is enabled', async () => {

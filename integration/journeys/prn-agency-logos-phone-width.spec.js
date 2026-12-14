@@ -33,7 +33,7 @@ const pages = [
   {
     name: 'producer, December waste',
     statusTag: 'Awaiting acceptance',
-    decemberWaste: 'yes',
+    decemberWaste: 'Yes',
     path: producerPrnPath(PRODUCER_DECEMBER_WASTE_PRN_ID)
   },
   {
@@ -117,7 +117,7 @@ for (const {
   name,
   path,
   statusTag,
-  decemberWaste = 'no',
+  decemberWaste = 'No',
   confirmed = false
 } of pages) {
   test(`fits the agency logos and the page on a phone-width screen: ${name}`, async ({
