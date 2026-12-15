@@ -119,12 +119,14 @@ export function buildObligationsChooseYearRoutes({
         previousYear ? null : year
       )
 
-      let target = obligationsPath(id, year)
+      let target
 
       if (year === COMPLIANCE_RECORD_YEAR) {
         target = compliancePath(id, year)
       } else if (previousYear) {
         target = previousYearPath(id, year)
+      } else {
+        target = obligationsPath(id, year)
       }
 
       return h.redirect(target)
