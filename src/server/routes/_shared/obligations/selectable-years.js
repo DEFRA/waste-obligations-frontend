@@ -1,6 +1,7 @@
 import {
   getComplianceYear,
-  isFutureYearWindow
+  isFutureYearWindow,
+  isSubmissionDeadlinePassed
 } from '#/server/common/helpers/compliance-year.js'
 
 /** The earliest year a user can choose. */
@@ -34,4 +35,19 @@ export function getSelectableYears(date) {
   }
 
   return years
+}
+
+/**
+ * Whether a year is a previous year to view rather than manage: its 31 January
+ * deadline has passed, and it is after the compliance record year, which has
+ * its own page.
+ *
+ * @param {number} year
+ * @param {Date} date
+ * @returns {boolean}
+ */
+export function isPreviousYear(year, date) {
+  return (
+    year > COMPLIANCE_RECORD_YEAR && isSubmissionDeadlinePassed(year + 1, date)
+  )
 }

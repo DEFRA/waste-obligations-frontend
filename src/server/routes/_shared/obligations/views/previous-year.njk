@@ -1,0 +1,25 @@
+{% extends 'layouts/page.njk' %}
+
+{% from 'partials/previous-year-content.njk' import previousYearContent %}
+
+{% set p = pageI18n(locale, 'obligations.previousYear') %}
+{% set pageTitle = p.t('title', { year: year }) %}
+
+{% block content %}
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-full">
+      <h1 class="govuk-heading-xl">{{ pageTitle }}</h1>
+    </div>
+    <div class="govuk-grid-column-two-thirds">
+      {{ previousYearContent({
+        p: p,
+        year: year,
+        isProducer: isProducer,
+        declarationHref: declarationHref,
+        prnSearchHref: prnSearchHref,
+        downloadPrnsHref: downloadPrnsHref,
+        prevYearCsocSubmitted: prevYearCsocSubmitted
+      }) }}
+    </div>
+  </div>
+{% endblock %}

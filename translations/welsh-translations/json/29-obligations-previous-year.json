@@ -1,0 +1,56 @@
+{
+  "translatorNotes": [
+    "Translations with syntax such as {{year}} should be preserved in the translated text, as it's a placeholder for a dynamic value",
+    "Reusable content rendered on this page is translated in: 00-shared-layout.xlsx."
+  ],
+  "rows": [
+    {
+      "translationKey": "obligations.previousYear.title",
+      "parentKey": "obligations-previous-year",
+      "section": "Record page for a previous year whose deadline has passed and which has a submitted certificate or statement of compliance. Welsh text is taken from the ticket content table, confirmed final.",
+      "english": "Your {{year}} recycling obligations",
+      "welsh": "Eich rhwymedigaethau ailgylchu ar gyfer {{year}}",
+      "figmaUrl": "https://www.figma.com/design/T6jnQSPgRrAAYGSykX5Fca/Multi-year-and-Dec-Waste?node-id=4820-44456"
+    },
+    {
+      "translationKey": "obligations.previousYear.intro",
+      "parentKey": "obligations-previous-year",
+      "section": "Record page for a previous year whose deadline has passed and which has a submitted certificate or statement of compliance. Welsh text is taken from the ticket content table, confirmed final.",
+      "english": "You cannot manage your {{year}} recycling obligations because the deadline has passed. You can:",
+      "welsh": "Allwch chi ddim rheoli’ch rhwymedigaethau ar gyfer {{year}} am fod y dyddiad cau wedi mynd heibio. Gallwch chi:",
+      "figmaUrl": ""
+    },
+    {
+      "translationKey": "obligations.previousYear.viewCertificate",
+      "parentKey": "obligations-previous-year",
+      "section": "Record page for a previous year whose deadline has passed and which has a submitted certificate or statement of compliance. Welsh text is taken from the ticket content table, confirmed final.",
+      "english": "view your {{year}} certificate of compliance",
+      "welsh": "gweld eich tystysgrif cydymffurfio {{year}}",
+      "figmaUrl": ""
+    },
+    {
+      "translationKey": "obligations.previousYear.viewStatement",
+      "parentKey": "obligations-previous-year",
+      "section": "Record page for a previous year whose deadline has passed and which has a submitted certificate or statement of compliance. Welsh text is taken from the ticket content table, confirmed final.",
+      "english": "view your {{year}} statement of compliance",
+      "welsh": "gweld eich datganiad cydymffurfio {{year}}",
+      "figmaUrl": ""
+    },
+    {
+      "translationKey": "obligations.previousYear.viewPrns",
+      "parentKey": "obligations-previous-year",
+      "section": "Record page for a previous year whose deadline has passed and which has a submitted certificate or statement of compliance. Welsh text is taken from the ticket content table, confirmed final.",
+      "english": "view your PRNs and PERNs",
+      "welsh": "weld eich PRNs a’ch PERNs",
+      "figmaUrl": ""
+    },
+    {
+      "translationKey": "obligations.previousYear.downloadPrns",
+      "parentKey": "obligations-previous-year",
+      "section": "Record page for a previous year whose deadline has passed and which has a submitted certificate or statement of compliance. Welsh text is taken from the ticket content table, confirmed final.",
+      "english": "download a list of your {{year}} PRNs and PERNs (CSV)",
+      "welsh": "lawrlwytho rhestr o'ch PRNs a'ch PERNs ar gyfer {{year}} (CSV)",
+      "figmaUrl": ""
+    }
+  ]
+}

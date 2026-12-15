@@ -1,0 +1,30 @@
+{#
+  The content of the previous year page, below its heading: the intro and the
+  three links.
+
+  params:
+    p                 page translations, from pageI18n(locale, 'obligations.previousYear')
+    year              the obligation year
+    isProducer        true for a certificate of compliance, false for a statement
+    declarationHref   link to the submitted certificate or statement
+    prnSearchHref     link to the PRN and PERN search
+    downloadPrnsHref  link to the CSV download of the year's PRNs and PERNs
+    prevYearCsocSubmitted  true when the current year is after the year shown and a
+                      certificate or statement was submitted for it
+#}
+{% macro previousYearContent(params) %}
+  <p class="govuk-body">{{ params.p.t('intro', { year: params.year }) }}</p>
+  <ul class="govuk-list govuk-list--bullet govuk-!-margin-left-2 govuk-!-margin-bottom-6">
+    {% if params.prevYearCsocSubmitted %}
+      <li>
+        <a class="govuk-link govuk-link--no-visited-state" href="{{ params.declarationHref }}">{{ params.p.t('viewCertificate' if params.isProducer else 'viewStatement', { year: params.year }) }}</a>
+      </li>
+    {% endif %}
+    <li>
+      <a class="govuk-link govuk-link--no-visited-state" href="{{ params.prnSearchHref }}">{{ params.p.t('viewPrns') }}</a>
+    </li>
+    <li>
+      <a class="govuk-link govuk-link--no-visited-state" href="{{ params.downloadPrnsHref }}">{{ params.p.t('downloadPrns', { year: params.year }) }}</a>
+    </li>
+  </ul>
+{% endmacro %}

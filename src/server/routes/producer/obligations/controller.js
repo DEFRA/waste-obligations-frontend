@@ -4,14 +4,19 @@ import {
   buildPrnsCsvRoute
 } from '#/server/routes/_shared/obligations/prns-csv-routes.js'
 import { buildComplianceRecordRoute } from '#/server/routes/_shared/obligations/compliance-record-routes.js'
+import { buildPreviousYearRoute } from '#/server/routes/_shared/obligations/previous-year-routes.js'
+import { certificateViewUrl } from '#/server/routes/producer/compliance/certificate-view/controller.js'
 import { buildObligationsChooseYearRoutes } from '#/server/routes/_shared/obligations/choose-year-routes.js'
 import {
   producerComplianceRecordPath,
+  producerPreviousYearPath,
+  backToYearPage,
   producerObligationsHomePath,
   producerObligationMaterialPath,
   producerPrnsCsvPath,
   producerObligationsPrnsCsvPath
 } from '#/server/routes/_shared/obligations/obligations-paths.js'
+import { buildLockedYearDeclarationRedirect } from '#/server/routes/_shared/obligations/_middlewares/locked-year-declaration-redirect.js'
 import { buildObligationsYearRule } from '#/server/routes/_shared/obligations/_middlewares/obligations-year-rule.js'
 import * as middlewares from '#/server/routes/_shared/obligations/_middlewares/index.js'
 import {
@@ -30,6 +35,13 @@ const obligationsYearRule = buildObligationsYearRule({
   paramKey: 'organisationId',
   obligationsPath: producerObligationsHomePath,
   compliancePath: producerComplianceRecordPath
+})
+
+// A year whose deadline has passed and which has a submitted certificate or
+// statement goes to that document rather than the page.
+const lockedYearDeclarationRedirect = buildLockedYearDeclarationRedirect({
+  paramKey: 'organisationId',
+  declarationViewUrl: certificateViewUrl
 })
 
 // The download has its own rule so an out-of-range year redirects to a file,
@@ -56,8 +68,9 @@ export const obligationsHomeController = {
       middlewares.allUsers,
       obligationsYearRule,
       middlewares.organisation,
-      middlewares.obligationsForYear,
       middlewares.declarations,
+      lockedYearDeclarationRedirect,
+      middlewares.obligationsForYear,
       middlewares.awaitingAcceptancePrns
     )
   },
@@ -109,7 +122,23 @@ export const obligationsChooseYearRoutes = buildObligationsChooseYearRoutes({
   paramsSchema: producerObligationsParamsSchema,
   pre: [middlewares.currentOrganisation, middlewares.allUsers],
   obligationsPath: producerObligationsHomePath,
-  compliancePath: producerComplianceRecordPath
+  compliancePath: producerComplianceRecordPath,
+  previousYearPath: producerPreviousYearPath
+})
+
+export const obligationsPreviousYearRoute = buildPreviousYearRoute({
+  path: '/producer/{organisationId}/obligations/previous-year',
+  paramKey: 'organisationId',
+  paramsSchema: producerObligationsParamsSchema,
+  pre: [
+    middlewares.currentOrganisation,
+    middlewares.allUsers,
+    middlewares.organisation,
+    middlewares.declarations
+  ],
+  isProducer: true,
+  obligationsPath: producerObligationsHomePath,
+  declarationViewUrl: certificateViewUrl
 })
 
 export const obligationsComplianceRecordRoute = buildComplianceRecordRoute({
@@ -142,13 +171,17 @@ export const obligationsPrnsCsvDownloadRoute = buildObligationsPrnsCsvRoute({
     middlewares.allUsers,
     obligationsPrnsCsvYearRule
   ],
-  backPath: producerObligationsHomePath
+  backPath: backToYearPage(
+    producerObligationsHomePath,
+    producerPreviousYearPath
+  )
 })
 
 export const obligationsRoutes = [
   obligationsHomeController,
   obligationMaterialController,
   ...obligationsChooseYearRoutes,
+  obligationsPreviousYearRoute,
   obligationsComplianceRecordRoute,
   obligationsPrnsCsvRoute,
   obligationsPrnsCsvDownloadRoute

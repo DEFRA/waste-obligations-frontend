@@ -6,7 +6,8 @@ import { packagingLink } from '#/server/common/helpers/packaging-link.js'
 import { renderValidationFailAction } from '#/server/common/helpers/validation-fail-action.js'
 import {
   COMPLIANCE_RECORD_YEAR,
-  getSelectableYears
+  getSelectableYears,
+  isPreviousYear
 } from './selectable-years.js'
 
 const CHOOSE_YEAR_VIEW = '_shared/obligations/views/choose-year'
@@ -63,6 +64,8 @@ function buildYearRequiredErrors(request) {
  * @param {Array}  options.pre       Route `pre` handlers.
  * @param {(id: string, year?: number) => string} options.obligationsPath
  * @param {(id: string, year: number) => string} options.compliancePath
+ * @param {(id: string, year: number) => string} options.previousYearPath
+ *   The page for a year whose deadline has passed.
  * @returns {[object, object]} `[getController, postController]`
  */
 export function buildObligationsChooseYearRoutes({
@@ -71,7 +74,8 @@ export function buildObligationsChooseYearRoutes({
   paramsSchema,
   pre,
   obligationsPath,
-  compliancePath
+  compliancePath,
+  previousYearPath
 }) {
   const options = {
     validate: { params: paramsSchema, failAction: renderValidationFailAction },
@@ -107,11 +111,21 @@ export function buildObligationsChooseYearRoutes({
       }
 
       const id = request.params[paramKey]
-      request.yar.set(chosenYearSessionKey(paramKey, id), year)
-      const target =
-        year === COMPLIANCE_RECORD_YEAR
-          ? compliancePath(id, year)
-          : obligationsPath(id, year)
+      const previousYear = isPreviousYear(year, now())
+
+      // A previous year is not kept: Back from its page shows nothing selected.
+      request.yar.set(
+        chosenYearSessionKey(paramKey, id),
+        previousYear ? null : year
+      )
+
+      let target = obligationsPath(id, year)
+
+      if (year === COMPLIANCE_RECORD_YEAR) {
+        target = compliancePath(id, year)
+      } else if (previousYear) {
+        target = previousYearPath(id, year)
+      }
 
       return h.redirect(target)
     }

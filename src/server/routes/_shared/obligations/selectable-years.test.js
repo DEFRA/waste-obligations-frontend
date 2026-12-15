@@ -2,7 +2,8 @@ import { describe, expect, test } from 'vitest'
 
 import {
   COMPLIANCE_RECORD_YEAR,
-  getSelectableYears
+  getSelectableYears,
+  isPreviousYear
 } from './selectable-years.js'
 
 describe('getSelectableYears', () => {
@@ -35,5 +36,16 @@ describe('getSelectableYears', () => {
 
   test('treats 2025 as the last year without calculated obligations', () => {
     expect(COMPLIANCE_RECORD_YEAR).toBe(2025)
+  })
+})
+
+describe('isPreviousYear', () => {
+  test.each([
+    [2026, '2027-01-31T12:00:00Z', false],
+    [2026, '2027-02-01T12:00:00Z', true],
+    [2027, '2027-02-01T12:00:00Z', false],
+    [2025, '2027-02-01T12:00:00Z', false]
+  ])('year %s on %s is %s', (year, date, expected) => {
+    expect(isPreviousYear(year, new Date(date))).toBe(expected)
   })
 })
