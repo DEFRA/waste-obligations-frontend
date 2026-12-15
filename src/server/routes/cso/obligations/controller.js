@@ -133,6 +133,7 @@ export const obligationsPreviousYearRoute = buildPreviousYearRoute({
   pre: [
     middlewares.currentComplianceScheme,
     middlewares.allUsers,
+    obligationsYearRule,
     middlewares.organisation,
     middlewares.declarations
   ],

@@ -1778,6 +1778,42 @@ describe('obligations routes', () => {
       expect(statusCode).toBe(statusCodes.redirect)
     })
 
+    test.each([
+      ['producer', 'producer', () => organisationId, 1900],
+      ['producer', 'producer', () => organisationId, 2020],
+      ['producer', 'producer', () => organisationId, 2025],
+      ['compliance scheme', 'cso', () => schemeId, 2020]
+    ])(
+      'a %s typing the year %i goes to the compliance record page without loading declarations',
+      async (_label, kind, getId, year) => {
+        getComplianceDeclarationsMock.mockClear()
+
+        const { statusCode, headers } = await get(
+          `/${kind}/${getId()}/obligations/previous-year?year=${year}`
+        )
+
+        expect(statusCode).toBe(statusCodes.redirect)
+        expect(headers.location).toBe(
+          `/${kind}/${getId()}/obligations/compliance-record`
+        )
+        expect(getComplianceDeclarationsMock).not.toHaveBeenCalled()
+      }
+    )
+
+    test('a year the user cannot choose goes to the current year without loading declarations', async () => {
+      getComplianceDeclarationsMock.mockClear()
+
+      const { statusCode, headers } = await get(
+        `/producer/${organisationId}/obligations/previous-year?year=2030`
+      )
+
+      expect(statusCode).toBe(statusCodes.redirect)
+      expect(headers.location).toBe(
+        `/producer/${organisationId}/obligations?year=2027`
+      )
+      expect(getComplianceDeclarationsMock).not.toHaveBeenCalled()
+    })
+
     test('choosing the year after the deadline goes to the previous year page', async () => {
       getComplianceDeclarationsMock.mockResolvedValue({
         complianceDeclarations: submitted
