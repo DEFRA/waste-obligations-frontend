@@ -18,6 +18,7 @@ import {
 } from '#/server/routes/_shared/obligations/obligations-paths.js'
 import { buildLockedYearDeclarationRedirect } from '#/server/routes/_shared/obligations/_middlewares/locked-year-declaration-redirect.js'
 import { buildObligationsYearRule } from '#/server/routes/_shared/obligations/_middlewares/obligations-year-rule.js'
+import { buildPreviousYearYearRule } from '#/server/routes/_shared/obligations/_middlewares/previous-year-year-rule.js'
 import * as middlewares from '#/server/routes/_shared/obligations/_middlewares/index.js'
 import {
   producerObligationsPre,
@@ -34,6 +35,11 @@ import { buildManageObligationsViewModel } from '#/server/routes/_shared/obligat
 const obligationsYearRule = buildObligationsYearRule({
   paramKey: 'organisationId',
   obligationsPath: producerObligationsHomePath,
+  compliancePath: producerComplianceRecordPath
+})
+
+const previousYearYearRule = buildPreviousYearYearRule({
+  paramKey: 'organisationId',
   compliancePath: producerComplianceRecordPath
 })
 
@@ -133,7 +139,7 @@ export const obligationsPreviousYearRoute = buildPreviousYearRoute({
   pre: [
     middlewares.currentOrganisation,
     middlewares.allUsers,
-    obligationsYearRule,
+    previousYearYearRule,
     middlewares.organisation,
     middlewares.declarations
   ],
