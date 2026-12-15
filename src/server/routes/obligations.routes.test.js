@@ -1716,7 +1716,7 @@ describe('obligations routes', () => {
       expect(result).toContain('gweld eich tystysgrif cydymffurfio 2026')
       expect(result).toContain('weld eich PRNs a’ch PERNs')
       expect(result).toContain(
-        'lawrlwytho rhestr o&#39;ch PRNs a&#39;ch PERNs ar gyfer 2026 (CSV)'
+        'lawrlwytho rhestr o’ch PRNs a’ch PERNs ar gyfer 2026 (CSV)'
       )
     })
 
@@ -1813,6 +1813,26 @@ describe('obligations routes', () => {
         )
 
         expect(statusCode).toBe(statusCodes.notFound)
+        expect(getComplianceDeclarationsMock).not.toHaveBeenCalled()
+      }
+    )
+
+    test.each([
+      ['producer', 'producer', () => organisationId],
+      ['compliance scheme', 'cso', () => schemeId]
+    ])(
+      'a %s material page for a year whose deadline has passed shows the previous year page',
+      async (_label, kind, getId) => {
+        getComplianceDeclarationsMock.mockClear()
+
+        const { statusCode, headers } = await get(
+          `/${kind}/${getId()}/obligations/aluminium?year=${previousYear}`
+        )
+
+        expect(statusCode).toBe(statusCodes.redirect)
+        expect(headers.location).toBe(
+          `/${kind}/${getId()}/obligations/previous-year?year=${previousYear}`
+        )
         expect(getComplianceDeclarationsMock).not.toHaveBeenCalled()
       }
     )

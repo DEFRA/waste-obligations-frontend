@@ -49,7 +49,7 @@
       "parentKey": "obligations-previous-year",
       "section": "Record page for a previous year whose deadline has passed and which has a submitted certificate or statement of compliance. Welsh text is taken from the ticket content table, confirmed final.",
       "english": "download a list of your {{year}} PRNs and PERNs (CSV)",
-      "welsh": "lawrlwytho rhestr o'ch PRNs a'ch PERNs ar gyfer {{year}} (CSV)",
+      "welsh": "lawrlwytho rhestr o’ch PRNs a’ch PERNs ar gyfer {{year}} (CSV)",
       "figmaUrl": ""
     }
   ]

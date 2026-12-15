@@ -9,14 +9,15 @@ import { statementViewUrl } from '#/server/routes/cso/compliance/statement-view/
 import { buildObligationsChooseYearRoutes } from '#/server/routes/_shared/obligations/choose-year-routes.js'
 import {
   csoComplianceRecordPath,
-  csoPreviousYearPath,
-  backToYearPage,
   csoObligationsHomePath,
   csoObligationMaterialPath,
   csoPrnsCsvPath,
-  csoObligationsPrnsCsvPath
+  csoObligationsPrnsCsvPath,
+  csoPreviousYearPath,
+  backToYearPage
 } from '#/server/routes/_shared/obligations/obligations-paths.js'
 import { buildLockedYearDeclarationRedirect } from '#/server/routes/_shared/obligations/_middlewares/locked-year-declaration-redirect.js'
+import { buildLockedYearPreviousYearRedirect } from '#/server/routes/_shared/obligations/_middlewares/locked-year-previous-year-redirect.js'
 import { buildObligationsYearRule } from '#/server/routes/_shared/obligations/_middlewares/obligations-year-rule.js'
 import { buildPreviousYearYearRule } from '#/server/routes/_shared/obligations/_middlewares/previous-year-year-rule.js'
 import * as middlewares from '#/server/routes/_shared/obligations/_middlewares/index.js'
@@ -58,6 +59,13 @@ const obligationsPrnsCsvYearRule = buildObligationsYearRule({
   compliancePath: csoPrnsCsvPath
 })
 
+// A material page for a year whose deadline has passed shows the previous year
+// page instead.
+const lockedYearPreviousYearRedirect = buildLockedYearPreviousYearRedirect({
+  paramKey: 'schemeId',
+  previousYearPath: csoPreviousYearPath
+})
+
 const obligationMaterialYearRule = buildObligationsYearRule({
   paramKey: 'schemeId',
   obligationsPath: (id, year, request) =>
@@ -74,9 +82,9 @@ export const obligationsHomeController = {
       middlewares.allUsers,
       obligationsYearRule,
       middlewares.organisation,
-      middlewares.declarations,
       lockedYearDeclarationRedirect,
       middlewares.obligationsForYear,
+      middlewares.declarations,
       middlewares.awaitingAcceptancePrns
     )
   },
@@ -106,6 +114,7 @@ export const obligationMaterialController = {
       middlewares.currentComplianceScheme,
       middlewares.allUsers,
       obligationMaterialYearRule,
+      lockedYearPreviousYearRedirect,
       middlewares.organisation,
       middlewares.obligationsForYear
     ]

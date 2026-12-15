@@ -1,6 +1,7 @@
 import { now } from '#/server/common/helpers/clock.js'
 import { getLocale } from '#/server/common/helpers/i18n/get-locale.js'
 import { pickLatestSubmittedDeclarationForYear } from '#/server/routes/_shared/compliance/compliance-declaration.js'
+import { declarations } from '#/server/routes/_shared/compliance/_middlewares/declarations.js'
 import { isPreviousYear } from '#/server/routes/_shared/obligations/selectable-years.js'
 
 /**
@@ -9,7 +10,9 @@ import { isPreviousYear } from '#/server/routes/_shared/obligations/selectable-y
  * and which has one. A year with none, or one still open to manage, carries on
  * to the page.
  *
- * Runs after the `declarations` pre handler, which loads them.
+ * It loads the declarations itself, and only for a year whose deadline has
+ * passed, so a year still open to manage costs no extra request. It runs before
+ * the obligations are worked out, so none are for a year it redirects.
  *
  * @param {object} options
  * @param {string} options.paramKey  `'organisationId'` or `'schemeId'`.
@@ -20,7 +23,7 @@ export function buildLockedYearDeclarationRedirect({
   declarationViewUrl
 }) {
   return {
-    method(request, h) {
+    async method(request, h) {
       const { year } = request.query
 
       if (!isPreviousYear(year, now())) {
@@ -28,7 +31,7 @@ export function buildLockedYearDeclarationRedirect({
       }
 
       const declaration = pickLatestSubmittedDeclarationForYear(
-        request.pre.declarations,
+        await declarations.method(request),
         year
       )
 

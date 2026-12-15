@@ -762,7 +762,7 @@
       "viewCertificate": "gweld eich tystysgrif cydymffurfio {{year}}",
       "viewStatement": "gweld eich datganiad cydymffurfio {{year}}",
       "viewPrns": "weld eich PRNs a’ch PERNs",
-      "downloadPrns": "lawrlwytho rhestr o'ch PRNs a'ch PERNs ar gyfer {{year}} (CSV)"
+      "downloadPrns": "lawrlwytho rhestr o’ch PRNs a’ch PERNs ar gyfer {{year}} (CSV)"
     },
     "material": {
       "title": "Eich rhwymedigaeth ailgylchu {{year}} ar gyfer {{material}}",
