@@ -2165,6 +2165,61 @@ describe('obligations routes', () => {
         }
       )
 
+      test.each([
+        ['producer', `/producer/${organisationId}/obligations/prns.csv`],
+        ['compliance scheme', `/cso/${schemeId}/obligations/prns.csv`]
+      ])(
+        'downloads the notes of a %s by obligation year, not issue year, once the deadline has passed',
+        async (_, path) => {
+          const note = (id, obligationYear, issuedAt, decemberWaste) => ({
+            ...prnFor(id, obligationYear),
+            issuedAt,
+            decemberWaste
+          })
+          getOrganisationPrnsMock.mockResolvedValue({
+            prns: [
+              note('mid-year', 2026, '2026-06-01T10:00:00.000Z', false),
+              note('december-kept', 2026, '2026-12-10T10:00:00.000Z', true),
+              note('december-moved', 2027, '2026-12-12T10:00:00.000Z', true),
+              note('january', 2026, '2027-01-15T10:00:00.000Z', false),
+              note('earlier-december', 2025, '2025-12-10T10:00:00.000Z', true),
+              note('earlier-moved', 2026, '2025-12-11T10:00:00.000Z', true)
+            ],
+            total: 6,
+            page: 1,
+            pageSize: 100
+          })
+          vi.useFakeTimers({ toFake: ['Date'] })
+          vi.setSystemTime(new Date('2027-02-01T12:00:00Z'))
+
+          try {
+            const response = await injectAuthed(
+              server,
+              { method: 'GET', url: `${path}?year=2026` },
+              authHeaders
+            )
+
+            expect(response.statusCode).toBe(statusCodes.ok)
+            expect(response.headers['content-disposition']).toBe(
+              'attachment; filename="PRNDetail_2026.csv"'
+            )
+            const numbers = response.result
+              .split('\r\n')
+              .slice(1)
+              .filter(Boolean)
+              .map((row) => row.split(',')[0])
+            expect(numbers.sort()).toEqual([
+              'PRN-december-kept',
+              'PRN-earlier-moved',
+              'PRN-january',
+              'PRN-mid-year'
+            ])
+          } finally {
+            vi.useRealTimers()
+          }
+        }
+      )
+
       test('says there is nothing to download when no PRN is for the year', async () => {
         getOrganisationPrnsMock.mockResolvedValue({
           prns: [prnFor('2', currentYear - 1)],
