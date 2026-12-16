@@ -10,23 +10,12 @@ export const declarations = {
     const organisationId = resolveComplianceOrganisationId(request)
     const { year } = request.query
 
-    // A page that checks the declarations early (the redirect for a year past
-    // its deadline) and again in its own pre handlers asks the API once.
-    const loaded = (request.app.loadedDeclarations ??= new Map())
-    const key = `${organisationId}:${year}`
-
-    if (loaded.has(key)) {
-      return loaded.get(key)
-    }
-
     try {
       const result =
         await request.server.app.wasteObligationsApi.getComplianceDeclarations(
           organisationId,
           year
         )
-      loaded.set(key, result.complianceDeclarations)
-
       return result.complianceDeclarations
     } catch (error) {
       logApplicationError(

@@ -61,7 +61,6 @@ describe('obligations _middlewares index', () => {
       return {
         params,
         query: { year: 2026 },
-        app: {},
         logger: { warn: vi.fn() },
         server: {
           app: {

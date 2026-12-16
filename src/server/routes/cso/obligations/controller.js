@@ -16,7 +16,6 @@ import {
   csoPreviousYearPath,
   backToYearPage
 } from '#/server/routes/_shared/obligations/obligations-paths.js'
-import { buildLockedYearDeclarationRedirect } from '#/server/routes/_shared/obligations/_middlewares/locked-year-declaration-redirect.js'
 import { buildLockedYearPreviousYearRedirect } from '#/server/routes/_shared/obligations/_middlewares/locked-year-previous-year-redirect.js'
 import { buildObligationsYearRule } from '#/server/routes/_shared/obligations/_middlewares/obligations-year-rule.js'
 import { buildPreviousYearYearRule } from '#/server/routes/_shared/obligations/_middlewares/previous-year-year-rule.js'
@@ -44,13 +43,6 @@ const previousYearYearRule = buildPreviousYearYearRule({
   compliancePath: csoComplianceRecordPath
 })
 
-// A year whose deadline has passed and which has a submitted certificate or
-// statement goes to that document rather than the page.
-const lockedYearDeclarationRedirect = buildLockedYearDeclarationRedirect({
-  paramKey: 'schemeId',
-  declarationViewUrl: statementViewUrl
-})
-
 // The download has its own rule so an out-of-range year redirects to a file,
 // not to the page.
 const obligationsPrnsCsvYearRule = buildObligationsYearRule({
@@ -59,8 +51,8 @@ const obligationsPrnsCsvYearRule = buildObligationsYearRule({
   compliancePath: csoPrnsCsvPath
 })
 
-// A material page for a year whose deadline has passed shows the previous year
-// page instead.
+// A Manage Obligations page or a material page for a year whose deadline has
+// passed shows the previous year page instead.
 const lockedYearPreviousYearRedirect = buildLockedYearPreviousYearRedirect({
   paramKey: 'schemeId',
   previousYearPath: csoPreviousYearPath
@@ -81,8 +73,8 @@ export const obligationsHomeController = {
     pre: csoObligationsPre(
       middlewares.allUsers,
       obligationsYearRule,
+      lockedYearPreviousYearRedirect,
       middlewares.organisation,
-      lockedYearDeclarationRedirect,
       middlewares.obligationsForYear,
       middlewares.declarations,
       middlewares.awaitingAcceptancePrns

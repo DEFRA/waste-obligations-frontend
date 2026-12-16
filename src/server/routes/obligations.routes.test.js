@@ -209,7 +209,6 @@ describe('obligations routes', () => {
     })
 
     describe('csoc tile states', () => {
-      const deadlinePassedDate = '2027-02-01T12:00:00Z'
       const cancelled = [
         { id: 'cancelled-1', obligationYear: currentYear, status: 'Cancelled' }
       ]
@@ -283,48 +282,6 @@ describe('obligations routes', () => {
           expect.stringContaining('Resubmit your certificate')
         )
         expect(result).not.toEqual(expect.stringContaining('You missed'))
-      })
-
-      test('missed: shows the missed deadline copy with no submit button after the deadline', async () => {
-        const { result, statusCode } = await getPage({
-          date: deadlinePassedDate
-        })
-
-        expect(statusCode).toBe(statusCodes.ok)
-        expect(result).toEqual(
-          expect.stringContaining(
-            'You missed the certificate of compliance deadline'
-          )
-        )
-        expect(result).toEqual(
-          expect.stringContaining('The Environment Agency will contact you')
-        )
-        expect(result).not.toEqual(
-          expect.stringContaining('Submit your certificate')
-        )
-        expect(result).not.toEqual(
-          expect.stringContaining('Resubmit your certificate')
-        )
-      })
-
-      test('missed-cancelled: explains that a cancelled year can no longer be resubmitted after the deadline', async () => {
-        const { result, statusCode } = await getPage({
-          declarations: cancelled,
-          date: deadlinePassedDate
-        })
-
-        expect(statusCode).toBe(statusCodes.ok)
-        expect(result).toEqual(
-          expect.stringContaining(
-            'You missed the certificate of compliance deadline'
-          )
-        )
-        expect(result).toEqual(
-          expect.stringContaining('you can no longer resubmit your certificate')
-        )
-        expect(result).not.toEqual(
-          expect.stringContaining('Resubmit your certificate')
-        )
       })
     })
 
@@ -1633,6 +1590,7 @@ describe('obligations routes', () => {
   describe('previous year page', () => {
     const previousYear = 2026
     const afterDeadline = '2027-02-01T12:00:00Z'
+    const beforeDeadline = '2027-01-31T12:00:00Z'
     const declarationId = '6512a0f0c0ffee0000000009'
     const submitted = [
       { id: declarationId, obligationYear: previousYear, status: 'Submitted' }
@@ -1791,14 +1749,19 @@ describe('obligations routes', () => {
       getComplianceDeclarationsMock.mockResolvedValue({
         complianceDeclarations: submitted
       })
+      vi.useFakeTimers({ toFake: ['Date'] })
+      vi.setSystemTime(new Date(beforeDeadline))
 
-      const { statusCode } = await injectAuthed(
+      const { statusCode, headers } = await injectAuthed(
         server,
         { method: 'GET', url: producerUrl },
         authHeaders
       )
 
       expect(statusCode).toBe(statusCodes.redirect)
+      expect(headers.location).toBe(
+        `/producer/${organisationId}/obligations?year=${previousYear}`
+      )
     })
 
     test.each([
@@ -1894,39 +1857,36 @@ describe('obligations routes', () => {
         [
           'producer',
           producerHome,
-          `/producer/${organisationId}/compliance/certificate/${declarationId}`
+          `/producer/${organisationId}/obligations/previous-year?year=${previousYear}`
         ],
         [
           'compliance scheme',
           csoHome,
-          `/cso/${schemeId}/compliance/statement/${declarationId}`
+          `/cso/${schemeId}/obligations/previous-year?year=${previousYear}`
         ]
       ])(
-        'sends a %s to the submitted certificate or statement',
+        'shows a %s the previous year page, whether or not a CSoC was submitted',
         async (_kind, url, expected) => {
-          const { statusCode, headers } = await get(url)
+          getComplianceDeclarationsMock.mockClear()
 
-          expect(statusCode).toBe(statusCodes.redirect)
-          expect(headers.location).toContain(expected)
+          for (const declarations of [submitted, []]) {
+            const { statusCode, headers } = await get(url, { declarations })
+
+            expect(statusCode).toBe(statusCodes.redirect)
+            expect(headers.location).toBe(expected)
+          }
+
           expect(getOrganisationObligationsMock).not.toHaveBeenCalled()
+          expect(getComplianceDeclarationsMock).not.toHaveBeenCalled()
         }
       )
-
-      test('keeps the user on the page when no CSoC was submitted for the year', async () => {
-        const { statusCode, result } = await get(producerHome, {
-          declarations: []
-        })
-
-        expect(statusCode).toBe(statusCodes.ok)
-        expect(result).toContain(
-          `Manage your ${previousYear} recycling obligations`
-        )
-      })
 
       test('keeps the user on the page before the deadline has passed', async () => {
         getComplianceDeclarationsMock.mockResolvedValue({
           complianceDeclarations: submitted
         })
+        vi.useFakeTimers({ toFake: ['Date'] })
+        vi.setSystemTime(new Date(beforeDeadline))
 
         const { statusCode, result } = await injectAuthed(
           server,
