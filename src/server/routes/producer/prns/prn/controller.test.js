@@ -555,8 +555,7 @@ describe('prnSingleController', () => {
     expect(prnSingleController.options.pre).toEqual([
       currentOrganisation,
       noteUser,
-      complianceMiddlewares.organisation,
-      producerPrnMiddlewares.prn
+      [complianceMiddlewares.organisation, producerPrnMiddlewares.prn]
     ])
   })
 

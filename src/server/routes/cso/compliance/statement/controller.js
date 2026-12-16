@@ -16,7 +16,7 @@ export const statementController = {
   path: '/cso/{schemeId}/compliance/statement',
   options: {
     ...csoComplianceRouteOptions,
-    pre: csoCompliancePre(middlewares.organisation, middlewares.declarations)
+    pre: csoCompliancePre([middlewares.organisation, middlewares.declarations])
   },
   async handler(request, h) {
     const { schemeId } = request.params

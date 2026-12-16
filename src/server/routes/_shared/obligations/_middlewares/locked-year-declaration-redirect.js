@@ -1,3 +1,4 @@
+import { organisation } from '#/server/common/routes/middleware/organisation.js'
 import { now } from '#/server/common/helpers/clock.js'
 import { getLocale } from '#/server/common/helpers/i18n/get-locale.js'
 import { pickLatestSubmittedDeclarationForYear } from '#/server/routes/_shared/compliance/compliance-declaration.js'
@@ -38,6 +39,9 @@ export function buildLockedYearDeclarationRedirect({
       if (!declaration) {
         return h.continue
       }
+
+      // Redirects bypass the page reads. Preserve the missing organisation 404.
+      await organisation.method(request)
 
       return h
         .redirect(

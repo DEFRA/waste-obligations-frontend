@@ -34,10 +34,10 @@ export const prnSingleController = {
   path: '/cso/{schemeId}/prns/{prnId}',
   options: {
     ...prnRouteOptions,
-    pre: viewSingleSchemePrn(
+    pre: viewSingleSchemePrn([
       complianceMiddlewares.organisation,
       csoPrnMiddlewares.prn
-    )
+    ])
   },
   async handler(request, h) {
     const { schemeId } = request.params

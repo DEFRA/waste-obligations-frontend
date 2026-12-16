@@ -155,6 +155,62 @@ describe('obligations routes', () => {
     config.set('features.showPrns', previousShowPrnsFlag)
   })
 
+  test.each([
+    ['producer home', `/producer/${organisationId}/obligations`, 1],
+    ['CSO home', `/cso/${schemeId}/obligations`, 1],
+    [
+      'producer material',
+      `/producer/${organisationId}/obligations/aluminium`,
+      0
+    ],
+    ['CSO material', `/cso/${schemeId}/obligations/aluminium`, 0]
+  ])('%s starts all page reads in parallel', async (_, path, homeCalls) => {
+    const { promise: gate, resolve: release } = Promise.withResolvers()
+    getOrganisationMock.mockImplementation(async () => {
+      await gate
+      return buildOrganisation()
+    })
+
+    const response = injectAuthed(
+      server,
+      { method: 'GET', url: `${path}?year=${currentYear}` },
+      authHeaders
+    )
+
+    try {
+      await vi.waitFor(() => {
+        expect(getOrganisationMock).toHaveBeenCalledOnce()
+        expect(getOrganisationObligationsMock).toHaveBeenCalledOnce()
+        expect(getComplianceDeclarationsMock).toHaveBeenCalledTimes(homeCalls)
+        expect(getOrganisationPrnsMock).toHaveBeenCalledTimes(homeCalls)
+      })
+    } finally {
+      release()
+    }
+
+    expect((await response).statusCode).toBe(statusCodes.ok)
+  })
+
+  test.each([
+    ['producer', `/producer/${unauthorisedOrganisationId}/obligations`],
+    ['CSO', `/cso/${unauthorisedSchemeId}/obligations`]
+  ])(
+    '%s obligations does not load page data without access',
+    async (_, path) => {
+      const response = await injectAuthed(
+        server,
+        { method: 'GET', url: `${path}?year=${currentYear}` },
+        authHeaders
+      )
+
+      expect(response.statusCode).toBe(statusCodes.forbidden)
+      expect(getOrganisationMock).not.toHaveBeenCalled()
+      expect(getOrganisationObligationsMock).not.toHaveBeenCalled()
+      expect(getComplianceDeclarationsMock).not.toHaveBeenCalled()
+      expect(getOrganisationPrnsMock).not.toHaveBeenCalled()
+    }
+  )
+
   describe('producer obligations home', () => {
     const url = `/producer/${organisationId}/obligations?year=${currentYear}`
 

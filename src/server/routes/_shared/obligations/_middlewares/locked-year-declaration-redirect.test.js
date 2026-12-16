@@ -1,3 +1,4 @@
+import { organisation } from '#/server/common/routes/middleware/organisation.js'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { declarations } from '#/server/routes/_shared/compliance/_middlewares/declarations.js'
@@ -9,6 +10,10 @@ vi.mock(
     declarations: { method: vi.fn() }
   })
 )
+
+vi.mock('#/server/common/routes/middleware/organisation.js', () => ({
+  organisation: { method: vi.fn() }
+}))
 
 const submitted = { id: 'd-1', obligationYear: 2026, status: 'Submitted' }
 
@@ -44,6 +49,7 @@ describe('buildLockedYearDeclarationRedirect', () => {
   }
 
   beforeEach(() => {
+    organisation.method.mockReset()
     declarations.method.mockReset()
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date('2027-02-01T12:00:00Z'))
@@ -58,6 +64,11 @@ describe('buildLockedYearDeclarationRedirect', () => {
 
     expect(h.redirect).toHaveBeenCalledWith('/view/o-1/en/d-1')
     expect(result).toBe('taken over')
+  })
+
+  test('checks the organisation before redirecting', async () => {
+    organisation.method.mockRejectedValueOnce(new Error('Missing organisation'))
+    await expect(run()).rejects.toThrow('Missing organisation')
   })
 
   test('treats an accepted declaration as submitted', async () => {

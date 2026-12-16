@@ -10,14 +10,14 @@ export const prnsListRoutes = buildPrnsListRoutes({
   path: '/producer/{organisationId}/prns',
   paramKey: 'organisationId',
   userType: 'producer',
-  viewPre: viewProducerPrns(
+  viewPre: viewProducerPrns([
     complianceMiddlewares.organisation,
     producerPrnMiddlewares.prns
-  ),
-  pre: selectProducerPrns(
+  ]),
+  pre: selectProducerPrns([
     complianceMiddlewares.organisation,
     producerPrnMiddlewares.prns
-  )
+  ])
 })
 
 export const [

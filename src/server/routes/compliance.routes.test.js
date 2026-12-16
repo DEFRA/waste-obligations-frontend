@@ -246,6 +246,42 @@ describe('compliance routes', () => {
     await stopTestServer(server)
   })
 
+  test.each([
+    ['', 0],
+    ['/submit', 1]
+  ])('starts certificate%s reads together', async (suffix, obligationCalls) => {
+    const { promise, resolve } = Promise.withResolvers()
+    getOrganisationMock.mockReturnValueOnce(promise)
+    wasteObligationsApiMock.getComplianceDeclarations.mockResolvedValue({
+      complianceDeclarations: []
+    })
+    const response = injectAuthed(
+      server,
+      {
+        method: 'GET',
+        url: `/producer/${organisationId}/compliance/certificate${suffix}?year=${currentYear}`
+      },
+      authHeaders
+    )
+    try {
+      await vi.waitFor(() => {
+        expect(getOrganisationMock).toHaveBeenCalledOnce()
+        expect(
+          wasteObligationsApiMock.getComplianceDeclarations
+        ).toHaveBeenCalledOnce()
+        expect(
+          wasteObligationsApiMock.getOrganisationObligations
+        ).toHaveBeenCalledTimes(obligationCalls)
+      })
+    } finally {
+      resolve(
+        buildCertificateSubmitRedisPayload(organisationId, currentYear)
+          .organisation
+      )
+    }
+    expect((await response).statusCode).toBe(statusCodes.ok)
+  })
+
   async function expectForbiddenForUnenrolledAccess(
     requestOptions,
     { expectedStatusCode = statusCodes.forbidden } = {}

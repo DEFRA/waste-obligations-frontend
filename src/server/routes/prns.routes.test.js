@@ -145,6 +145,33 @@ describe('prn routes', () => {
     config.set('features.showPrns', previousShowPrnsFlag)
   })
 
+  test.each([
+    [`/producer/${organisationId}/prns`, getOrganisationPrnsMock],
+    [`/cso/${schemeId}/prns`, getOrganisationPrnsMock],
+    [`/producer/${organisationId}/prns/${prnId}`, getPrnMock],
+    [`/cso/${schemeId}/prns/${prnId}`, getPrnMock]
+  ])(
+    'starts the PRN read alongside organisation details on %s',
+    async (path, read) => {
+      const { promise, resolve } = Promise.withResolvers()
+      getOrganisationMock.mockReturnValueOnce(promise)
+      const response = injectAuthed(
+        server,
+        { method: 'GET', url: `${path}?year=2026` },
+        authHeaders
+      )
+      try {
+        await vi.waitFor(() => {
+          expect(getOrganisationMock).toHaveBeenCalledOnce()
+          expect(read).toHaveBeenCalledOnce()
+        })
+      } finally {
+        resolve(buildOrganisation())
+      }
+      expect((await response).statusCode).toBe(statusCodes.ok)
+    }
+  )
+
   describe('producer PRNs list', () => {
     const url = `/producer/${organisationId}/prns?year=2026`
 

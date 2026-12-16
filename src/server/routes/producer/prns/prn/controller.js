@@ -33,10 +33,10 @@ export const prnSingleController = {
   path: '/producer/{organisationId}/prns/{prnId}',
   options: {
     ...prnRouteOptions,
-    pre: viewSinglePrn(
+    pre: viewSinglePrn([
       complianceMiddlewares.organisation,
       producerPrnMiddlewares.prn
-    )
+    ])
   },
   async handler(request, h) {
     const { organisationId } = request.params

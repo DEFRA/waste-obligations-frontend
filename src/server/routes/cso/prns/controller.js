@@ -10,14 +10,14 @@ export const prnsListRoutes = buildPrnsListRoutes({
   path: '/cso/{schemeId}/prns',
   paramKey: 'schemeId',
   userType: 'cso',
-  viewPre: viewSchemePrns(
+  viewPre: viewSchemePrns([
     complianceMiddlewares.organisation,
     csoPrnMiddlewares.prns
-  ),
-  pre: selectSchemePrns(
+  ]),
+  pre: selectSchemePrns([
     complianceMiddlewares.organisation,
     csoPrnMiddlewares.prns
-  )
+  ])
 })
 
 export const [

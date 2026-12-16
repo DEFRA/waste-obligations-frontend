@@ -83,11 +83,13 @@ export const obligationsHomeController = {
     pre: csoObligationsPre(
       middlewares.allUsers,
       obligationsYearRule,
-      middlewares.organisation,
       lockedYearDeclarationRedirect,
-      middlewares.obligationsForYear,
-      middlewares.declarations,
-      middlewares.awaitingAcceptancePrns
+      [
+        middlewares.organisation,
+        middlewares.obligationsForYear,
+        middlewares.declarations,
+        middlewares.awaitingAcceptancePrns
+      ]
     )
   },
   handler(request, h) {
@@ -117,8 +119,7 @@ export const obligationMaterialController = {
       middlewares.allUsers,
       obligationMaterialYearRule,
       lockedYearPreviousYearRedirect,
-      middlewares.organisation,
-      middlewares.obligationsForYear
+      [middlewares.organisation, middlewares.obligationsForYear]
     ]
   },
   handler(request, h) {

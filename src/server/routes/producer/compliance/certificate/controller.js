@@ -14,10 +14,10 @@ export const certificateController = {
   path: '/producer/{organisationId}/compliance/certificate',
   options: {
     ...producerComplianceRouteOptions,
-    pre: producerCompliancePre(
+    pre: producerCompliancePre([
       middlewares.organisation,
       middlewares.declarations
-    )
+    ])
   },
   async handler(request, h) {
     const { organisationId } = request.params

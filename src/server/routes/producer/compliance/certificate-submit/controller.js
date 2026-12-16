@@ -35,11 +35,11 @@ export const certificateSubmitController = {
   path: '/producer/{organisationId}/compliance/certificate/submit',
   options: {
     ...producerComplianceRouteOptions,
-    pre: producerCompliancePre(
+    pre: producerCompliancePre([
       middlewares.organisation,
       middlewares.declarations,
       middlewares.obligations
-    )
+    ])
   },
   async handler(request, h) {
     const { organisationId } = request.params
@@ -111,14 +111,14 @@ export const certificateSubmitPostController = {
   path: '/producer/{organisationId}/compliance/certificate/submit',
   options: {
     ...producerComplianceRouteOptions,
-    pre: producerCompliancePre(
+    pre: producerCompliancePre([
       middlewares.declarations,
       createSubmitCachePreHandler({
         buildCacheKey: buildCertificateSubmitCacheKey,
         readCacheRaw: readCertificateSubmitCacheRaw,
         entityIdParam: 'organisationId'
       })
-    ),
+    ]),
     validate: {
       ...producerComplianceRouteOptions.validate,
       payload: certificateSubmitPostPayloadSchema
