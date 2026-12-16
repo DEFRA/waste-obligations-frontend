@@ -59,7 +59,11 @@ describe('producer PRNs list routes', () => {
     expect(prnsListController.options.pre).toEqual([
       currentOrganisation,
       noteUser,
-      [complianceMiddlewares.organisation, producerPrnMiddlewares.prns]
+      [
+        complianceMiddlewares.organisation,
+        { ...producerPrnMiddlewares.prns, failAction: 'ignore' }
+      ],
+      expect.any(Function)
     ])
   })
 
@@ -67,7 +71,11 @@ describe('producer PRNs list routes', () => {
     expect(prnsListPostController.options.pre).toEqual([
       currentOrganisation,
       noteUser,
-      [complianceMiddlewares.organisation, producerPrnMiddlewares.prns]
+      [
+        complianceMiddlewares.organisation,
+        { ...producerPrnMiddlewares.prns, failAction: 'ignore' }
+      ],
+      expect.any(Function)
     ])
   })
 })

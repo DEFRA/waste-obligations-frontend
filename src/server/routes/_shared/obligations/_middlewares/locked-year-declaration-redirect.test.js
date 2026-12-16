@@ -39,6 +39,7 @@ describe('buildLockedYearDeclarationRedirect', () => {
       {
         params: { organisationId: 'o-1' },
         query: { year, ...(lang && { lang }) },
+        app: {},
         headers: {},
         yar: { get: () => null, set: () => {} }
       },
@@ -69,6 +70,7 @@ describe('buildLockedYearDeclarationRedirect', () => {
   test('checks the organisation before redirecting', async () => {
     organisation.method.mockRejectedValueOnce(new Error('Missing organisation'))
     await expect(run()).rejects.toThrow('Missing organisation')
+    expect(declarations.method).not.toHaveBeenCalled()
   })
 
   test('treats an accepted declaration as submitted', async () => {

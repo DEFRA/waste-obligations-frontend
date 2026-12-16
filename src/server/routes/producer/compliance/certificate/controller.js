@@ -1,3 +1,4 @@
+import { parallelReads } from '#/server/common/routes/middleware/parallel-reads.js'
 import { getLocale } from '#/server/common/helpers/i18n/get-locale.js'
 import { withForwardedPrefix } from '#/server/common/helpers/proxy/forwarded-prefix.js'
 import { getRegulatorDetails } from '#/server/routes/_shared/compliance/regulator.js'
@@ -14,10 +15,9 @@ export const certificateController = {
   path: '/producer/{organisationId}/compliance/certificate',
   options: {
     ...producerComplianceRouteOptions,
-    pre: producerCompliancePre([
-      middlewares.organisation,
-      middlewares.declarations
-    ])
+    pre: producerCompliancePre(
+      ...parallelReads(middlewares.organisation, middlewares.declarations)
+    )
   },
   async handler(request, h) {
     const { organisationId } = request.params

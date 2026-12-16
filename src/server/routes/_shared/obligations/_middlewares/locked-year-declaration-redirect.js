@@ -31,6 +31,9 @@ export function buildLockedYearDeclarationRedirect({
         return h.continue
       }
 
+      // A locked year can redirect before the page reads. Check the organisation
+      // first and reuse it if the page still needs to render.
+      request.app.lockedYearOrganisation = await organisation.method(request)
       const declaration = pickLatestSubmittedDeclarationForYear(
         await declarations.method(request),
         year
@@ -39,9 +42,6 @@ export function buildLockedYearDeclarationRedirect({
       if (!declaration) {
         return h.continue
       }
-
-      // Redirects bypass the page reads. Preserve the missing organisation 404.
-      await organisation.method(request)
 
       return h
         .redirect(
@@ -54,4 +54,10 @@ export function buildLockedYearDeclarationRedirect({
         .takeover()
     }
   }
+}
+
+export const homeOrganisation = {
+  assign: organisation.assign,
+  method: (request) =>
+    request.app.lockedYearOrganisation ?? organisation.method(request)
 }

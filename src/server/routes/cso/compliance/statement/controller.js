@@ -1,3 +1,4 @@
+import { parallelReads } from '#/server/common/routes/middleware/parallel-reads.js'
 import { REGULATION_43_URL } from '#/config/constants.js'
 import { getLocale } from '#/server/common/helpers/i18n/get-locale.js'
 import { withForwardedPrefix } from '#/server/common/helpers/proxy/forwarded-prefix.js'
@@ -16,7 +17,9 @@ export const statementController = {
   path: '/cso/{schemeId}/compliance/statement',
   options: {
     ...csoComplianceRouteOptions,
-    pre: csoCompliancePre([middlewares.organisation, middlewares.declarations])
+    pre: csoCompliancePre(
+      ...parallelReads(middlewares.organisation, middlewares.declarations)
+    )
   },
   async handler(request, h) {
     const { schemeId } = request.params

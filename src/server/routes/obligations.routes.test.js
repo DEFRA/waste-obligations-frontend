@@ -1,3 +1,4 @@
+import { ApiError } from '#/server/services/base/api-error.js'
 import { vi } from 'vitest'
 
 import { config } from '#/config/config.js'
@@ -208,6 +209,33 @@ describe('obligations routes', () => {
       expect(getOrganisationObligationsMock).not.toHaveBeenCalled()
       expect(getComplianceDeclarationsMock).not.toHaveBeenCalled()
       expect(getOrganisationPrnsMock).not.toHaveBeenCalled()
+    }
+  )
+
+  test.each([
+    `/producer/${organisationId}/obligations`,
+    `/cso/${schemeId}/obligations`
+  ])(
+    'keeps the organisation 404 when another read fails first on %s',
+    async (path) => {
+      const { promise, reject } = Promise.withResolvers()
+      getOrganisationMock.mockReturnValueOnce(promise)
+      getOrganisationObligationsMock.mockRejectedValueOnce(
+        new Error('Obligations unavailable')
+      )
+      const response = injectAuthed(
+        server,
+        { method: 'GET', url: `${path}?year=${currentYear}` },
+        authHeaders
+      )
+      try {
+        await vi.waitFor(() =>
+          expect(getOrganisationObligationsMock).toHaveBeenCalledOnce()
+        )
+      } finally {
+        reject(new ApiError({ status: statusCodes.notFound }))
+      }
+      expect((await response).statusCode).toBe(statusCodes.notFound)
     }
   )
 
@@ -2155,6 +2183,17 @@ describe('obligations routes', () => {
         expect(result).toContain(
           `Manage your ${previousYear} recycling obligations`
         )
+      })
+
+      test('keeps the organisation 404 before a locked year redirect', async () => {
+        getOrganisationMock.mockRejectedValueOnce(
+          new ApiError({ status: statusCodes.notFound })
+        )
+        const response = await get(producerHome)
+        expect(response.statusCode).toBe(statusCodes.notFound)
+        expect(getComplianceDeclarationsMock).not.toHaveBeenCalled()
+        expect(getOrganisationObligationsMock).not.toHaveBeenCalled()
+        expect(getOrganisationPrnsMock).not.toHaveBeenCalled()
       })
 
       test('keeps the user on the page before the deadline has passed', async () => {

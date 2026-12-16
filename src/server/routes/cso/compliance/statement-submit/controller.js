@@ -1,3 +1,4 @@
+import { parallelReads } from '#/server/common/routes/middleware/parallel-reads.js'
 import Boom from '@hapi/boom'
 
 import { REGULATION_43_URL } from '#/config/constants.js'
@@ -39,11 +40,13 @@ export const statementSubmitController = {
   path: '/cso/{schemeId}/compliance/statement/submit',
   options: {
     ...csoComplianceRouteOptions,
-    pre: csoCompliancePre([
-      middlewares.organisation,
-      middlewares.declarations,
-      middlewares.obligations
-    ])
+    pre: csoCompliancePre(
+      ...parallelReads(
+        middlewares.organisation,
+        middlewares.declarations,
+        middlewares.obligations
+      )
+    )
   },
   async handler(request, h) {
     const { schemeId } = request.params

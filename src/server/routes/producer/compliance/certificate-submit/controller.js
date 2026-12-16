@@ -1,3 +1,4 @@
+import { parallelReads } from '#/server/common/routes/middleware/parallel-reads.js'
 import Boom from '@hapi/boom'
 
 import { getLocale } from '#/server/common/helpers/i18n/get-locale.js'
@@ -35,11 +36,13 @@ export const certificateSubmitController = {
   path: '/producer/{organisationId}/compliance/certificate/submit',
   options: {
     ...producerComplianceRouteOptions,
-    pre: producerCompliancePre([
-      middlewares.organisation,
-      middlewares.declarations,
-      middlewares.obligations
-    ])
+    pre: producerCompliancePre(
+      ...parallelReads(
+        middlewares.organisation,
+        middlewares.declarations,
+        middlewares.obligations
+      )
+    )
   },
   async handler(request, h) {
     const { organisationId } = request.params
