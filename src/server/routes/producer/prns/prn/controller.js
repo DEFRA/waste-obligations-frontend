@@ -1,7 +1,5 @@
 import { REGULATION_43_URL } from '#/config/constants.js'
-import { manageObligationsHref } from '#/server/routes/_shared/obligations/manage-obligations-href.js'
 import { getLocale } from '#/server/common/helpers/i18n/get-locale.js'
-import { packagingLink } from '#/server/common/helpers/packaging-link.js'
 import { withForwardedPrefix } from '#/server/common/helpers/proxy/forwarded-prefix.js'
 import { getRegulatorDetails } from '#/server/routes/_shared/compliance/regulator.js'
 import {
@@ -13,6 +11,7 @@ import {
 import { prnPageMaterialNames } from '#/server/routes/_shared/prns/prn-material-names.js'
 import { resolvePrnPageYears } from '#/server/routes/_shared/prns/resolve-prn-year.js'
 import { prnPageBackLink } from '#/server/routes/_shared/prns/prn-back-link.js'
+import { buildPrnObligationsLinks } from '#/server/routes/_shared/prns/prn-obligations-links.js'
 import { digitsAsWords } from '#/server/routes/_shared/prns/digits-as-words.js'
 import { isPrnStatusEditable } from '#/server/routes/_shared/prns/prn-status.js'
 import {
@@ -28,11 +27,6 @@ import {
 } from '#/server/routes/_shared/prns/prns-route-options.js'
 import * as complianceMiddlewares from '#/server/routes/_shared/compliance/_middlewares/index.js'
 import * as producerPrnMiddlewares from '#/server/routes/producer/_middlewares/index.js'
-import {
-  producerObligationsChooseYearPath,
-  producerObligationsHomePath
-} from '#/server/routes/_shared/obligations/obligations-paths.js'
-import { config } from '#/config/config.js'
 
 export const prnSingleController = {
   method: 'GET',
@@ -106,30 +100,12 @@ export const prnSingleController = {
         producerPrnsPath(organisationId, chosenYear)
       ),
       obligationsYear,
-      showObligationsLink:
-        Boolean(obligationsYear) && config.get('features.manageObligations'),
-      // With no year (a rejected PRN has none) the obligations button opens
-      // the Choose a year page.
-      // With the page on, a year past its deadline goes to its previous year
-      // page.
-      obligationsLink:
-        obligationsYear && config.get('features.manageObligations')
-          ? manageObligationsHref(request, {
-              userType: 'producer',
-              id: organisationId,
-              year: obligationsYear
-            })
-          : withForwardedPrefix(
-              request,
-              obligationsYear
-                ? producerObligationsHomePath(organisationId, obligationsYear)
-                : producerObligationsChooseYearPath(organisationId)
-            ),
-      obligationsLinkOnCdp: config.get('features.manageObligations'),
-      packagingObligationsLink: packagingLink(
-        config.get('eprPackaging.manageYourRecyclingObligationsUrl'),
-        { locale, year: obligationsYear }
-      ),
+      ...buildPrnObligationsLinks(request, {
+        userType: 'producer',
+        id: organisationId,
+        year: obligationsYear,
+        locale
+      }),
       regulatorName: regulator.nameWithArticle,
       regulatorEmail: regulator.email,
       regulation43Url: REGULATION_43_URL
