@@ -1,4 +1,6 @@
-import { describe, expect, test, vi } from 'vitest'
+import { afterEach, describe, expect, test, vi } from 'vitest'
+
+import { config } from '#/config/config.js'
 
 import { statementViewController, statementViewUrl } from './controller.js'
 
@@ -85,4 +87,53 @@ describe('statementViewUrl', () => {
       `/cso/scheme-1/compliance/statement/${complianceDeclarationId}?lang=cy`
     )
   })
+})
+
+describe('statementViewController return link', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+    config.set('features.manageObligations', false)
+  })
+
+  test.each([
+    ['2027-01-31T12:00:00Z', `/cso/${schemeId}/obligations?year=2026`],
+    [
+      '2027-02-01T12:00:00Z',
+      `/cso/${schemeId}/obligations/previous-year?year=2026`
+    ]
+  ])(
+    'on %s the link back to the recycling obligations goes to %s',
+    async (date, expected) => {
+      config.set('features.manageObligations', true)
+      vi.useFakeTimers({ toFake: ['Date'] })
+      vi.setSystemTime(new Date(date))
+      const h = { view: vi.fn((_viewName, model) => ({ model })) }
+      const request = {
+        headers: {},
+        params: { schemeId, complianceDeclarationId },
+        query: {},
+        pre: {
+          complianceDeclaration: {
+            id: complianceDeclarationId,
+            created: '2026-04-02T14:00:00+00:00',
+            obligationYear: 2026,
+            obligationStatus: 'Met',
+            organisation: {
+              name: 'Example Org',
+              referenceNumber: '100003',
+              address: { addressLine1: '1 High Street', town: 'Bristol' },
+              regulator: 'Environment Agency'
+            },
+            obligations: [],
+            submitterName: 'Jane Doe',
+            audit: []
+          }
+        }
+      }
+
+      const { model } = await statementViewController.handler(request, h)
+
+      expect(model.manageObligationsHref).toBe(expected)
+    }
+  )
 })
