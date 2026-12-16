@@ -5,7 +5,9 @@ import { buildObligationsChooseYearRoutes } from './choose-year-routes.js'
 import { producerObligationsParamsSchema } from './schema.js'
 import {
   csoObligationsHomePath,
-  producerObligationsHomePath
+  csoPreviousYearPath,
+  producerObligationsHomePath,
+  producerPreviousYearPath
 } from './obligations-paths.js'
 import {
   csoStatementPath,
@@ -20,6 +22,7 @@ const journeys = [
     paramKey: 'organisationId',
     path: '/producer/{organisationId}/obligations/choose-year',
     obligationsPath: producerObligationsHomePath,
+    previousYearPath: producerPreviousYearPath,
     compliancePath: (year) => `${producerCertificatePath(id)}?year=${year}`
   },
   {
@@ -27,13 +30,14 @@ const journeys = [
     paramKey: 'schemeId',
     path: '/cso/{schemeId}/obligations/choose-year',
     obligationsPath: csoObligationsHomePath,
+    previousYearPath: csoPreviousYearPath,
     compliancePath: (year) => `${csoStatementPath(id)}?year=${year}`
   }
 ]
 
 describe.each(journeys)(
   'buildObligationsChooseYearRoutes ($label)',
-  ({ paramKey, path, obligationsPath, compliancePath }) => {
+  ({ paramKey, path, obligationsPath, compliancePath, previousYearPath }) => {
     const pre = [vi.fn()]
     const params = Object.fromEntries([[paramKey, id]])
     const [getController, postController] = buildObligationsChooseYearRoutes({
@@ -42,6 +46,7 @@ describe.each(journeys)(
       paramsSchema: producerObligationsParamsSchema,
       pre,
       obligationsPath,
+      previousYearPath,
       compliancePath: (_id, year) => compliancePath(year)
     })
 
@@ -184,6 +189,40 @@ describe.each(journeys)(
 
       const [, model] = h.view.mock.calls[0]
       expect(model.yearItems.some((item) => item.checked)).toBe(false)
+    })
+
+    test('POST sends a year whose deadline has passed to its previous year page', () => {
+      vi.setSystemTime(new Date('2027-02-01T00:00:00Z'))
+      const h = buildH()
+
+      postController.handler(buildRequest({ obligationYear: '2026' }), h)
+
+      expect(h.redirect).toHaveBeenCalledWith(previousYearPath(id, 2026))
+    })
+
+    test('POST sends the current year to its obligations page', () => {
+      vi.setSystemTime(new Date('2027-02-01T00:00:00Z'))
+      const h = buildH()
+
+      postController.handler(buildRequest({ obligationYear: '2027' }), h)
+
+      expect(h.redirect).toHaveBeenCalledWith(obligationsPath(id, 2027))
+    })
+
+    test('a previous year is not shown selected when the user comes back', () => {
+      vi.setSystemTime(new Date('2027-02-01T00:00:00Z'))
+      const session = new Map()
+      postController.handler(
+        buildRequest({ obligationYear: '2026' }, undefined, session),
+        buildH()
+      )
+
+      const h = buildH()
+      getController.handler(buildRequest({}, undefined, session), h)
+
+      expect(
+        h.view.mock.calls[0][1].yearItems.some((item) => item.checked)
+      ).toBe(false)
     })
 
     test('POST with a year that is not offered keeps no year', () => {

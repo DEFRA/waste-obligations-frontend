@@ -1,6 +1,7 @@
-import { describe, expect, test } from 'vitest'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 
 import {
+  backToYearPage,
   csoComplianceRecordPath,
   csoObligationMaterialPath,
   csoObligationsChooseYearPath,
@@ -81,5 +82,33 @@ describe('obligations paths', () => {
     expect(csoComplianceRecordPath('scheme-1')).toBe(
       '/cso/scheme-1/obligations/compliance-record'
     )
+  })
+})
+
+describe('backToYearPage', () => {
+  const back = backToYearPage(
+    (id, year) => `/home/${id}?year=${year}`,
+    (id, year) => `/previous/${id}?year=${year}`
+  )
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  test.each([
+    ['2027-01-31T12:00:00Z', '/home/o-1?year=2026'],
+    ['2027-02-01T12:00:00Z', '/previous/o-1?year=2026']
+  ])('on %s goes back to %s', (date, expected) => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(date))
+
+    expect(back('o-1', 2026)).toBe(expected)
+  })
+
+  test('goes back to the home page for 2025, which has its own record page', () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2027-02-01T12:00:00Z'))
+
+    expect(back('o-1', 2025)).toBe('/home/o-1?year=2025')
   })
 })

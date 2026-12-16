@@ -541,6 +541,14 @@
       "viewLink": "View PRNs and PERNs issued in {{year}}",
       "downloadLink": "Download a list of your PRNs and PERNs for {{year}} (CSV)"
     },
+    "previousYear": {
+      "title": "Your {{year}} recycling obligations",
+      "intro": "You cannot manage your {{year}} recycling obligations because the deadline has passed. You can:",
+      "viewCertificate": "view your {{year}} certificate of compliance",
+      "viewStatement": "view your {{year}} statement of compliance",
+      "viewPrns": "view your PRNs and PERNs",
+      "downloadPrns": "download a list of your {{year}} PRNs and PERNs (CSV)"
+    },
     "material": {
       "title": "Your {{year}} recycling obligation for {{material}}",
       "tableCaption": "Current status of your {{material}} recycling obligation",

@@ -265,6 +265,14 @@
       "figmaUrl": "https://www.figma.com/design/T6jnQSPgRrAAYGSykX5Fca/Multi-year-and-Dec-Waste?node-id=1915-114262",
       "notes": "Certificate or statement of compliance record shown for 2025 and earlier, where there are no obligations to manage. Welsh text is taken from the Azure Packaging page."
     },
+    "obligations-previous-year": {
+      "fileName": "29-obligations-previous-year.xlsx",
+      "route": "/producer/{organisationId}/obligations/previous-year and /cso/{schemeId}/obligations/previous-year",
+      "template": "_shared/obligations/views/previous-year",
+      "localeBase": "obligations.previousYear",
+      "figmaUrl": "https://www.figma.com/design/T6jnQSPgRrAAYGSykX5Fca/Multi-year-and-Dec-Waste?node-id=4820-44456",
+      "notes": "Record page for a previous year whose deadline has passed and which has a submitted certificate or statement of compliance. Welsh text is taken from the ticket content table, confirmed final."
+    },
     "obligations-material": {
       "fileName": "25-obligations-material.xlsx",
       "route": "/producer/{organisationId}/obligations/{material} and /cso/{schemeId}/obligations/{material}",

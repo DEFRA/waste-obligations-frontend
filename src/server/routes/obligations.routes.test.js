@@ -1630,6 +1630,422 @@ describe('obligations routes', () => {
     })
   })
 
+  describe('previous year page', () => {
+    const previousYear = 2026
+    const afterDeadline = '2027-02-01T12:00:00Z'
+    const beforeDeadline = '2027-01-31T12:00:00Z'
+    const declarationId = '6512a0f0c0ffee0000000009'
+    const submitted = [
+      { id: declarationId, obligationYear: previousYear, status: 'Submitted' }
+    ]
+    const producerUrl = `/producer/${organisationId}/obligations/previous-year?year=${previousYear}`
+    const csoUrl = `/cso/${schemeId}/obligations/previous-year?year=${previousYear}`
+
+    afterEach(() => {
+      vi.useRealTimers()
+    })
+
+    async function get(url, { declarations = submitted, headers, auth } = {}) {
+      getComplianceDeclarationsMock.mockResolvedValue({
+        complianceDeclarations: declarations
+      })
+      vi.useFakeTimers({ toFake: ['Date'] })
+      vi.setSystemTime(new Date(afterDeadline))
+
+      try {
+        return await injectAuthed(
+          server,
+          { method: 'GET', url, headers },
+          auth ?? authHeaders
+        )
+      } finally {
+        vi.useRealTimers()
+      }
+    }
+
+    test.each([
+      [
+        'an organisation',
+        `/producer/${unauthorisedOrganisationId}/obligations/previous-year?year=${previousYear}`
+      ],
+      [
+        'a compliance scheme',
+        `/cso/${unauthorisedOrganisationId}/obligations/previous-year?year=${previousYear}`
+      ]
+    ])(
+      'returns 403 for %s the user is not enrolled in, without loading its declarations',
+      async (_label, url) => {
+        getComplianceDeclarationsMock.mockClear()
+
+        const { statusCode } = await get(url)
+
+        expect(statusCode).toBe(statusCodes.forbidden)
+        expect(getComplianceDeclarationsMock).not.toHaveBeenCalled()
+      }
+    )
+
+    test('a producer sees the heading, intro and three links, with no obligations table', async () => {
+      const { result, statusCode } = await get(producerUrl)
+
+      expect(statusCode).toBe(statusCodes.ok)
+      expect(result).toMatch(/<h1[^>]*>\s*Your 2026 recycling obligations/)
+      expect(result).toContain(
+        'You cannot manage your 2026 recycling obligations because the deadline has passed.'
+      )
+      expect(result).toContain('You can:')
+      expect(result).toContain('view your 2026 certificate of compliance')
+      expect(result).toContain(`/compliance/certificate/${declarationId}`)
+      expect(result).toContain('view your PRNs and PERNs')
+      expect(result).toContain(
+        'download a list of your 2026 PRNs and PERNs (CSV)'
+      )
+      expect(result).toContain(
+        `/producer/${organisationId}/obligations/prns.csv?year=2026`
+      )
+      expect(result).not.toContain('govuk-table')
+      expect(result).toContain(
+        `href="/producer/${organisationId}/obligations/choose-year"`
+      )
+    })
+
+    test('a compliance scheme sees the statement wording and link', async () => {
+      const { result, statusCode } = await get(csoUrl)
+
+      expect(statusCode).toBe(statusCodes.ok)
+      expect(result).toContain('view your 2026 statement of compliance')
+      expect(result).not.toContain('certificate of compliance')
+      expect(result).toContain(`/compliance/statement/${declarationId}`)
+      expect(result).toContain(
+        `/cso/${schemeId}/obligations/prns.csv?year=2026`
+      )
+    })
+
+    test.each([
+      ['a producer', () => producerUrl, 'view your PRNs and PERNs', 'en'],
+      ['a compliance scheme', () => csoUrl, 'view your PRNs and PERNs', 'en'],
+      [
+        'a producer in Welsh',
+        () => `${producerUrl}&lang=cy`,
+        'weld eich PRNs a’ch PERNs',
+        'cy'
+      ]
+    ])(
+      '%s gets a PRN and PERN search link to the Packaging search with the language and no year',
+      async (_label, getUrl, linkText, lang) => {
+        const { result } = await get(getUrl())
+
+        const homeUrl = config.get('eprPackaging.homeUrl').replace(/\/+$/, '')
+        const [, href] = result.match(
+          new RegExp(`<a [^>]*href="([^"]*)"[^>]*>\\s*${linkText}\\s*</a>`)
+        )
+
+        expect(href).toBe(`${homeUrl}/view-awaiting-acceptance?lang=${lang}`)
+      }
+    )
+
+    test('treats an accepted CSoC as submitted', async () => {
+      const { statusCode, result } = await get(producerUrl, {
+        declarations: [{ ...submitted[0], status: 'Accepted' }]
+      })
+
+      expect(statusCode).toBe(statusCodes.ok)
+      expect(result).toContain('view your 2026 certificate of compliance')
+    })
+
+    test('shows the same content in Welsh', async () => {
+      const { result, statusCode } = await get(`${producerUrl}&lang=cy`)
+
+      expect(statusCode).toBe(statusCodes.ok)
+      expect(result).toContain('Eich rhwymedigaethau ailgylchu ar gyfer 2026')
+      expect(result).toContain('Gallwch chi:')
+      expect(result).toContain('gweld eich tystysgrif cydymffurfio 2026')
+      expect(result).toContain('weld eich PRNs a’ch PERNs')
+      expect(result).toContain(
+        'lawrlwytho rhestr o’ch PRNs a’ch PERNs ar gyfer 2026 (CSV)'
+      )
+    })
+
+    test('shows the scheme page in Welsh with the statement wording', async () => {
+      const { result } = await get(`${csoUrl}&lang=cy`)
+
+      expect(result).toContain('gweld eich datganiad cydymffurfio 2026')
+    })
+
+    test('prefixes every in-service link for a reverse proxy', async () => {
+      const { result, statusCode } = await get(producerUrl, {
+        headers: { 'x-forwarded-prefix': FORWARDED_PREFIX }
+      })
+
+      expect(statusCode).toBe(statusCodes.ok)
+      expect(result).toContain(
+        `href="${FORWARDED_PREFIX}/producer/${organisationId}/obligations/choose-year"`
+      )
+      expect(result).toContain(
+        `${FORWARDED_PREFIX}/producer/${organisationId}/compliance/certificate/${declarationId}`
+      )
+      expect(getNonPrefixedServiceLinkHrefs(result, FORWARDED_PREFIX)).toEqual(
+        []
+      )
+    })
+
+    test.each([
+      ['none', []],
+      [
+        'cancelled',
+        [{ id: 'c-1', obligationYear: previousYear, status: 'Cancelled' }]
+      ]
+    ])(
+      'shows the page without the certificate link when the CSoC is %s',
+      async (_label, declarations) => {
+        const { statusCode, result } = await get(producerUrl, { declarations })
+
+        expect(statusCode).toBe(statusCodes.ok)
+        expect(result).toContain('You cannot manage your 2026 recycling')
+        expect(result).not.toContain('certificate of compliance')
+        expect(result).toContain('view your PRNs and PERNs')
+        expect(result).toContain(
+          'download a list of your 2026 PRNs and PERNs (CSV)'
+        )
+      }
+    )
+
+    test('redirects to the obligations page before the deadline has passed', async () => {
+      getComplianceDeclarationsMock.mockResolvedValue({
+        complianceDeclarations: submitted
+      })
+      vi.useFakeTimers({ toFake: ['Date'] })
+      vi.setSystemTime(new Date(beforeDeadline))
+
+      const { statusCode, headers } = await injectAuthed(
+        server,
+        { method: 'GET', url: producerUrl },
+        authHeaders
+      )
+
+      expect(statusCode).toBe(statusCodes.redirect)
+      expect(headers.location).toBe(
+        `/producer/${organisationId}/obligations?year=${previousYear}`
+      )
+    })
+
+    test.each([
+      ['producer', 'producer', () => organisationId, 1900],
+      ['producer', 'producer', () => organisationId, 2020],
+      ['producer', 'producer', () => organisationId, 2025],
+      ['compliance scheme', 'cso', () => schemeId, 2020]
+    ])(
+      'a %s typing the year %i goes to the compliance record page without loading declarations',
+      async (_label, kind, getId, year) => {
+        getComplianceDeclarationsMock.mockClear()
+
+        const { statusCode, headers } = await get(
+          `/${kind}/${getId()}/obligations/previous-year?year=${year}`
+        )
+
+        expect(statusCode).toBe(statusCodes.redirect)
+        expect(headers.location).toBe(
+          `/${kind}/${getId()}/obligations/compliance-record`
+        )
+        expect(getComplianceDeclarationsMock).not.toHaveBeenCalled()
+      }
+    )
+
+    test.each([
+      ['producer', 'producer', () => organisationId, 2028],
+      ['compliance scheme', 'cso', () => schemeId, 2100]
+    ])(
+      'a %s typing the year %i, beyond those Choose a year offers, gets a not found page without loading declarations',
+      async (_label, kind, getId, year) => {
+        getComplianceDeclarationsMock.mockClear()
+
+        const { statusCode } = await get(
+          `/${kind}/${getId()}/obligations/previous-year?year=${year}`
+        )
+
+        expect(statusCode).toBe(statusCodes.notFound)
+        expect(getComplianceDeclarationsMock).not.toHaveBeenCalled()
+      }
+    )
+
+    test.each([
+      ['producer', 'producer', () => organisationId],
+      ['compliance scheme', 'cso', () => schemeId]
+    ])(
+      'a %s material page for a year whose deadline has passed shows the previous year page',
+      async (_label, kind, getId) => {
+        getComplianceDeclarationsMock.mockClear()
+
+        const { statusCode, headers } = await get(
+          `/${kind}/${getId()}/obligations/aluminium?year=${previousYear}`
+        )
+
+        expect(statusCode).toBe(statusCodes.redirect)
+        expect(headers.location).toBe(
+          `/${kind}/${getId()}/obligations/previous-year?year=${previousYear}`
+        )
+        expect(getComplianceDeclarationsMock).not.toHaveBeenCalled()
+      }
+    )
+
+    test('choosing the year after the deadline goes to the previous year page', async () => {
+      getComplianceDeclarationsMock.mockResolvedValue({
+        complianceDeclarations: submitted
+      })
+      vi.useFakeTimers({ toFake: ['Date'] })
+      vi.setSystemTime(new Date(afterDeadline))
+
+      try {
+        const { statusCode, headers } = await injectAuthedPostForm(
+          server,
+          {
+            url: `/producer/${organisationId}/obligations/choose-year`,
+            payload: { obligationYear: String(previousYear) }
+          },
+          authHeaders
+        )
+
+        expect(statusCode).toBe(statusCodes.redirect)
+        expect(headers.location).toContain(
+          `/producer/${organisationId}/obligations/previous-year?year=${previousYear}`
+        )
+      } finally {
+        vi.useRealTimers()
+      }
+    })
+
+    describe('the Manage Obligations page for a year past its deadline', () => {
+      const producerHome = `/producer/${organisationId}/obligations?year=${previousYear}`
+      const csoHome = `/cso/${schemeId}/obligations?year=${previousYear}`
+
+      test.each([
+        [
+          'producer',
+          producerHome,
+          `/producer/${organisationId}/compliance/certificate/${declarationId}`
+        ],
+        [
+          'compliance scheme',
+          csoHome,
+          `/cso/${schemeId}/compliance/statement/${declarationId}`
+        ]
+      ])(
+        'sends a %s to the submitted certificate or statement',
+        async (_kind, url, expected) => {
+          const { statusCode, headers } = await get(url)
+
+          expect(statusCode).toBe(statusCodes.redirect)
+          expect(headers.location).toContain(expected)
+          expect(getOrganisationObligationsMock).not.toHaveBeenCalled()
+        }
+      )
+
+      test('keeps the user on the page when no CSoC was submitted for the year', async () => {
+        const { statusCode, result } = await get(producerHome, {
+          declarations: []
+        })
+
+        expect(statusCode).toBe(statusCodes.ok)
+        expect(result).toContain(
+          `Manage your ${previousYear} recycling obligations`
+        )
+      })
+
+      test('keeps the user on the page before the deadline has passed', async () => {
+        getComplianceDeclarationsMock.mockResolvedValue({
+          complianceDeclarations: submitted
+        })
+        vi.useFakeTimers({ toFake: ['Date'] })
+        vi.setSystemTime(new Date(beforeDeadline))
+
+        const { statusCode, result } = await injectAuthed(
+          server,
+          { method: 'GET', url: producerHome },
+          authHeaders
+        )
+
+        expect(statusCode).toBe(statusCodes.ok)
+        expect(result).toContain(
+          `Manage your ${previousYear} recycling obligations`
+        )
+      })
+    })
+
+    test('keeps the language when a material page for a locked year is opened in Welsh', async () => {
+      const { headers } = await get(
+        `/producer/${organisationId}/obligations/glass?year=${previousYear}&lang=cy`
+      )
+
+      expect(headers.location).toBe(
+        `/producer/${organisationId}/obligations/previous-year?year=${previousYear}&lang=cy`
+      )
+    })
+
+    test('redirects a year still open without loading anything for it', async () => {
+      vi.useFakeTimers({ toFake: ['Date'] })
+      vi.setSystemTime(new Date(beforeDeadline))
+      getComplianceDeclarationsMock.mockClear()
+
+      const { statusCode } = await injectAuthed(
+        server,
+        { method: 'GET', url: producerUrl },
+        authHeaders
+      )
+
+      expect(statusCode).toBe(statusCodes.redirect)
+      expect(getComplianceDeclarationsMock).not.toHaveBeenCalled()
+    })
+
+    test.each([
+      [
+        'a producer',
+        () => producerUrl,
+        `/producer/${organisationId}`,
+        'certificate'
+      ],
+      ['a compliance scheme', () => csoUrl, `/cso/${schemeId}`, 'statement']
+    ])(
+      'still gives %s the chosen year several years later',
+      async (_label, getUrl, base, document) => {
+        getComplianceDeclarationsMock.mockReset().mockResolvedValue({
+          complianceDeclarations: submitted
+        })
+        vi.useFakeTimers({ toFake: ['Date'] })
+        vi.setSystemTime(new Date('2030-02-01T12:00:00Z'))
+
+        const { statusCode, result } = await injectAuthed(
+          server,
+          { method: 'GET', url: getUrl() },
+          authHeaders
+        )
+
+        expect(statusCode).toBe(statusCodes.ok)
+        expect(result).toMatch(/<h1[^>]*>\s*Your 2026 recycling obligations/)
+        expect(result).toContain(`view your 2026 ${document} of compliance`)
+        expect(result).toContain(
+          `${base}/compliance/${document}/${declarationId}`
+        )
+        expect(result).toContain(`${base}/obligations/prns.csv?year=2026`)
+        expect(getComplianceDeclarationsMock).toHaveBeenCalledWith(
+          expect.any(String),
+          previousYear
+        )
+      }
+    )
+
+    test('a basic user sees the same page', async () => {
+      const basicHeaders = await authenticate(server, {
+        serviceRole: EPR_PACKAGING_BASIC_USER_SERVICE_ROLE
+      })
+
+      const { statusCode, result } = await get(producerUrl, {
+        auth: basicHeaders
+      })
+
+      expect(statusCode).toBe(statusCodes.ok)
+      expect(result).toContain('view your 2026 certificate of compliance')
+    })
+  })
+
   describe('basic user permissions', () => {
     let basicUserAuthHeaders
 
@@ -1797,6 +2213,93 @@ describe('obligations routes', () => {
           )
           expect(response.result).toContain('PRN-1,')
           expect(response.result).not.toContain('PRN-2,')
+        }
+      )
+
+      test.each([
+        ['producer', `/producer/${organisationId}/obligations/prns.csv`],
+        ['compliance scheme', `/cso/${schemeId}/obligations/prns.csv`]
+      ])(
+        'goes back to the previous year page from the empty page of a %s once the year has passed its deadline',
+        async (kind, path) => {
+          getOrganisationPrnsMock.mockResolvedValue({
+            prns: [],
+            total: 0,
+            page: 1,
+            pageSize: 100
+          })
+          vi.useFakeTimers({ toFake: ['Date'] })
+          vi.setSystemTime(new Date('2027-02-01T12:00:00Z'))
+
+          try {
+            const { result, statusCode } = await injectAuthed(
+              server,
+              { method: 'GET', url: `${path}?year=2026` },
+              authHeaders
+            )
+
+            expect(statusCode).toBe(statusCodes.ok)
+            expect(result).toContain(
+              `${kind === 'producer' ? `/producer/${organisationId}` : `/cso/${schemeId}`}/obligations/previous-year?year=2026`
+            )
+          } finally {
+            vi.useRealTimers()
+          }
+        }
+      )
+
+      test.each([
+        ['producer', `/producer/${organisationId}/obligations/prns.csv`],
+        ['compliance scheme', `/cso/${schemeId}/obligations/prns.csv`]
+      ])(
+        'downloads the notes of a %s by obligation year, not issue year, once the deadline has passed',
+        async (_, path) => {
+          const note = (id, obligationYear, issuedAt, decemberWaste) => ({
+            ...prnFor(id, obligationYear),
+            issuedAt,
+            decemberWaste
+          })
+          getOrganisationPrnsMock.mockResolvedValue({
+            prns: [
+              note('mid-year', 2026, '2026-06-01T10:00:00.000Z', false),
+              note('december-kept', 2026, '2026-12-10T10:00:00.000Z', true),
+              note('december-moved', 2027, '2026-12-12T10:00:00.000Z', true),
+              note('january', 2026, '2027-01-15T10:00:00.000Z', false),
+              note('earlier-december', 2025, '2025-12-10T10:00:00.000Z', true),
+              note('earlier-moved', 2026, '2025-12-11T10:00:00.000Z', true)
+            ],
+            total: 6,
+            page: 1,
+            pageSize: 100
+          })
+          vi.useFakeTimers({ toFake: ['Date'] })
+          vi.setSystemTime(new Date('2027-02-01T12:00:00Z'))
+
+          try {
+            const response = await injectAuthed(
+              server,
+              { method: 'GET', url: `${path}?year=2026` },
+              authHeaders
+            )
+
+            expect(response.statusCode).toBe(statusCodes.ok)
+            expect(response.headers['content-disposition']).toBe(
+              'attachment; filename="PRNDetail_2026.csv"'
+            )
+            const numbers = response.result
+              .split('\r\n')
+              .slice(1)
+              .filter(Boolean)
+              .map((row) => row.split(',')[0])
+            expect(numbers.sort()).toEqual([
+              'PRN-december-kept',
+              'PRN-earlier-moved',
+              'PRN-january',
+              'PRN-mid-year'
+            ])
+          } finally {
+            vi.useRealTimers()
+          }
         }
       )
 
@@ -2022,7 +2525,12 @@ describe('obligations routes when manageObligations is disabled', () => {
     ['producer', `/producer/${organisationId}/obligations/compliance-record`],
     ['CSO', `/cso/${schemeId}/obligations/compliance-record`],
     ['producer', `/producer/${organisationId}/obligations/prns.csv?year=2026`],
-    ['CSO', `/cso/${schemeId}/obligations/prns.csv?year=2026`]
+    ['CSO', `/cso/${schemeId}/obligations/prns.csv?year=2026`],
+    [
+      'producer',
+      `/producer/${organisationId}/obligations/previous-year?year=2026`
+    ],
+    ['CSO', `/cso/${schemeId}/obligations/previous-year?year=2026`]
   ])('does not register the %s route %s', async (label, url) => {
     const { statusCode } = await injectAuthed(
       server,

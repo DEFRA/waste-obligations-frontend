@@ -1,4 +1,4 @@
-import { describe, expect, test, vi } from 'vitest'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 
 import { config } from '#/config/config.js'
 import { REGULATION_43_URL } from '#/config/constants.js'
@@ -562,5 +562,40 @@ describe('prnSingleController', () => {
 
   test('exports the controller as the only route', () => {
     expect(prnRoutes).toEqual([prnSingleController])
+  })
+})
+
+describe('obligations link for a year past its deadline', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  test('goes to the previous year page', async () => {
+    const previous = config.get('features.manageObligations')
+    config.set('features.manageObligations', true)
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2027-02-01T12:00:00Z'))
+    const h = { view: vi.fn((_viewName, model) => ({ model })) }
+
+    try {
+      const { model } = await prnSingleController.handler(
+        {
+          params: { organisationId, prnId: 'prn-1' },
+          query: { year: 2026 },
+          headers: {},
+          pre: {
+            organisation: { name: 'Example Operator Ltd' },
+            prn: { id: 'prn-1', status: 'Accepted', obligationYear: 2026 }
+          }
+        },
+        h
+      )
+
+      expect(model.obligationsLink).toBe(
+        `/producer/${organisationId}/obligations/previous-year?year=2026`
+      )
+    } finally {
+      config.set('features.manageObligations', previous)
+    }
   })
 })

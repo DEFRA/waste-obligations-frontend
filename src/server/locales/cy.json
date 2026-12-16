@@ -756,6 +756,14 @@
       "viewLink": "Gweld PRNs a PERNs a roddwyd yn {{year}}",
       "downloadLink": "Lawrlwythwch restr o'ch PRNs a’ch PERNs ar gyfer {{year}} (CSV)"
     },
+    "previousYear": {
+      "title": "Eich rhwymedigaethau ailgylchu ar gyfer {{year}}",
+      "intro": "Allwch chi ddim rheoli’ch rhwymedigaethau ar gyfer {{year}} am fod y dyddiad cau wedi mynd heibio. Gallwch chi:",
+      "viewCertificate": "gweld eich tystysgrif cydymffurfio {{year}}",
+      "viewStatement": "gweld eich datganiad cydymffurfio {{year}}",
+      "viewPrns": "weld eich PRNs a’ch PERNs",
+      "downloadPrns": "lawrlwytho rhestr o’ch PRNs a’ch PERNs ar gyfer {{year}} (CSV)"
+    },
     "material": {
       "title": "Eich rhwymedigaeth ailgylchu {{year}} ar gyfer {{material}}",
       "tableCaption": "Statws presennol eich rhwymedigaeth ailgylchu ar gyfer {{material}}",
