@@ -1995,6 +1995,43 @@ describe('obligations routes', () => {
       expect(getComplianceDeclarationsMock).not.toHaveBeenCalled()
     })
 
+    test.each([
+      [
+        'a producer',
+        () => producerUrl,
+        `/producer/${organisationId}`,
+        'certificate'
+      ],
+      ['a compliance scheme', () => csoUrl, `/cso/${schemeId}`, 'statement']
+    ])(
+      'still gives %s the chosen year several years later',
+      async (_label, getUrl, base, document) => {
+        getComplianceDeclarationsMock.mockReset().mockResolvedValue({
+          complianceDeclarations: submitted
+        })
+        vi.useFakeTimers({ toFake: ['Date'] })
+        vi.setSystemTime(new Date('2030-02-01T12:00:00Z'))
+
+        const { statusCode, result } = await injectAuthed(
+          server,
+          { method: 'GET', url: getUrl() },
+          authHeaders
+        )
+
+        expect(statusCode).toBe(statusCodes.ok)
+        expect(result).toMatch(/<h1[^>]*>\s*Your 2026 recycling obligations/)
+        expect(result).toContain(`view your 2026 ${document} of compliance`)
+        expect(result).toContain(
+          `${base}/compliance/${document}/${declarationId}`
+        )
+        expect(result).toContain(`${base}/obligations/prns.csv?year=2026`)
+        expect(getComplianceDeclarationsMock).toHaveBeenCalledWith(
+          expect.any(String),
+          previousYear
+        )
+      }
+    )
+
     test('a basic user sees the same page', async () => {
       const basicHeaders = await authenticate(server, {
         serviceRole: EPR_PACKAGING_BASIC_USER_SERVICE_ROLE
