@@ -9,6 +9,7 @@ import {
   buildChooseYearHref,
   buildDownloadPrnsPath
 } from './_middlewares/page-links.js'
+import { chosenYearSessionKey } from './choose-year-routes.js'
 import { obligationsYearQuerySchema } from './schema.js'
 import { isPreviousYear } from './selectable-years.js'
 
@@ -66,6 +67,9 @@ export function buildPreviousYearRoute({
       if (!isPreviousYear(year, date)) {
         return h.redirect(obligationsPath(id, year))
       }
+
+      // However the page was reached, Back shows nothing selected.
+      request.yar.set(chosenYearSessionKey(paramKey, id), null)
 
       const locale = getLocale(request)
 

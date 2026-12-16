@@ -33,7 +33,12 @@ describe('buildPreviousYearRoute', () => {
 
   function run(
     controller,
-    { year = 2026, declarations = [submitted], headers = {} } = {}
+    {
+      year = 2026,
+      declarations = [submitted],
+      headers = {},
+      yar = { get: () => null, set: () => {} }
+    } = {}
   ) {
     const h = { view: vi.fn(), redirect: vi.fn((to) => ({ to })) }
     const result = controller.handler(
@@ -41,7 +46,7 @@ describe('buildPreviousYearRoute', () => {
         params: { organisationId: id },
         query: { year },
         headers,
-        yar: { get: () => null, set: () => {} },
+        yar,
         pre: { declarations }
       },
       h
@@ -86,6 +91,25 @@ describe('buildPreviousYearRoute', () => {
     })
 
     expect(h.view.mock.calls[0][1].prevYearCsocSubmitted).toBe(true)
+  })
+
+  test('clears a year chosen earlier, however the page was reached', () => {
+    const yar = { get: vi.fn(), set: vi.fn() }
+
+    run(build(true), { yar })
+
+    expect(yar.set).toHaveBeenCalledWith(
+      'obligationsChosenYear:organisationId:' + id,
+      null
+    )
+  })
+
+  test('keeps a year chosen earlier when it redirects to the obligations page', () => {
+    const yar = { get: vi.fn(), set: vi.fn() }
+
+    run(build(true), { year: 2027, yar })
+
+    expect(yar.set).not.toHaveBeenCalled()
   })
 
   test('goes back to the scheme Choose a year page for a scheme', () => {
