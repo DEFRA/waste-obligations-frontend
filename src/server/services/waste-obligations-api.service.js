@@ -29,6 +29,7 @@ function organisationPrnsQuery({
   material,
   sort,
   acceptableIntoYear,
+  obligationYear,
   page,
   pageSize
 } = {}) {
@@ -39,6 +40,7 @@ function organisationPrnsQuery({
   setIfTruthy(params, 'material', material)
   setIfTruthy(params, 'sort', sort)
   setIfDefined(params, 'acceptableIntoYear', acceptableIntoYear)
+  setIfDefined(params, 'obligationYear', obligationYear)
   setIfDefined(params, 'page', page)
   setIfDefined(params, 'pageSize', pageSize)
 
@@ -139,6 +141,7 @@ export class WasteObligationsApiService extends BaseApiService {
       material,
       sort,
       acceptableIntoYear,
+      obligationYear,
       page,
       pageSize
     } = options
@@ -150,6 +153,7 @@ export class WasteObligationsApiService extends BaseApiService {
       material ?? '',
       sort ?? '',
       String(acceptableIntoYear ?? ''),
+      String(obligationYear ?? ''),
       String(page ?? ''),
       String(pageSize ?? '')
     )

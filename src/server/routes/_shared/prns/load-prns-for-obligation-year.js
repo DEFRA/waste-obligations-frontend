@@ -1,10 +1,15 @@
-const FETCH_PAGE_SIZE = 100
+import { statusCodes } from '#/server/common/constants/status-codes.js'
+import { ApiError } from '#/server/services/base/api-error.js'
+
+const EXPORT_PAGE_SIZE = 500
+const LEGACY_PAGE_SIZE = 100
+const MAX_PARALLEL_PAGES = 3
 
 /**
  * Every PRN and PERN issued to `id` for an obligation year, in any status.
  *
- * The API cannot filter by obligation year, so every page is fetched, one at a
- * time, and filtered here. A PRN repeated across pages is kept once.
+ * Ask for the assigned year on every page. Keep the year check below for
+ * older servers that ignore the filter during a rolling deployment.
  *
  * @param {object} wasteObligationsApi
  * @param {string} id organisation or scheme id
@@ -16,35 +21,51 @@ export async function loadPrnsForObligationYear(
   id,
   obligationYear
 ) {
-  const seenIds = new Set()
-  const prns = []
-  let page = 1
-  let total = 0
-
-  do {
-    // Pages depend on each other (the total comes from the first), so they
-    // are fetched in turn.
-    const response = await wasteObligationsApi.getOrganisationPrns(id, {
+  let pageSize = EXPORT_PAGE_SIZE
+  const readPage = (page) =>
+    wasteObligationsApi.getOrganisationPrns(id, {
+      obligationYear,
       page,
-      pageSize: FETCH_PAGE_SIZE
+      pageSize
     })
-    const items = response.prns ?? []
 
-    total = response.total ?? items.length
+  let first
+  try {
+    first = await readPage(1)
+  } catch (error) {
+    // Only switch sizes before paging, otherwise records could be skipped.
+    if (
+      !(error instanceof ApiError) ||
+      error.status !== statusCodes.badRequest ||
+      !error.errors?.PageSize
+    ) {
+      throw error
+    }
+    pageSize = LEGACY_PAGE_SIZE
+    first = await readPage(1)
+  }
 
-    for (const prn of items) {
-      if (!seenIds.has(prn.id)) {
-        seenIds.add(prn.id)
-        prns.push(prn)
+  const notes = new Map()
+  const pageCount = Math.ceil((first.total ?? 0) / pageSize)
+  let batch = [first]
+  let nextPage = 2
+  while (batch.length) {
+    // Promise.all preserves page order even when later pages arrive first.
+    for (const { prns } of batch) {
+      if (!prns?.length) {
+        return [...notes.values()]
+      }
+      for (const prn of prns) {
+        if (prn.obligationYear === obligationYear && !notes.has(prn.id)) {
+          notes.set(prn.id, prn)
+        }
       }
     }
-
-    if (items.length === 0) {
-      break
+    const requests = []
+    while (nextPage <= pageCount && requests.length < MAX_PARALLEL_PAGES) {
+      requests.push(readPage(nextPage++))
     }
-
-    page += 1
-  } while ((page - 1) * FETCH_PAGE_SIZE < total)
-
-  return prns.filter((prn) => prn.obligationYear === obligationYear)
+    batch = await Promise.all(requests)
+  }
+  return [...notes.values()]
 }

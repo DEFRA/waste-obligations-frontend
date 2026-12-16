@@ -84,7 +84,7 @@ stubs and mock auth.
 | `waste-obligations-prns-awaiting-acceptance-next-year.json`            | `GET .../prns?status=AwaitingAcceptance&acceptableIntoYear=2027` (December waste PRN004 only, total 1)                            |
 | `waste-obligations-prns-awaiting-acceptance-page-past-end.json`        | same, `pageSize=1&page=99` (no rows, total 4; priority -1)                                                                        |
 | `waste-obligations-prns-awaiting-acceptance-last-page.json`            | same, `pageSize=1&page=4` (PRN004, total 4; priority -1)                                                                          |
-| `waste-obligations-prns-all.json`                                      | `GET .../prns?page=1&pageSize=100` (page=1&pageSize=100, path anchored; PRN011, PERN012 for 2026 and PRN013 for 2025; priority 1) |
+| `waste-obligations-prns-all.json` | `GET .../prns?obligationYear=2026&page=1&pageSize=500` (PRN011 and PERN012, all statuses, priority 1) |
 | `waste-obligations-get-prn.json`                                       | `GET .../prns/{prnId}` (happy path awaiting-acceptance PRN)                                                                       |
 | `waste-obligations-get-prn-reject-flow.json`                           | `GET .../prns/{reject-flow prnId}` while scenario `producer-prn-reject` is Started                                                |
 | `waste-obligations-patch-prn-reject-flow.json`                         | `PATCH` that note, moving `producer-prn-reject` to Rejected (204)                                                                 |
