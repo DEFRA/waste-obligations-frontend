@@ -1663,6 +1663,27 @@ describe('obligations routes', () => {
       }
     }
 
+    test.each([
+      [
+        'an organisation',
+        `/producer/${unauthorisedOrganisationId}/obligations/previous-year?year=${previousYear}`
+      ],
+      [
+        'a compliance scheme',
+        `/cso/${unauthorisedOrganisationId}/obligations/previous-year?year=${previousYear}`
+      ]
+    ])(
+      'returns 403 for %s the user is not enrolled in, without loading its declarations',
+      async (_label, url) => {
+        getComplianceDeclarationsMock.mockClear()
+
+        const { statusCode } = await get(url)
+
+        expect(statusCode).toBe(statusCodes.forbidden)
+        expect(getComplianceDeclarationsMock).not.toHaveBeenCalled()
+      }
+    )
+
     test('a producer sees the heading, intro and three links, with no obligations table', async () => {
       const { result, statusCode } = await get(producerUrl)
 
@@ -2442,7 +2463,12 @@ describe('obligations routes when manageObligations is disabled', () => {
     ['producer', `/producer/${organisationId}/obligations/compliance-record`],
     ['CSO', `/cso/${schemeId}/obligations/compliance-record`],
     ['producer', `/producer/${organisationId}/obligations/prns.csv?year=2026`],
-    ['CSO', `/cso/${schemeId}/obligations/prns.csv?year=2026`]
+    ['CSO', `/cso/${schemeId}/obligations/prns.csv?year=2026`],
+    [
+      'producer',
+      `/producer/${organisationId}/obligations/previous-year?year=2026`
+    ],
+    ['CSO', `/cso/${schemeId}/obligations/previous-year?year=2026`]
   ])('does not register the %s route %s', async (label, url) => {
     const { statusCode } = await injectAuthed(
       server,
