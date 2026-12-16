@@ -30,8 +30,8 @@ const PREVIOUS_YEAR_VIEW = '_shared/obligations/views/previous-year'
  * @param {string} options.path
  * @param {'organisationId'|'schemeId'} options.paramKey
  * @param {object} options.paramsSchema
- * @param {Array} options.pre  Must assign `organisation` and
- *   `declarations`, and turn away a year that is not a previous year.
+ * @param {Array} options.pre  Must assign `declarations`, then `organisation`
+ *   when none is submitted, and turn away a year that is not a previous year.
  * @param {boolean} options.isProducer
  * @param {(id: string, locale: string, declarationId: string) => string} options.declarationViewUrl
  * @returns {object} The route.

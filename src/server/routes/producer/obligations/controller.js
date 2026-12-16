@@ -21,6 +21,7 @@ import { buildLockedYearPreviousYearRedirect } from '#/server/routes/_shared/obl
 import { buildObligationsYearRule } from '#/server/routes/_shared/obligations/_middlewares/obligations-year-rule.js'
 import { buildPreviousYearYearRule } from '#/server/routes/_shared/obligations/_middlewares/previous-year-year-rule.js'
 import * as middlewares from '#/server/routes/_shared/obligations/_middlewares/index.js'
+import { organisationForMissingDeclaration } from '#/server/routes/_shared/obligations/_middlewares/organisation-for-missing-declaration.js'
 import {
   producerObligationsPre,
   producerObligationsRouteOptions
@@ -150,8 +151,8 @@ export const obligationsPreviousYearRoute = buildPreviousYearRoute({
     middlewares.currentOrganisation,
     middlewares.allUsers,
     previousYearYearRule,
-    middlewares.organisation,
-    middlewares.declarations
+    middlewares.declarations,
+    organisationForMissingDeclaration
   ],
   isProducer: true,
   declarationViewUrl: certificateViewUrl

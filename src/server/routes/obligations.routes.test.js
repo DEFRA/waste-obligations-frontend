@@ -1858,13 +1858,25 @@ describe('obligations routes', () => {
         getOrganisationMock.mockRejectedValue(error)
 
         for (const url of [producerUrl, csoUrl]) {
-          const { statusCode, result } = await get(url)
+          const { statusCode, result } = await get(url, { declarations: [] })
 
           expect(statusCode).toBe(expected)
           expect(result).not.toContain('recycling obligations because')
         }
       }
     )
+
+    test('still links to what was submitted when the organisation cannot be loaded', async () => {
+      getOrganisationMock.mockRejectedValue(new Error('boom'))
+
+      for (const url of [producerUrl, csoUrl]) {
+        const { statusCode, result } = await get(url)
+
+        expect(statusCode).toBe(statusCodes.ok)
+        expect(result).toContain('/compliance/')
+        expect(result).not.toContain('We cannot show your')
+      }
+    })
 
     test("gives a scheme its nation's regulator, whatever the organisation's country", async () => {
       const { backendAccountApi } = server.app
