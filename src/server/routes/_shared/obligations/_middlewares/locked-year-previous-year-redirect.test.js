@@ -11,7 +11,7 @@ describe('buildLockedYearPreviousYearRedirect', () => {
       `/producer/${orgId}/obligations/previous-year?year=${year}`
   })
 
-  function run(year) {
+  function run(year, query = {}) {
     const takeover = vi.fn(() => 'taken over')
     const h = {
       continue: Symbol('continue'),
@@ -21,7 +21,7 @@ describe('buildLockedYearPreviousYearRedirect', () => {
     return {
       h,
       result: rule.method(
-        { params: { organisationId: id }, query: { year } },
+        { params: { organisationId: id }, query: { year, ...query } },
         h
       )
     }
@@ -42,6 +42,14 @@ describe('buildLockedYearPreviousYearRedirect', () => {
     expect(result).toBe('taken over')
     expect(h.redirect).toHaveBeenCalledWith(
       `/producer/${id}/obligations/previous-year?year=2026`
+    )
+  })
+
+  test('keeps the Welsh language on the redirect', () => {
+    const { h } = run(2026, { lang: 'cy' })
+
+    expect(h.redirect).toHaveBeenCalledWith(
+      `/producer/${id}/obligations/previous-year?year=2026&lang=cy`
     )
   })
 

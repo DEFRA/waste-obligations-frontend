@@ -1,4 +1,5 @@
 import { REGULATION_43_URL } from '#/config/constants.js'
+import { manageObligationsHref } from '#/server/routes/_shared/obligations/manage-obligations-href.js'
 import { getLocale } from '#/server/common/helpers/i18n/get-locale.js'
 import { packagingLink } from '#/server/common/helpers/packaging-link.js'
 import { withForwardedPrefix } from '#/server/common/helpers/proxy/forwarded-prefix.js'
@@ -109,12 +110,21 @@ export const prnSingleController = {
         Boolean(obligationsYear) && config.get('features.manageObligations'),
       // With no year (a rejected PRN has none) the obligations button opens
       // the Choose a year page.
-      obligationsLink: withForwardedPrefix(
-        request,
-        obligationsYear
-          ? producerObligationsHomePath(organisationId, obligationsYear)
-          : producerObligationsChooseYearPath(organisationId)
-      ),
+      // With the page on, a year past its deadline goes to its previous year
+      // page.
+      obligationsLink:
+        obligationsYear && config.get('features.manageObligations')
+          ? manageObligationsHref(request, {
+              userType: 'producer',
+              id: organisationId,
+              year: obligationsYear
+            })
+          : withForwardedPrefix(
+              request,
+              obligationsYear
+                ? producerObligationsHomePath(organisationId, obligationsYear)
+                : producerObligationsChooseYearPath(organisationId)
+            ),
       obligationsLinkOnCdp: config.get('features.manageObligations'),
       packagingObligationsLink: packagingLink(
         config.get('eprPackaging.manageYourRecyclingObligationsUrl'),

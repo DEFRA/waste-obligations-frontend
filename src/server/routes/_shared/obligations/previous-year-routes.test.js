@@ -25,7 +25,6 @@ describe('buildPreviousYearRoute', () => {
       paramsSchema: producerObligationsParamsSchema,
       pre,
       isProducer,
-      obligationsPath: (orgId, year) => `/obligations/${orgId}?year=${year}`,
       declarationViewUrl: (orgId, locale, declarationId) =>
         `/view/${orgId}/${locale}/${declarationId}`
     })
@@ -104,14 +103,6 @@ describe('buildPreviousYearRoute', () => {
     )
   })
 
-  test('keeps a year chosen earlier when it redirects to the obligations page', () => {
-    const yar = { get: vi.fn(), set: vi.fn() }
-
-    run(build(true), { year: 2027, yar })
-
-    expect(yar.set).not.toHaveBeenCalled()
-  })
-
   test('goes back to the scheme Choose a year page for a scheme', () => {
     const { h } = run(build(false))
 
@@ -139,21 +130,4 @@ describe('buildPreviousYearRoute', () => {
       )
     }
   )
-
-  test('redirects to the obligations page when the year is not yet a previous year', () => {
-    vi.setSystemTime(new Date('2027-01-15T12:00:00Z'))
-
-    const { h } = run(build())
-
-    expect(h.redirect).toHaveBeenCalledWith(`/obligations/${id}?year=2026`)
-  })
-
-  test('redirects for 2025, which has its own record page', () => {
-    const { h } = run(build(), {
-      year: 2025,
-      declarations: [{ ...submitted, obligationYear: 2025 }]
-    })
-
-    expect(h.redirect).toHaveBeenCalledWith(`/obligations/${id}?year=2025`)
-  })
 })

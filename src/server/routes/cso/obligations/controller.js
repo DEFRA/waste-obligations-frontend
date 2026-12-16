@@ -41,6 +41,7 @@ const obligationsYearRule = buildObligationsYearRule({
 
 const previousYearYearRule = buildPreviousYearYearRule({
   paramKey: 'schemeId',
+  obligationsPath: csoObligationsHomePath,
   compliancePath: csoComplianceRecordPath
 })
 
@@ -149,11 +150,9 @@ export const obligationsPreviousYearRoute = buildPreviousYearRoute({
     middlewares.currentComplianceScheme,
     middlewares.allUsers,
     previousYearYearRule,
-    middlewares.organisation,
     middlewares.declarations
   ],
   isProducer: false,
-  obligationsPath: csoObligationsHomePath,
   declarationViewUrl: statementViewUrl
 })
 

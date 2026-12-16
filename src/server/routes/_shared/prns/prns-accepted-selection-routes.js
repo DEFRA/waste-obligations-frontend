@@ -1,17 +1,11 @@
-import { config } from '#/config/config.js'
 import { now } from '#/server/common/helpers/clock.js'
 import { getComplianceYear } from '#/server/common/helpers/compliance-year.js'
 import { getLocale } from '#/server/common/helpers/i18n/get-locale.js'
-import { withForwardedPrefix } from '#/server/common/helpers/proxy/forwarded-prefix.js'
-import {
-  csoObligationsHomePath,
-  producerObligationsHomePath
-} from '#/server/routes/_shared/obligations/obligations-paths.js'
+import { manageObligationsHref } from '#/server/routes/_shared/obligations/manage-obligations-href.js'
 import { countsTowardsMaterialName } from './prn-material-names.js'
 import { csoPrnsPath, producerPrnsPath } from './prns-paths.js'
 import { prnsCheckSelectionRouteOptions } from './prns-route-options.js'
 import { withQuery } from '#/server/common/helpers/paths.js'
-import { packagingLink } from '#/server/common/helpers/packaging-link.js'
 import { packagingPrnSearchUrl } from '#/server/common/helpers/packaging-prn-search-url.js'
 import {
   pickListQuery,
@@ -40,10 +34,9 @@ function resolveAcceptedYear(prns, queryYear, at) {
 
 const PATHS = {
   producer: {
-    list: producerPrnsPath,
-    obligations: producerObligationsHomePath
+    list: producerPrnsPath
   },
-  cso: { list: csoPrnsPath, obligations: csoObligationsHomePath }
+  cso: { list: csoPrnsPath }
 }
 
 /**
@@ -99,15 +92,13 @@ export function buildPrnsAcceptedSelectionRoute({
           totalTonnage: group.totalTonnage,
           totalTonnageText: formatTonnage(group.totalTonnage)
         })),
-        // Without the CDP obligations page, fall back to the Azure one (an
-        // absolute URL to another service, so not prefixed), passing the
-        // year accepted into as ?year=YYYY so it shows the same year.
-        obligationsLink: config.get('features.manageObligations')
-          ? withForwardedPrefix(request, paths.obligations(id, year))
-          : packagingLink(
-              config.get('eprPackaging.manageYourRecyclingObligationsUrl'),
-              { locale, year }
-            ),
+        // Without the CDP obligations page this is the Azure one, for the year
+        // accepted into.
+        obligationsLink: manageObligationsHref(request, {
+          userType,
+          id,
+          year
+        }),
         prnSearchHref: packagingPrnSearchUrl(request, { year })
       })
     }

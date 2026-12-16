@@ -8,7 +8,8 @@ describe('buildPreviousYearYearRule', () => {
   const rule = buildPreviousYearYearRule({
     paramKey: 'organisationId',
     compliancePath: (orgId, year) =>
-      `/producer/${orgId}/compliance-record?year=${year}`
+      `/producer/${orgId}/compliance-record?year=${year}`,
+    obligationsPath: (orgId, year) => `/obligations/${orgId}?year=${year}`
   })
 
   function run(year) {
@@ -46,11 +47,18 @@ describe('buildPreviousYearYearRule', () => {
     }
   )
 
-  test.each([2026, 2027])('lets the offered year %i carry on', (year) => {
-    const { h, call } = run(year)
+  test('lets a year whose deadline has passed carry on', () => {
+    const { h, call } = run(2026)
 
     expect(call()).toBe(h.continue)
     expect(h.redirect).not.toHaveBeenCalled()
+  })
+
+  test('sends a year still open to manage to its obligations page', () => {
+    const { h, call } = run(2027)
+
+    expect(call()).toBe('taken over')
+    expect(h.redirect).toHaveBeenCalledWith(`/obligations/${id}?year=2027`)
   })
 
   test.each([2028, 2100])(

@@ -11,7 +11,6 @@ import {
 } from './_middlewares/page-links.js'
 import { chosenYearSessionKey } from './choose-year-routes.js'
 import { obligationsYearQuerySchema } from './schema.js'
-import { isPreviousYear } from './selectable-years.js'
 
 const PREVIOUS_YEAR_VIEW = '_shared/obligations/views/previous-year'
 
@@ -22,15 +21,13 @@ const PREVIOUS_YEAR_VIEW = '_shared/obligations/views/previous-year'
  * PRN and PERN search and to a download of the year's PRNs and PERNs. With no
  * submitted certificate or statement the first link is left out.
  *
- * A year that is not a previous year goes to its obligations page.
- *
  * @param {object} options
  * @param {string} options.path
  * @param {'organisationId'|'schemeId'} options.paramKey
  * @param {object} options.paramsSchema
- * @param {Array} options.pre  Must assign `organisation` and `declarations`.
+ * @param {Array} options.pre  Must assign `declarations`,
+ *   and turn away a year that is not a previous year.
  * @param {boolean} options.isProducer
- * @param {(id: string, year: number) => string} options.obligationsPath
  * @param {(id: string, locale: string, declarationId: string) => string} options.declarationViewUrl
  * @returns {object} The route.
  */
@@ -40,7 +37,6 @@ export function buildPreviousYearRoute({
   paramsSchema,
   pre,
   isProducer,
-  obligationsPath,
   declarationViewUrl
 }) {
   return {
@@ -63,10 +59,6 @@ export function buildPreviousYearRoute({
       )
 
       const date = now()
-
-      if (!isPreviousYear(year, date)) {
-        return h.redirect(obligationsPath(id, year))
-      }
 
       // However the page was reached, Back shows nothing selected.
       request.yar.set(chosenYearSessionKey(paramKey, id), null)

@@ -1,4 +1,5 @@
 import { formatComplianceSchemeDisplayName } from '#/server/routes/_shared/compliance/compliance-submit/organisation-formatters.js'
+import { manageObligationsHref } from '#/server/routes/_shared/obligations/manage-obligations-href.js'
 import { REGULATION_43_URL } from '#/config/constants.js'
 import { getLocale } from '#/server/common/helpers/i18n/get-locale.js'
 import { packagingLink } from '#/server/common/helpers/packaging-link.js'
@@ -107,12 +108,21 @@ export const prnSingleController = {
         Boolean(obligationsYear) && config.get('features.manageObligations'),
       // With no year (a rejected PRN has none) the obligations button opens
       // the Choose a year page.
-      obligationsLink: withForwardedPrefix(
-        request,
-        obligationsYear
-          ? csoObligationsHomePath(schemeId, obligationsYear)
-          : csoObligationsChooseYearPath(schemeId)
-      ),
+      // With the page on, a year past its deadline goes to its previous year
+      // page.
+      obligationsLink:
+        obligationsYear && config.get('features.manageObligations')
+          ? manageObligationsHref(request, {
+              userType: 'cso',
+              id: schemeId,
+              year: obligationsYear
+            })
+          : withForwardedPrefix(
+              request,
+              obligationsYear
+                ? csoObligationsHomePath(schemeId, obligationsYear)
+                : csoObligationsChooseYearPath(schemeId)
+            ),
       obligationsLinkOnCdp: config.get('features.manageObligations'),
       packagingObligationsLink: packagingLink(
         config.get('eprPackaging.manageYourRecyclingObligationsUrl'),

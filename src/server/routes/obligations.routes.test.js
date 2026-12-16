@@ -1970,6 +1970,31 @@ describe('obligations routes', () => {
       })
     })
 
+    test('keeps the language when a material page for a locked year is opened in Welsh', async () => {
+      const { headers } = await get(
+        `/producer/${organisationId}/obligations/glass?year=${previousYear}&lang=cy`
+      )
+
+      expect(headers.location).toBe(
+        `/producer/${organisationId}/obligations/previous-year?year=${previousYear}&lang=cy`
+      )
+    })
+
+    test('redirects a year still open without loading anything for it', async () => {
+      vi.useFakeTimers({ toFake: ['Date'] })
+      vi.setSystemTime(new Date(beforeDeadline))
+      getComplianceDeclarationsMock.mockClear()
+
+      const { statusCode } = await injectAuthed(
+        server,
+        { method: 'GET', url: producerUrl },
+        authHeaders
+      )
+
+      expect(statusCode).toBe(statusCodes.redirect)
+      expect(getComplianceDeclarationsMock).not.toHaveBeenCalled()
+    })
+
     test('a basic user sees the same page', async () => {
       const basicHeaders = await authenticate(server, {
         serviceRole: EPR_PACKAGING_BASIC_USER_SERVICE_ROLE

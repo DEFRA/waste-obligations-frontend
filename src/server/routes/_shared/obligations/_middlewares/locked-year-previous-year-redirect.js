@@ -1,4 +1,6 @@
 import { now } from '#/server/common/helpers/clock.js'
+import { getLocale } from '#/server/common/helpers/i18n/get-locale.js'
+import { appendLangQuery } from '#/server/common/helpers/i18n/locale-url.js'
 import { isPreviousYear } from '#/server/routes/_shared/obligations/selectable-years.js'
 
 /**
@@ -24,9 +26,9 @@ export function buildLockedYearPreviousYearRedirect({
         return h.continue
       }
 
-      return h
-        .redirect(previousYearPath(request.params[paramKey], year))
-        .takeover()
+      const path = previousYearPath(request.params[paramKey], year)
+
+      return h.redirect(appendLangQuery(path, getLocale(request))).takeover()
     }
   }
 }
