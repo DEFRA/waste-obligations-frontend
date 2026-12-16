@@ -1698,6 +1698,29 @@ describe('obligations routes', () => {
       )
     })
 
+    test.each([
+      ['a producer', () => producerUrl, 'view your PRNs and PERNs', 'en'],
+      ['a compliance scheme', () => csoUrl, 'view your PRNs and PERNs', 'en'],
+      [
+        'a producer in Welsh',
+        () => `${producerUrl}&lang=cy`,
+        'weld eich PRNs a’ch PERNs',
+        'cy'
+      ]
+    ])(
+      '%s gets a PRN and PERN search link to the Packaging search with the language and no year',
+      async (_label, getUrl, linkText, lang) => {
+        const { result } = await get(getUrl())
+
+        const homeUrl = config.get('eprPackaging.homeUrl').replace(/\/+$/, '')
+        const [, href] = result.match(
+          new RegExp(`<a [^>]*href="([^"]*)"[^>]*>\\s*${linkText}\\s*</a>`)
+        )
+
+        expect(href).toBe(`${homeUrl}/view-awaiting-acceptance?lang=${lang}`)
+      }
+    )
+
     test('treats an accepted CSoC as submitted', async () => {
       const { statusCode, result } = await get(producerUrl, {
         declarations: [{ ...submitted[0], status: 'Accepted' }]
