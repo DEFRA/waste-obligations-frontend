@@ -7,7 +7,7 @@
     {
       "translationKey": "obligations.previousYear.title",
       "parentKey": "obligations-previous-year",
-      "section": "Record page for a previous year whose deadline has passed and which has a submitted certificate or statement of compliance. Welsh text is taken from the ticket content table, confirmed final.",
+      "section": "Record page for a previous year whose deadline has passed. It links to the submitted certificate or statement of compliance; with none submitted, or one the regulator cancelled, it says why and gives the regulator's email instead. Welsh text is taken from the ticket content table, confirmed final.",
       "english": "Your {{year}} recycling obligations",
       "welsh": "Eich rhwymedigaethau ailgylchu ar gyfer {{year}}",
       "figmaUrl": "https://www.figma.com/design/T6jnQSPgRrAAYGSykX5Fca/Multi-year-and-Dec-Waste?node-id=4820-44456"
@@ -15,7 +15,7 @@
     {
       "translationKey": "obligations.previousYear.intro",
       "parentKey": "obligations-previous-year",
-      "section": "Record page for a previous year whose deadline has passed and which has a submitted certificate or statement of compliance. Welsh text is taken from the ticket content table, confirmed final.",
+      "section": "Record page for a previous year whose deadline has passed. It links to the submitted certificate or statement of compliance; with none submitted, or one the regulator cancelled, it says why and gives the regulator's email instead. Welsh text is taken from the ticket content table, confirmed final.",
       "english": "You cannot manage your {{year}} recycling obligations because the deadline has passed. You can:",
       "welsh": "Allwch chi ddim rheoli’ch rhwymedigaethau ar gyfer {{year}} am fod y dyddiad cau wedi mynd heibio. Gallwch chi:",
       "figmaUrl": ""
@@ -23,7 +23,7 @@
     {
       "translationKey": "obligations.previousYear.viewCertificate",
       "parentKey": "obligations-previous-year",
-      "section": "Record page for a previous year whose deadline has passed and which has a submitted certificate or statement of compliance. Welsh text is taken from the ticket content table, confirmed final.",
+      "section": "Record page for a previous year whose deadline has passed. It links to the submitted certificate or statement of compliance; with none submitted, or one the regulator cancelled, it says why and gives the regulator's email instead. Welsh text is taken from the ticket content table, confirmed final.",
       "english": "view your {{year}} certificate of compliance",
       "welsh": "gweld eich tystysgrif cydymffurfio {{year}}",
       "figmaUrl": ""
@@ -31,7 +31,7 @@
     {
       "translationKey": "obligations.previousYear.viewStatement",
       "parentKey": "obligations-previous-year",
-      "section": "Record page for a previous year whose deadline has passed and which has a submitted certificate or statement of compliance. Welsh text is taken from the ticket content table, confirmed final.",
+      "section": "Record page for a previous year whose deadline has passed. It links to the submitted certificate or statement of compliance; with none submitted, or one the regulator cancelled, it says why and gives the regulator's email instead. Welsh text is taken from the ticket content table, confirmed final.",
       "english": "view your {{year}} statement of compliance",
       "welsh": "gweld eich datganiad cydymffurfio {{year}}",
       "figmaUrl": ""
@@ -39,7 +39,7 @@
     {
       "translationKey": "obligations.previousYear.viewPrns",
       "parentKey": "obligations-previous-year",
-      "section": "Record page for a previous year whose deadline has passed and which has a submitted certificate or statement of compliance. Welsh text is taken from the ticket content table, confirmed final.",
+      "section": "Record page for a previous year whose deadline has passed. It links to the submitted certificate or statement of compliance; with none submitted, or one the regulator cancelled, it says why and gives the regulator's email instead. Welsh text is taken from the ticket content table, confirmed final.",
       "english": "view your PRNs and PERNs",
       "welsh": "weld eich PRNs a’ch PERNs",
       "figmaUrl": ""
@@ -47,7 +47,7 @@
     {
       "translationKey": "obligations.previousYear.downloadPrns",
       "parentKey": "obligations-previous-year",
-      "section": "Record page for a previous year whose deadline has passed and which has a submitted certificate or statement of compliance. Welsh text is taken from the ticket content table, confirmed final.",
+      "section": "Record page for a previous year whose deadline has passed. It links to the submitted certificate or statement of compliance; with none submitted, or one the regulator cancelled, it says why and gives the regulator's email instead. Welsh text is taken from the ticket content table, confirmed final.",
       "english": "download a list of your {{year}} PRNs and PERNs (CSV)",
       "welsh": "lawrlwytho rhestr o’ch PRNs a’ch PERNs ar gyfer {{year}} (CSV)",
       "figmaUrl": ""
@@ -55,7 +55,7 @@
     {
       "translationKey": "obligations.previousYear.certificateNotSubmitted",
       "parentKey": "obligations-previous-year",
-      "section": "Record page for a previous year whose deadline has passed and which has a submitted certificate or statement of compliance. Welsh text is taken from the ticket content table, confirmed final.",
+      "section": "Record page for a previous year whose deadline has passed. It links to the submitted certificate or statement of compliance; with none submitted, or one the regulator cancelled, it says why and gives the regulator's email instead. Welsh text is taken from the ticket content table, confirmed final.",
       "english": "We cannot show your {{year}} certificate of compliance because you did not submit it by the 31 January {{nextYear}} deadline.",
       "welsh": "Allwn ni ddim dangos eich tystysgrif cydymffurfio ar gyfer {{year}} am eich bod chi heb ei chyflwyno erbyn y dyddiad cau, sef 31 Ionawr {{nextYear}}.",
       "figmaUrl": ""
@@ -63,7 +63,7 @@
     {
       "translationKey": "obligations.previousYear.statementNotSubmitted",
       "parentKey": "obligations-previous-year",
-      "section": "Record page for a previous year whose deadline has passed and which has a submitted certificate or statement of compliance. Welsh text is taken from the ticket content table, confirmed final.",
+      "section": "Record page for a previous year whose deadline has passed. It links to the submitted certificate or statement of compliance; with none submitted, or one the regulator cancelled, it says why and gives the regulator's email instead. Welsh text is taken from the ticket content table, confirmed final.",
       "english": "We cannot show your {{year}} statement of compliance because you did not submit it by the 31 January {{nextYear}} deadline.",
       "welsh": "Allwn ni ddim dangos eich datganiad cydymffurfio ar gyfer {{year}} am eich bod chi heb ei chyflwyno erbyn y dyddiad cau, sef 31 Ionawr {{nextYear}}.",
       "figmaUrl": ""
@@ -71,7 +71,7 @@
     {
       "translationKey": "obligations.previousYear.contactPrefix",
       "parentKey": "obligations-previous-year",
-      "section": "Record page for a previous year whose deadline has passed and which has a submitted certificate or statement of compliance. Welsh text is taken from the ticket content table, confirmed final.",
+      "section": "Record page for a previous year whose deadline has passed. It links to the submitted certificate or statement of compliance; with none submitted, or one the regulator cancelled, it says why and gives the regulator's email instead. Welsh text is taken from the ticket content table, confirmed final.",
       "english": "Contact",
       "welsh": "Anfonwch neges ebost at",
       "figmaUrl": ""
@@ -79,7 +79,7 @@
     {
       "translationKey": "obligations.previousYear.contactSuffix",
       "parentKey": "obligations-previous-year",
-      "section": "Record page for a previous year whose deadline has passed and which has a submitted certificate or statement of compliance. Welsh text is taken from the ticket content table, confirmed final.",
+      "section": "Record page for a previous year whose deadline has passed. It links to the submitted certificate or statement of compliance; with none submitted, or one the regulator cancelled, it says why and gives the regulator's email instead. Welsh text is taken from the ticket content table, confirmed final.",
       "english": "if you need help.",
       "welsh": "os oes arnoch chi angen help.",
       "figmaUrl": ""

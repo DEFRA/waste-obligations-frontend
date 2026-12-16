@@ -1898,6 +1898,29 @@ describe('obligations routes', () => {
       }
     })
 
+    test('shows a scheme with a known nation its page when the organisation cannot be loaded', async () => {
+      getOrganisationMock.mockRejectedValue(new Error('boom'))
+      const { backendAccountApi } = server.app
+      server.app.backendAccountApi = {
+        ...backendAccountApi,
+        getComplianceSchemesForOperator: async () => [
+          { id: schemeId, name: 'Test Compliance Scheme', nationId: 3 }
+        ]
+      }
+
+      try {
+        const { statusCode, result } = await get(csoUrl, { declarations: [] })
+
+        expect(statusCode).toBe(statusCodes.ok)
+        expect(result).toContain(
+          'href="mailto:producer.responsibility@sepa.org.uk"'
+        )
+        expect(result).toContain('view your PRNs and PERNs')
+      } finally {
+        server.app.backendAccountApi = backendAccountApi
+      }
+    })
+
     test('shows no message when the certificate was submitted', async () => {
       const { result } = await get(producerUrl)
 
