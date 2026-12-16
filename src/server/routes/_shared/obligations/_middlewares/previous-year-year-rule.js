@@ -28,7 +28,7 @@ export function buildPreviousYearYearRule({
   obligationsPath
 }) {
   return {
-    method(request, h) {
+    method: function validatePreviousYear(request, h) {
       const id = request.params[paramKey]
       const { year } = request.query
 

@@ -24,7 +24,7 @@ export function buildLockedYearDeclarationRedirect({
   declarationViewUrl
 }) {
   return {
-    async method(request, h) {
+    method: async function redirectLockedDeclaration(request, h) {
       const { year } = request.query
 
       if (!isPreviousYear(year, now())) {

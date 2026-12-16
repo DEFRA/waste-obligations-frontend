@@ -274,3 +274,12 @@ the apps), downstream API authentication, B2C callback configuration, cookies
 and forwarded-prefix handling when relevant. The shared Docker journey uses
 `/manage-recycling-obligations/`. These cross-service checks complement this
 repository's own direct/reverse-proxy integration projects.
+
+## Route prerequisites
+
+Run independent page reads together with `parallelReads` after access, validation
+and redirect checks. Keep writes and reads that depend on earlier results in
+order. Classify new Hapi prerequisites in
+`src/server/routes/parallel-reads.routes.test.js`. For a sequential dependency,
+document which earlier result it needs and test the ordering. The route test
+checks the registered routes with both obligations and PRNs enabled.
