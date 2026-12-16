@@ -1,13 +1,19 @@
+import Boom from '@hapi/boom'
+
 import { statusCodes } from '#/server/common/constants/status-codes.js'
+import { getComplianceYear } from '#/server/common/helpers/compliance-year.js'
 import { getLocale } from '#/server/common/helpers/i18n/get-locale.js'
+import { withQuery } from '#/server/common/helpers/paths.js'
 import { withForwardedPrefix } from '#/server/common/helpers/proxy/forwarded-prefix.js'
 import { canMultiSelectPrn } from './available-acceptance-years.js'
 import { isPrnStatusEditable } from './prn-status.js'
 import { buildPrnsOutOfRangePageRedirect } from './prns-pagination.js'
 import {
   csoCheckSelectedPrnsPath,
+  csoPrnsPath,
   csoPrnsSelectionPath,
   producerCheckSelectedPrnsPath,
+  producerPrnsPath,
   producerPrnsSelectionPath
 } from './prns-paths.js'
 import {
@@ -21,6 +27,7 @@ import {
 } from './selected-prns-validation.js'
 import {
   clearAcceptedPrnsFromSession,
+  clearSelectedPrnsFromSession,
   getSelectedPrnIdsFromSession,
   keepSelectionForFilter,
   keepSelectionForYear,
@@ -35,6 +42,11 @@ import { buildPrnsViewModel } from './view-models/prns-view-model.js'
 import { now } from '#/server/common/helpers/clock.js'
 
 const PRNS_LIST_VIEW = '_shared/prns/views/prns'
+
+const LIST_PATHS = {
+  producer: producerPrnsPath,
+  cso: csoPrnsPath
+}
 
 const CHECK_SELECTION_PATHS = {
   producer: producerCheckSelectedPrnsPath,
@@ -77,6 +89,12 @@ function renderList(request, h, { paramKey, userType }, formErrors = null) {
     year: request.query.year,
     backLink: request.app.backLinkHref,
     formErrors,
+    // The form names the year shown: an address without one would be read as
+    // the next year if the year locks before the form is sent.
+    formAction: withForwardedPrefix(
+      request,
+      withQuery(LIST_PATHS[userType](id), request.query)
+    ),
     selectionHref: withForwardedPrefix(
       request,
       SELECTION_PATHS[userType](id, pickListQuery(request.query))
@@ -150,6 +168,22 @@ function storeSelection(request, userType, id, selectedPrns) {
   setSelectedPrnsListQueryInSession(request, userType, id, request.query)
 }
 
+// Nothing can be accepted into a year once it has locked, so a list sent for one
+// was loaded before the deadline. It gets the general error page, as accepting
+// from the check-selection page does.
+function refuseLockedYear(request, userType, id) {
+  const { year } = request.query
+
+  if (year < getComplianceYear(now())) {
+    clearSelectedPrnsFromSession(request, userType, id)
+    request.logger.warn(
+      `PRN accept stopped as the obligation year has locked: organisationId=${id}, year=${year}`
+    )
+
+    throw Boom.badImplementation()
+  }
+}
+
 /**
  * @param {object} request
  * @param {object} h
@@ -158,6 +192,7 @@ function storeSelection(request, userType, id, selectedPrns) {
 function handleListPost(request, h, context) {
   const { paramKey, userType } = context
   const id = request.params[paramKey]
+  refuseLockedYear(request, userType, id)
   keepSelectionForYear(request, userType, id, request.query.year)
   keepSelectionForFilter(request, userType, id, request.query.material)
 

@@ -462,6 +462,55 @@ describe('prn routes', () => {
       )
     })
 
+    test('POST after the year has locked shows the general error page and accepts nothing', async () => {
+      vi.useFakeTimers({ toFake: ['Date'] })
+      vi.setSystemTime(new Date('2027-01-31T23:59:00Z'))
+      // The list is loaded before the deadline and sent after it.
+      const listed = await injectAuthed(
+        server,
+        { method: 'GET', url },
+        authHeaders
+      )
+      vi.setSystemTime(new Date('2027-02-01T00:00:00Z'))
+      getOrganisationPrnsMock.mockResolvedValue(buildPrnsResponse([]))
+
+      const { statusCode, result } = await server.inject({
+        method: 'POST',
+        url,
+        payload: {
+          selectedPrnIds: prnId,
+          [config.get('csrf.cookie.name')]: extractCrumbFromHtml(listed.result)
+        },
+        headers: mergeCookieHeaders(
+          authHeaders,
+          cookieHeadersFromResponse(listed)
+        )
+      })
+
+      expect(statusCode).toBe(statusCodes.internalServerError)
+      expect(result).toEqual(
+        expect.stringContaining('Sorry, there is a problem with the service')
+      )
+      expect(updatePrnStatusMock).not.toHaveBeenCalled()
+      expect(updatePrnStatusesMock).not.toHaveBeenCalled()
+    })
+
+    test('a list opened without a year submits to the year it shows', async () => {
+      vi.useFakeTimers({ toFake: ['Date'] })
+      vi.setSystemTime(new Date('2027-01-31T23:00:00Z'))
+      const { load } = await import('cheerio')
+
+      const { result } = await injectAuthed(
+        server,
+        { method: 'GET', url: `/producer/${organisationId}/prns` },
+        authHeaders
+      )
+
+      expect(load(result)('form#selected-prns').attr('action')).toBe(
+        `/producer/${organisationId}/prns?year=2026`
+      )
+    })
+
     test('POST with a selected PRN redirects to the check-selection page', async () => {
       vi.useFakeTimers({ toFake: ['Date'] })
       vi.setSystemTime(new Date('2026-06-01T12:00:00Z'))

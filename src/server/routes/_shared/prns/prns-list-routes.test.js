@@ -1,4 +1,4 @@
-import { describe, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { prnsRouteOptions } from './prns-route-options.js'
 import { prnsListPayloadSchema } from './schema.js'
@@ -78,6 +78,7 @@ describe.each(journeys)(
         headers,
         payload,
         app: {},
+        logger: { warn: vi.fn() },
         yar: {
           get: vi.fn((key) => store.get(key)),
           set: vi.fn((key, value) => store.set(key, value)),
@@ -220,6 +221,21 @@ describe.each(journeys)(
         )
       })
 
+      test('gives the form an address that carries the year being shown, so it is not submitted for another year', async () => {
+        const h = { view: vi.fn((_viewName, model) => ({ model })) }
+        const request = buildRequest({
+          prns: [buildPrn()],
+          query: { year: 2026, material: 'Plastic' },
+          headers: { 'x-forwarded-prefix': '/manage-recycling-obligations' }
+        })
+
+        const { model } = await getController.handler(request, h)
+
+        expect(model.formAction).toBe(
+          `/manage-recycling-obligations${path.replace(`{${paramKey}}`, id)}?year=2026&material=Plastic`
+        )
+      })
+
       test('gives the form the address that saves each tick, with the list query', async () => {
         const h = { view: vi.fn((_viewName, model) => ({ model })) }
         const request = buildRequest({
@@ -341,6 +357,16 @@ describe.each(journeys)(
     })
 
     describe('POST', () => {
+      // While 2026 is still the current compliance year.
+      beforeEach(() => {
+        vi.useFakeTimers({ toFake: ['Date'] })
+        vi.setSystemTime(nowSpyDate)
+      })
+
+      afterEach(() => {
+        vi.useRealTimers()
+      })
+
       test('shows the error summary when no PRNs are selected', async () => {
         vi.useFakeTimers()
         vi.setSystemTime(nowSpyDate)
@@ -528,6 +554,76 @@ describe.each(journeys)(
             pageSize: 20
           }
         )
+      })
+    })
+
+    describe('POST once the list year has locked', () => {
+      const selected = {
+        [`selectedPrnIds:${userType}:${id}`]: [prnId],
+        [`selectedPrnsData:${userType}:${id}`]: [buildPrn()],
+        [`selectedPrnsListQuery:${userType}:${id}`]: { year: 2026 }
+      }
+
+      afterEach(() => {
+        vi.useRealTimers()
+      })
+
+      function setTime(isoDateTime) {
+        vi.useFakeTimers({ toFake: ['Date'] })
+        vi.setSystemTime(new Date(isoDateTime))
+      }
+
+      test.each([
+        ['a note ticked before the deadline', [prnId], selected],
+        ['nothing ticked', [], {}]
+      ])(
+        'shows the general error and keeps no selection, with %s',
+        (_case, selectedPrnIds, session) => {
+          setTime('2027-02-01T00:00:00Z')
+          const h = buildH()
+          const request = buildRequest({
+            prns: [],
+            query: { year: 2026 },
+            payload: { selectedPrnIds },
+            session
+          })
+
+          expect(() => postController.handler(request, h)).toThrow(
+            expect.objectContaining({
+              output: expect.objectContaining({ statusCode: 500 })
+            })
+          )
+          expect([...request.store.keys()]).toEqual([])
+          expect(h.redirect).not.toHaveBeenCalled()
+          expect(h.view).not.toHaveBeenCalled()
+        }
+      )
+
+      test('still goes on to check the selection just before the deadline', () => {
+        setTime('2027-01-31T23:59:59Z')
+        const h = buildH()
+        const request = buildRequest({
+          prns: [buildPrn()],
+          query: { year: 2026 },
+          payload: { selectedPrnIds: [prnId] }
+        })
+
+        postController.handler(request, h)
+
+        expect(h.redirect).toHaveBeenCalledWith(
+          `${checkSelectionPath}?year=2026`
+        )
+      })
+
+      test('shows the empty list, not an error, when the locked year is opened', () => {
+        setTime('2027-02-01T00:00:00Z')
+        const h = buildH()
+        const request = buildRequest({ prns: [], query: { year: 2026 } })
+
+        const { model } = getController.handler(request, h)
+
+        expect(model.prns).toEqual([])
+        expect(model.formErrors).toBeNull()
       })
     })
 
