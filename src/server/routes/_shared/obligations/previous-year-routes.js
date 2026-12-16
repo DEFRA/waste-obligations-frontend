@@ -6,6 +6,10 @@ import { withForwardedPrefix } from '#/server/common/helpers/proxy/forwarded-pre
 import { renderValidationFailAction } from '#/server/common/helpers/validation-fail-action.js'
 import { pickLatestSubmittedDeclarationForYear } from '#/server/routes/_shared/compliance/compliance-declaration.js'
 import {
+  getRegulatorDetails,
+  regulatorCountryFor
+} from '#/server/routes/_shared/compliance/regulator.js'
+import {
   buildChooseYearHref,
   buildDownloadPrnsPath
 } from './_middlewares/page-links.js'
@@ -19,14 +23,15 @@ const PREVIOUS_YEAR_VIEW = '_shared/obligations/views/previous-year'
  * deadline has passed, so it can no longer be managed. It links to the
  * certificate or statement of compliance the organisation submitted, to the
  * PRN and PERN search and to a download of the year's PRNs and PERNs. With no
- * submitted certificate or statement the first link is left out.
+ * submitted certificate or statement (none sent, or cancelled) the first link
+ * is left out, and the page says why and how to contact the regulator.
  *
  * @param {object} options
  * @param {string} options.path
  * @param {'organisationId'|'schemeId'} options.paramKey
  * @param {object} options.paramsSchema
- * @param {Array} options.pre  Must assign `declarations`,
- *   and turn away a year that is not a previous year.
+ * @param {Array} options.pre  Must assign `organisation` and
+ *   `declarations`, and turn away a year that is not a previous year.
  * @param {boolean} options.isProducer
  * @param {(id: string, locale: string, declarationId: string) => string} options.declarationViewUrl
  * @returns {object} The route.
@@ -69,6 +74,10 @@ export function buildPreviousYearRoute({
         year,
         isProducer,
         backLink: buildChooseYearHref(request, { isProducer, pathId: id }),
+        regulatorEmail: getRegulatorDetails(
+          regulatorCountryFor(isProducer, request, request.pre.organisation),
+          locale
+        ).email,
         // The current compliance year is after the year asked for, and that
         // year has a submitted certificate or statement.
         prevYearCsocSubmitted:

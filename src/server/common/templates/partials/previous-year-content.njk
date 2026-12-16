@@ -1,6 +1,7 @@
 {#
   The content of the previous year page, below its heading: the intro and the
-  three links.
+  links. With no submitted certificate or statement, a message and the
+  regulator's contact line follow the links.
 
   params:
     p                 page translations, from pageI18n(locale, 'obligations.previousYear')
@@ -11,6 +12,7 @@
     downloadPrnsHref  link to the CSV download of the year's PRNs and PERNs
     prevYearCsocSubmitted  true when the current year is after the year shown and a
                       certificate or statement was submitted for it
+    regulatorEmail    the organisation's regulator's email
 #}
 {% macro previousYearContent(params) %}
   <p class="govuk-body">{{ params.p.t('intro', { year: params.year }) }}</p>
@@ -27,4 +29,12 @@
       <a class="govuk-link govuk-link--no-visited-state" href="{{ params.downloadPrnsHref }}">{{ params.p.t('downloadPrns', { year: params.year }) }}</a>
     </li>
   </ul>
+  {% if not params.prevYearCsocSubmitted %}
+    <p class="govuk-body">{{ params.p.t('certificateNotSubmitted' if params.isProducer else 'statementNotSubmitted', { year: params.year, nextYear: params.year + 1 }) }}</p>
+    <p class="govuk-body">
+      {{ params.p.t('contactPrefix') }}
+      <a class="govuk-link" href="mailto:{{ params.regulatorEmail }}">{{ params.regulatorEmail }}</a>
+      {{ params.p.t('contactSuffix') }}
+    </p>
+  {% endif %}
 {% endmacro %}

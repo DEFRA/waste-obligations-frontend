@@ -150,6 +150,7 @@ export const obligationsPreviousYearRoute = buildPreviousYearRoute({
     middlewares.currentOrganisation,
     middlewares.allUsers,
     previousYearYearRule,
+    middlewares.organisation,
     middlewares.declarations
   ],
   isProducer: true,

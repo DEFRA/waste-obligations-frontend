@@ -51,6 +51,38 @@
       "english": "download a list of your {{year}} PRNs and PERNs (CSV)",
       "welsh": "lawrlwytho rhestr o’ch PRNs a’ch PERNs ar gyfer {{year}} (CSV)",
       "figmaUrl": ""
+    },
+    {
+      "translationKey": "obligations.previousYear.certificateNotSubmitted",
+      "parentKey": "obligations-previous-year",
+      "section": "Record page for a previous year whose deadline has passed and which has a submitted certificate or statement of compliance. Welsh text is taken from the ticket content table, confirmed final.",
+      "english": "We cannot show your {{year}} certificate of compliance because you did not submit it by the 31 January {{nextYear}} deadline.",
+      "welsh": "Allwn ni ddim dangos eich tystysgrif cydymffurfio ar gyfer {{year}} am eich bod chi heb ei chyflwyno erbyn y dyddiad cau, sef 31 Ionawr {{nextYear}}.",
+      "figmaUrl": ""
+    },
+    {
+      "translationKey": "obligations.previousYear.statementNotSubmitted",
+      "parentKey": "obligations-previous-year",
+      "section": "Record page for a previous year whose deadline has passed and which has a submitted certificate or statement of compliance. Welsh text is taken from the ticket content table, confirmed final.",
+      "english": "We cannot show your {{year}} statement of compliance because you did not submit it by the 31 January {{nextYear}} deadline.",
+      "welsh": "Allwn ni ddim dangos eich datganiad cydymffurfio ar gyfer {{year}} am eich bod chi heb ei chyflwyno erbyn y dyddiad cau, sef 31 Ionawr {{nextYear}}.",
+      "figmaUrl": ""
+    },
+    {
+      "translationKey": "obligations.previousYear.contactPrefix",
+      "parentKey": "obligations-previous-year",
+      "section": "Record page for a previous year whose deadline has passed and which has a submitted certificate or statement of compliance. Welsh text is taken from the ticket content table, confirmed final.",
+      "english": "Contact",
+      "welsh": "Anfonwch neges ebost at",
+      "figmaUrl": ""
+    },
+    {
+      "translationKey": "obligations.previousYear.contactSuffix",
+      "parentKey": "obligations-previous-year",
+      "section": "Record page for a previous year whose deadline has passed and which has a submitted certificate or statement of compliance. Welsh text is taken from the ticket content table, confirmed final.",
+      "english": "if you need help.",
+      "welsh": "os oes arnoch chi angen help.",
+      "figmaUrl": ""
     }
   ]
 }

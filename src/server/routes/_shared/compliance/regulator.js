@@ -45,6 +45,19 @@ export function countryFromNationId(nationId) {
   return COUNTRY_BY_NATION_ID[nationId]
 }
 
+/**
+ * A compliance scheme's regulator is the nation of the scheme, as in the
+ * Packaging service; a producer's is the nation of its organisation, and the
+ * organisation's is the fallback for a scheme with no nation.
+ */
+export function regulatorCountryFor(isProducer, request, organisation) {
+  const schemeCountry = isProducer
+    ? undefined
+    : countryFromNationId(request.pre.currentComplianceScheme?.scheme?.nationId)
+
+  return schemeCountry ?? organisation?.businessCountry
+}
+
 function resolveCountryCode(businessCountry) {
   return businessCountry in REGULATORS
     ? businessCountry
