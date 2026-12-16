@@ -1633,6 +1633,7 @@ describe('obligations routes', () => {
   describe('previous year page', () => {
     const previousYear = 2026
     const afterDeadline = '2027-02-01T12:00:00Z'
+    const beforeDeadline = '2027-01-31T12:00:00Z'
     const declarationId = '6512a0f0c0ffee0000000009'
     const submitted = [
       { id: declarationId, obligationYear: previousYear, status: 'Submitted' }
@@ -1791,14 +1792,19 @@ describe('obligations routes', () => {
       getComplianceDeclarationsMock.mockResolvedValue({
         complianceDeclarations: submitted
       })
+      vi.useFakeTimers({ toFake: ['Date'] })
+      vi.setSystemTime(new Date(beforeDeadline))
 
-      const { statusCode } = await injectAuthed(
+      const { statusCode, headers } = await injectAuthed(
         server,
         { method: 'GET', url: producerUrl },
         authHeaders
       )
 
       expect(statusCode).toBe(statusCodes.redirect)
+      expect(headers.location).toBe(
+        `/producer/${organisationId}/obligations?year=${previousYear}`
+      )
     })
 
     test.each([
@@ -1927,6 +1933,8 @@ describe('obligations routes', () => {
         getComplianceDeclarationsMock.mockResolvedValue({
           complianceDeclarations: submitted
         })
+        vi.useFakeTimers({ toFake: ['Date'] })
+        vi.setSystemTime(new Date(beforeDeadline))
 
         const { statusCode, result } = await injectAuthed(
           server,
