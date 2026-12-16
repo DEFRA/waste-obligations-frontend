@@ -6,7 +6,6 @@
 {% from "recycling-note-row/macro.njk" import recyclingNoteRow  %}
 {% from "notification-banner-block/macro.njk" import notificationBannerBlock %}
 {% from "prn-flash-label/macro.njk" import appPrnFlashLabel %}
-{% from "expired-note-inset/macro.njk" import expiredNoteInset %}
 
 {% set p = pageI18n(locale, 'prns.prn') %}
 
@@ -45,7 +44,12 @@
     {% set approvalStatusDisplayCssColour = "red" %}
     {% set statusMeaningText = p.t("statusMeaningText.rejected", { prnOrPern: noteType }) %}
 {% else %}
-    {% set downloadText = p.t("downloadThisPrnAwaitingAcceptance" if isPrn else "downloadThisPernAwaitingAcceptance") %}
+    {# Once a note has expired it is no longer waiting to be acted on, so its download does not say so. #}
+    {% if isExpired %}
+        {% set downloadText = p.t("downloadThisPrn" if isPrn else "downloadThisPern") %}
+    {% else %}
+        {% set downloadText = p.t("downloadThisPrnAwaitingAcceptance" if isPrn else "downloadThisPernAwaitingAcceptance") %}
+    {% endif %}
     {% set approvalStatusText = p.t("statusTypes.awaitingAcceptance")%}
     {% set approvalStatusDisplayCssColour = "grey" %}
     {% set statusMeaningText = p.t("statusMeaningText.awaitingAcceptance", { prnOrPern: noteType }) %}
@@ -85,17 +89,6 @@
               attributes: downloadAttributes
             })
           }) }}
-          </div>
-        </div>
-      {% endif %}
-
-      {% if isExpired %}
-        <div class="govuk-grid-row">
-          <div class="govuk-grid-column-two-thirds">
-            {{ expiredNoteInset({
-              heading: p.t('expired.heading', { type: prn.type }),
-              text: p.t('expired.text', { type: prn.type })
-            }) }}
           </div>
         </div>
       {% endif %}

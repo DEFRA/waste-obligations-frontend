@@ -1215,48 +1215,45 @@ describe('prn routes', () => {
       return { $: load(result), result }
     }
 
-    const insetText = ($) =>
-      $('[data-testid="expired-note-inset"]').text().replace(/\s+/g, ' ').trim()
+    const downloadLinks = ($) =>
+      $('[data-prn-print]')
+        .toArray()
+        .map((link) => $(link).text().trim())
 
     describe.each(['producer', 'cso'])('%s', (account) => {
       test.each([
-        ['PRN', 'Download this awaiting acceptance PRN as a PDF'],
-        ['PERN', 'Download this awaiting acceptance PERN as a PDF']
+        ['PRN', 'Download this PRN as a PDF'],
+        ['PERN', 'Download this PERN as a PDF']
       ])(
-        'an expired %s says so above the note, with its download and without accept or reject',
+        'an expired %s has its download and no message, accept or reject',
         async (type, download) => {
           const { $, result } = await openNote(account, expired({ type }))
 
-          expect(insetText($)).toBe(
-            `This ${type} has expired You cannot accept or reject this ${type} as the deadline to use it has passed.`
-          )
-          expect(
-            result.indexOf('data-testid="expired-note-inset"')
-          ).toBeLessThan(result.indexOf('<h1'))
-          expect(
-            $('[data-testid="expired-note-inset"]').hasClass('prn-hide-in-pdf')
-          ).toBe(true)
+          expect($('.govuk-inset-text:not(.app-inset-text)')).toHaveLength(0)
+          expect(result).not.toContain('has expired')
           expect(result).not.toContain(`Accept this ${type}`)
           expect(result).not.toContain(`Reject this ${type}`)
           expect(result).not.toContain('/confirm-accept')
           expect(result).not.toContain('/confirm-reject')
           expect(result).not.toContain('/choose-year')
-          expect(result).toContain(download)
+          expect(downloadLinks($)).toEqual([download])
           expect(
             $('.recycling-note-row .govuk-tag').first().text().trim()
           ).toBe('Awaiting acceptance')
         }
       )
 
-      test('a note of the current year is not expired and can be accepted or rejected', async () => {
+      test('a note of the current year can be accepted or rejected, and its download says it is awaiting', async () => {
         const { $, result } = await openNote(
           account,
           buildPrn({ obligationYear: 2026 })
         )
 
-        expect($('[data-testid="expired-note-inset"]')).toHaveLength(0)
         expect(result).toContain('Accept this PRN')
         expect(result).toContain('Reject this PRN')
+        expect(downloadLinks($)).toEqual([
+          'Download this awaiting acceptance PRN as a PDF'
+        ])
       })
 
       test('December waste of the locked year can still go into the next', async () => {
@@ -1267,15 +1264,11 @@ describe('prn routes', () => {
           buildPrn({ obligationYear: 2026, decemberWaste: true })
         )
 
-        expect($('[data-testid="expired-note-inset"]')).toHaveLength(0)
         expect(result).toContain('Accept this PRN')
         expect(result).toContain('Reject this PRN')
-      })
-
-      test('an accepted note of a locked year shows no expired message', async () => {
-        const { $ } = await openNote(account, expired({ status: 'Accepted' }))
-
-        expect($('[data-testid="expired-note-inset"]')).toHaveLength(0)
+        expect(downloadLinks($)).toEqual([
+          'Download this awaiting acceptance PRN as a PDF'
+        ])
       })
 
       test.each([
@@ -1315,7 +1308,7 @@ describe('prn routes', () => {
       )
     })
 
-    test('the expired message is in English on the Welsh page until it is translated', async () => {
+    test('the Welsh page of an expired note has the Welsh download', async () => {
       getPrnMock.mockResolvedValue(expired())
       const { result } = await injectAuthed(
         server,
@@ -1324,9 +1317,9 @@ describe('prn routes', () => {
       )
       const { load } = await import('cheerio')
 
-      expect(insetText(load(result))).toBe(
-        'This PRN has expired You cannot accept or reject this PRN as the deadline to use it has passed.'
-      )
+      expect(downloadLinks(load(result))).toEqual([
+        "Lawrlwytho'r PRN yma fel PDF"
+      ])
     })
   })
 
