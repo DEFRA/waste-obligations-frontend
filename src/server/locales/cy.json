@@ -758,7 +758,11 @@
       "viewCertificate": "gweld eich tystysgrif cydymffurfio {{year}}",
       "viewStatement": "gweld eich datganiad cydymffurfio {{year}}",
       "viewPrns": "weld eich PRNs a’ch PERNs",
-      "downloadPrns": "lawrlwytho rhestr o’ch PRNs a’ch PERNs ar gyfer {{year}} (CSV)"
+      "downloadPrns": "lawrlwytho rhestr o’ch PRNs a’ch PERNs ar gyfer {{year}} (CSV)",
+      "certificateNotSubmitted": "Allwn ni ddim dangos eich tystysgrif cydymffurfio ar gyfer {{year}} am eich bod chi heb ei chyflwyno erbyn y dyddiad cau, sef 31 Ionawr {{nextYear}}.",
+      "statementNotSubmitted": "Allwn ni ddim dangos eich datganiad cydymffurfio ar gyfer {{year}} am eich bod chi heb ei chyflwyno erbyn y dyddiad cau, sef 31 Ionawr {{nextYear}}.",
+      "contactPrefix": "Anfonwch neges ebost at",
+      "contactSuffix": "os oes arnoch chi angen help."
     },
     "material": {
       "title": "Eich rhwymedigaeth ailgylchu {{year}} ar gyfer {{material}}",

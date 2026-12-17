@@ -36,7 +36,9 @@ describe('buildPreviousYearRoute', () => {
       year = 2026,
       declarations = [submitted],
       headers = {},
-      yar = { get: () => null, set: () => {} }
+      yar = { get: () => null, set: () => {} },
+      organisation = { businessCountry: 'GB-ENG' },
+      currentComplianceScheme
     } = {}
   ) {
     const h = { view: vi.fn(), redirect: vi.fn((to) => ({ to })) }
@@ -46,7 +48,7 @@ describe('buildPreviousYearRoute', () => {
         query: { year },
         headers,
         yar,
-        pre: { declarations }
+        pre: { declarations, organisation, currentComplianceScheme }
       },
       h
     )
@@ -130,4 +132,58 @@ describe('buildPreviousYearRoute', () => {
       )
     }
   )
+
+  test.each([
+    ['GB-ENG', 'packagingproducers@environment-agency.gov.uk'],
+    ['GB-SCT', 'producer.responsibility@sepa.org.uk'],
+    ['GB-WLS', 'packaging@naturalresourceswales.gov.uk'],
+    ['GB-NIR', 'packaging@daera-ni.gov.uk']
+  ])(
+    'gives the email of the regulator for an organisation in %s',
+    (businessCountry, email) => {
+      const { h } = run(build(), {
+        declarations: [],
+        organisation: { businessCountry }
+      })
+
+      expect(h.view.mock.calls[0][1].regulatorEmail).toBe(email)
+    }
+  )
+
+  test.each([
+    [
+      'its nation over the organisation country',
+      3,
+      'GB-ENG',
+      'producer.responsibility@sepa.org.uk'
+    ],
+    [
+      'the organisation country when it has no nation',
+      null,
+      'GB-WLS',
+      'packaging@naturalresourceswales.gov.uk'
+    ]
+  ])(
+    'gives a scheme the regulator of %s',
+    (_label, nationId, businessCountry, email) => {
+      const { h } = run(build(false), {
+        declarations: [],
+        organisation: { businessCountry },
+        currentComplianceScheme: { scheme: { nationId } }
+      })
+
+      expect(h.view.mock.calls[0][1].regulatorEmail).toBe(email)
+    }
+  )
+
+  test('shows the CSoC as submitted when a cancelled one was resubmitted', () => {
+    const { h } = run(build(), {
+      declarations: [
+        { ...submitted, id: 'old', status: 'Cancelled' },
+        submitted
+      ]
+    })
+
+    expect(h.view.mock.calls[0][1].prevYearCsocSubmitted).toBe(true)
+  })
 })
