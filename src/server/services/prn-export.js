@@ -44,7 +44,9 @@ async function* records(body) {
       yield parseRecord(line)
     }
   }
-  if (pending) throw new Error('Incomplete PRN export record')
+  if (pending) {
+    throw new Error('Incomplete PRN export record')
+  }
 }
 
 function asNote(fields, values, year) {
@@ -69,7 +71,9 @@ export async function* readPrnExport(body, fields, year) {
   let header = false
   let complete = false
   for await (const record of records(body)) {
-    if (complete) throw new Error('Unexpected data after PRN export')
+    if (complete) {
+      throw new Error('Unexpected data after PRN export')
+    }
     if (!header) {
       if (JSON.stringify(record) !== JSON.stringify(fields)) {
         throw new Error('Unexpected PRN export columns')
@@ -84,5 +88,7 @@ export async function* readPrnExport(body, fields, year) {
       throw new Error('Unexpected PRN export count')
     }
   }
-  if (!complete) throw new Error('Incomplete PRN export')
+  if (!complete) {
+    throw new Error('Incomplete PRN export')
+  }
 }
