@@ -77,3 +77,33 @@ describe('fetchWithResilience', () => {
     expect(fetchImpl).toHaveBeenCalledTimes(2)
   })
 })
+
+test('does not send a request when already cancelled', async () => {
+  const fetchImpl = vi.fn()
+  const reason = new Error('cancelled')
+  await expect(
+    fetchWithResilience({
+      fetchImpl,
+      url: 'https://example.test/resource',
+      init: { signal: AbortSignal.abort(reason) }
+    })
+  ).rejects.toBe(reason)
+  expect(fetchImpl).not.toHaveBeenCalled()
+})
+
+test('does not enter backoff when cancelled while discarding a failed response', async () => {
+  const controller = new AbortController()
+  const fetchImpl = vi.fn().mockResolvedValue({
+    ...response(500, '15'),
+    body: { cancel: () => controller.abort() }
+  })
+  await expect(
+    fetchWithResilience({
+      fetchImpl,
+      url: 'https://example.test/resource',
+      init: { signal: controller.signal },
+      retry: true
+    })
+  ).rejects.toMatchObject({ name: 'AbortError' })
+  expect(fetchImpl).toHaveBeenCalledOnce()
+})

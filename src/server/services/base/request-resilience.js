@@ -51,6 +51,7 @@ function retryDelayMs(retryAttempt, options, random) {
 }
 
 function waitFor(delayMs, signal) {
+  signal.throwIfAborted()
   if (delayMs <= 0) {
     return Promise.resolve()
   }
@@ -130,6 +131,7 @@ export async function fetchWithResilience({
   const externalSignal = init.signal
 
   for (let retryAttempt = 0; ; retryAttempt += 1) {
+    externalSignal?.throwIfAborted()
     const availableMs = remainingMs(options, startedAt, now)
     if (hasRequestTimedOut(availableMs, totalSignal)) {
       throw totalTimeoutError(totalSignal)

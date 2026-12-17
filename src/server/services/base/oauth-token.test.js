@@ -187,6 +187,7 @@ describe('getServiceOAuthAccessToken', () => {
     })
 
     const token = getServiceOAuthAccessToken(options)
+    await vi.waitFor(() => expect(fetchImpl).toHaveBeenCalledOnce())
     controller.abort(new Error('request cancelled'))
 
     await expect(token).rejects.toThrow('request cancelled')

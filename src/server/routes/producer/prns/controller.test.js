@@ -60,8 +60,12 @@ describe('producer PRNs list routes', () => {
       currentOrganisation,
       noteUser,
       [
-        complianceMiddlewares.organisation,
-        { ...producerPrnMiddlewares.prns, failAction: 'ignore' }
+        { ...complianceMiddlewares.organisation, method: expect.any(Function) },
+        {
+          ...producerPrnMiddlewares.prns,
+          method: expect.any(Function),
+          failAction: 'ignore'
+        }
       ],
       expect.any(Function)
     ])
@@ -72,8 +76,12 @@ describe('producer PRNs list routes', () => {
       currentOrganisation,
       noteUser,
       [
-        complianceMiddlewares.organisation,
-        { ...producerPrnMiddlewares.prns, failAction: 'ignore' }
+        { ...complianceMiddlewares.organisation, method: expect.any(Function) },
+        {
+          ...producerPrnMiddlewares.prns,
+          method: expect.any(Function),
+          failAction: 'ignore'
+        }
       ],
       expect.any(Function)
     ])

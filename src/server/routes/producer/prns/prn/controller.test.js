@@ -556,8 +556,12 @@ describe('prnSingleController', () => {
       currentOrganisation,
       noteUser,
       [
-        complianceMiddlewares.organisation,
-        { ...producerPrnMiddlewares.prn, failAction: 'ignore' }
+        { ...complianceMiddlewares.organisation, method: expect.any(Function) },
+        {
+          ...producerPrnMiddlewares.prn,
+          method: expect.any(Function),
+          failAction: 'ignore'
+        }
       ],
       expect.any(Function)
     ])

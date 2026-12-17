@@ -60,8 +60,12 @@ describe('cso PRNs list routes', () => {
       currentComplianceScheme,
       noteUser,
       [
-        complianceMiddlewares.organisation,
-        { ...csoPrnMiddlewares.prns, failAction: 'ignore' }
+        { ...complianceMiddlewares.organisation, method: expect.any(Function) },
+        {
+          ...csoPrnMiddlewares.prns,
+          method: expect.any(Function),
+          failAction: 'ignore'
+        }
       ],
       expect.any(Function)
     ])
@@ -72,8 +76,12 @@ describe('cso PRNs list routes', () => {
       currentComplianceScheme,
       noteUser,
       [
-        complianceMiddlewares.organisation,
-        { ...csoPrnMiddlewares.prns, failAction: 'ignore' }
+        { ...complianceMiddlewares.organisation, method: expect.any(Function) },
+        {
+          ...csoPrnMiddlewares.prns,
+          method: expect.any(Function),
+          failAction: 'ignore'
+        }
       ],
       expect.any(Function)
     ])

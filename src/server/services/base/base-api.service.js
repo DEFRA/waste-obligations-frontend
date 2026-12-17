@@ -1,4 +1,5 @@
 import Joi from 'joi'
+import { parallelReadSignal } from '#/server/common/helpers/parallel-read-context.js'
 import { withTraceId } from '@defra/hapi-tracing'
 
 import { createLogger } from '#/server/common/helpers/logging/logger.js'
@@ -206,6 +207,7 @@ export class BaseApiService {
     }
 
     const response = await this.#fetchResponse('GET', path, {
+      signal: parallelReadSignal.getStore(),
       headers: await this.getHeaders()
     })
 

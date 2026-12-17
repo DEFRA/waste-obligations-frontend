@@ -1,4 +1,5 @@
 import { vi } from 'vitest'
+import { SupersededReadError } from '../parallel-read-context.js'
 
 const configGet = vi.hoisted(() => vi.fn())
 
@@ -34,3 +35,18 @@ describe('logApplicationError', () => {
     expect(logger.error).toHaveBeenCalledWith(message)
   })
 })
+
+test.each([true, false])(
+  'skips intentional read cancellation with isProduction=%s',
+  (production) => {
+    configGet.mockReturnValue(production)
+    const logger = { warn: vi.fn() }
+    logApplicationError(
+      logger,
+      'warn',
+      new SupersededReadError(),
+      'Read failed'
+    )
+    expect(logger.warn).not.toHaveBeenCalled()
+  }
+)
