@@ -1,3 +1,4 @@
+import { organisation } from '#/server/common/routes/middleware/organisation.js'
 import { now } from '#/server/common/helpers/clock.js'
 import { getLocale } from '#/server/common/helpers/i18n/get-locale.js'
 import { pickLatestSubmittedDeclarationForYear } from '#/server/routes/_shared/compliance/compliance-declaration.js'
@@ -23,13 +24,16 @@ export function buildLockedYearDeclarationRedirect({
   declarationViewUrl
 }) {
   return {
-    async method(request, h) {
+    method: async function redirectLockedDeclaration(request, h) {
       const { year } = request.query
 
       if (!isPreviousYear(year, now())) {
         return h.continue
       }
 
+      // A locked year can redirect before the page reads. Check the organisation
+      // first and reuse it if the page still needs to render.
+      request.app.lockedYearOrganisation = await organisation.method(request)
       const declaration = pickLatestSubmittedDeclarationForYear(
         await declarations.method(request),
         year
@@ -50,4 +54,10 @@ export function buildLockedYearDeclarationRedirect({
         .takeover()
     }
   }
+}
+
+export const homeOrganisation = {
+  assign: organisation.assign,
+  method: (request) =>
+    request.app.lockedYearOrganisation ?? organisation.method(request)
 }

@@ -536,8 +536,15 @@ describe('prnSingleController', () => {
     expect(prnSingleController.options.pre).toEqual([
       currentComplianceScheme,
       noteUser,
-      complianceMiddlewares.organisation,
-      csoPrnMiddlewares.prn
+      [
+        { ...complianceMiddlewares.organisation, method: expect.any(Function) },
+        {
+          ...csoPrnMiddlewares.prn,
+          method: expect.any(Function),
+          failAction: 'ignore'
+        }
+      ],
+      expect.any(Function)
     ])
   })
 

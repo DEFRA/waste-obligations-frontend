@@ -25,7 +25,7 @@ export function buildObligationsYearRule({
   compliancePath
 }) {
   return {
-    method(request, h) {
+    method: function validateObligationsYear(request, h) {
       const id = request.params[paramKey]
       const { year } = request.query
       const date = now()

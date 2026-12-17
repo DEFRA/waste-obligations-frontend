@@ -246,6 +246,93 @@ describe('compliance routes', () => {
     await stopTestServer(server)
   })
 
+  test.each([
+    [`/producer/${organisationId}/compliance/certificate`, 0],
+    [`/producer/${organisationId}/compliance/certificate/submit`, 1],
+    [`/cso/${schemeId}/compliance/statement`, 0],
+    [`/cso/${schemeId}/compliance/statement/submit`, 1]
+  ])('starts %s reads together', async (path, obligationCalls) => {
+    const { promise, resolve } = Promise.withResolvers()
+    getOrganisationMock.mockReturnValueOnce(promise)
+    wasteObligationsApiMock.getComplianceDeclarations.mockResolvedValue({
+      complianceDeclarations: []
+    })
+    const response = injectAuthed(
+      server,
+      {
+        method: 'GET',
+        url: `${path}?year=${currentYear}`
+      },
+      authHeaders
+    )
+    try {
+      await vi.waitFor(() => {
+        expect(getOrganisationMock).toHaveBeenCalledOnce()
+        expect(
+          wasteObligationsApiMock.getComplianceDeclarations
+        ).toHaveBeenCalledOnce()
+        expect(
+          wasteObligationsApiMock.getOrganisationObligations
+        ).toHaveBeenCalledTimes(obligationCalls)
+      })
+    } finally {
+      resolve(
+        path.startsWith('/cso/')
+          ? buildComplianceSchemeOrganisation(schemeId, currentYear)
+          : buildCertificateSubmitRedisPayload(organisationId, currentYear)
+              .organisation
+      )
+    }
+    expect((await response).statusCode).toBe(statusCodes.ok)
+  })
+
+  test.each([
+    [
+      `/producer/${organisationId}/compliance/certificate/submit`,
+      { fullName: 'Jane Doe' }
+    ],
+    [
+      `/cso/${schemeId}/compliance/statement/submit`,
+      { fullName: 'Jane Doe', regulation43Compliant: 'yes' }
+    ]
+  ])(
+    'reads the cache alongside declarations before writing on POST %s',
+    async (path, payload) => {
+      if (path.startsWith('/cso/')) {
+        getOrganisationMock.mockResolvedValueOnce(
+          buildComplianceSchemeOrganisation(schemeId, currentYear)
+        )
+      }
+      const { promise, resolve } = Promise.withResolvers()
+      const empty = { complianceDeclarations: [] }
+      wasteObligationsApiMock.getComplianceDeclarations
+        .mockResolvedValueOnce(empty)
+        .mockReturnValueOnce(promise)
+      const response = injectAuthedPostForm(
+        server,
+        { url: `${path}?year=${currentYear}`, payload },
+        authHeaders
+      )
+      try {
+        await vi.waitFor(() => {
+          expect(
+            wasteObligationsApiMock.getComplianceDeclarations
+          ).toHaveBeenCalledTimes(2)
+          expect(server.app.redisClient.get).toHaveBeenCalledOnce()
+        })
+        expect(
+          wasteObligationsApiMock.createComplianceDeclaration
+        ).not.toHaveBeenCalled()
+      } finally {
+        resolve(empty)
+      }
+      expect((await response).statusCode).toBe(statusCodes.redirect)
+      expect(
+        wasteObligationsApiMock.createComplianceDeclaration
+      ).toHaveBeenCalledOnce()
+    }
+  )
+
   async function expectForbiddenForUnenrolledAccess(
     requestOptions,
     { expectedStatusCode = statusCodes.forbidden } = {}

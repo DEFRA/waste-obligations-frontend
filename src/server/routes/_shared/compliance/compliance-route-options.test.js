@@ -30,9 +30,9 @@ const restrictedCsoRoutes = [
 const viewOnlyCsoRoutes = [...statementViewRoutes]
 
 function includesPreHandler(preHandlers = [], target) {
-  return preHandlers.some(
-    (handler) => handler === target || handler?.assign === target.assign
-  )
+  return preHandlers
+    .flat()
+    .some((handler) => handler === target || handler?.assign === target.assign)
 }
 
 describe('compliance route options', () => {

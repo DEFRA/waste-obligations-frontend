@@ -19,7 +19,7 @@ export function buildLockedYearPreviousYearRedirect({
   previousYearPath
 }) {
   return {
-    method(request, h) {
+    method: function redirectLockedMaterial(request, h) {
       const { year } = request.query
 
       if (!isPreviousYear(year, now())) {

@@ -555,8 +555,15 @@ describe('prnSingleController', () => {
     expect(prnSingleController.options.pre).toEqual([
       currentOrganisation,
       noteUser,
-      complianceMiddlewares.organisation,
-      producerPrnMiddlewares.prn
+      [
+        { ...complianceMiddlewares.organisation, method: expect.any(Function) },
+        {
+          ...producerPrnMiddlewares.prn,
+          method: expect.any(Function),
+          failAction: 'ignore'
+        }
+      ],
+      expect.any(Function)
     ])
   })
 

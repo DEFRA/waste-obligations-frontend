@@ -1,3 +1,4 @@
+import { parallelReads } from '#/server/common/routes/middleware/parallel-reads.js'
 import { renderValidationFailAction } from '#/server/common/helpers/validation-fail-action.js'
 import {
   buildObligationsPrnsCsvRoute,
@@ -16,7 +17,10 @@ import {
   producerPreviousYearPath,
   backToYearPage
 } from '#/server/routes/_shared/obligations/obligations-paths.js'
-import { buildLockedYearDeclarationRedirect } from '#/server/routes/_shared/obligations/_middlewares/locked-year-declaration-redirect.js'
+import {
+  buildLockedYearDeclarationRedirect,
+  homeOrganisation
+} from '#/server/routes/_shared/obligations/_middlewares/locked-year-declaration-redirect.js'
 import { buildLockedYearPreviousYearRedirect } from '#/server/routes/_shared/obligations/_middlewares/locked-year-previous-year-redirect.js'
 import { buildObligationsYearRule } from '#/server/routes/_shared/obligations/_middlewares/obligations-year-rule.js'
 import { buildPreviousYearYearRule } from '#/server/routes/_shared/obligations/_middlewares/previous-year-year-rule.js'
@@ -83,11 +87,13 @@ export const obligationsHomeController = {
     pre: producerObligationsPre(
       middlewares.allUsers,
       obligationsYearRule,
-      middlewares.organisation,
       lockedYearDeclarationRedirect,
-      middlewares.obligationsForYear,
-      middlewares.declarations,
-      middlewares.awaitingAcceptancePrns
+      ...parallelReads(
+        homeOrganisation,
+        middlewares.obligationsForYear,
+        middlewares.declarations,
+        middlewares.awaitingAcceptancePrns
+      )
     )
   },
   handler(request, h) {
@@ -117,8 +123,7 @@ export const obligationMaterialController = {
       middlewares.allUsers,
       obligationMaterialYearRule,
       lockedYearPreviousYearRedirect,
-      middlewares.organisation,
-      middlewares.obligationsForYear
+      ...parallelReads(middlewares.organisation, middlewares.obligationsForYear)
     ]
   },
   handler(request, h) {

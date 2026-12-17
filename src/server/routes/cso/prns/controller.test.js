@@ -59,8 +59,15 @@ describe('cso PRNs list routes', () => {
     expect(prnsListController.options.pre).toEqual([
       currentComplianceScheme,
       noteUser,
-      complianceMiddlewares.organisation,
-      csoPrnMiddlewares.prns
+      [
+        { ...complianceMiddlewares.organisation, method: expect.any(Function) },
+        {
+          ...csoPrnMiddlewares.prns,
+          method: expect.any(Function),
+          failAction: 'ignore'
+        }
+      ],
+      expect.any(Function)
     ])
   })
 
@@ -68,8 +75,15 @@ describe('cso PRNs list routes', () => {
     expect(prnsListPostController.options.pre).toEqual([
       currentComplianceScheme,
       noteUser,
-      complianceMiddlewares.organisation,
-      csoPrnMiddlewares.prns
+      [
+        { ...complianceMiddlewares.organisation, method: expect.any(Function) },
+        {
+          ...csoPrnMiddlewares.prns,
+          method: expect.any(Function),
+          failAction: 'ignore'
+        }
+      ],
+      expect.any(Function)
     ])
   })
 })
