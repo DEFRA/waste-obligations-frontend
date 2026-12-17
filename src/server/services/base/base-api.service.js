@@ -182,6 +182,18 @@ export class BaseApiService {
     }
   }
 
+  async getStream(path, accept, signal) {
+    const response = await this.#fetchResponse('GET', path, {
+      headers: { ...(await this.getHeaders(signal)), Accept: accept },
+      signal
+    })
+    if (this.#getResponseContentType(response).split(';')[0] !== accept) {
+      await response.body?.cancel()
+      throw new Error('Unexpected export content type')
+    }
+    return response.body
+  }
+
   async getJson(path, cacheKey, schema) {
     // Load-test session keys deliberately produce a distinct upstream identity.
     // Do not serve a response for one virtual user from a shared API cache.

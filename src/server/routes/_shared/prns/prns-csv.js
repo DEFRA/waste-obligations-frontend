@@ -116,31 +116,31 @@ function cellGetters(prn, locale) {
   }
 }
 
-/**
- * The CSV of a list of PRNs and PERNs, with the same columns as the Packaging
- * service's download. Returns an empty string when there are none.
- *
- * @param {object[]} prns
- * @param {string} locale
- * @param {readonly string[]} [columns] The columns to write, in order.
- * @returns {string}
- */
-export function buildPrnsCsv(prns, locale, columns = ALL_COLUMNS) {
-  if (prns.length === 0) {
-    return ''
-  }
+// These are the stable field names exposed by Waste Obligations. Issue date
+// also selects the paper label, even when the date column is hidden.
+const exportFields = {
+  prnOrPernNumber: 'number',
+  prnOrPern: 'type',
+  dateIssued: 'issuedAt',
+  dateAccepted: 'acceptedAt',
+  dateCancelled: 'cancelledAt',
+  tonnes: 'tonnage'
+}
 
-  const header = columns.map((column) =>
-    csvCell(translate(locale, `prns.csv.columns.${column}`))
+export function prnExportFields(columns = ALL_COLUMNS) {
+  const fields = columns.map((column) => exportFields[column] ?? column)
+  return [...new Set([...fields, 'issuedAt', 'obligationYear'])]
+}
+
+export function csvHeader(locale, columns = ALL_COLUMNS) {
+  return (
+    columns
+      .map((column) => csvCell(translate(locale, `prns.csv.columns.${column}`)))
+      .join(',') + '\r\n'
   )
-  const lines = [
-    header,
-    ...prns.map((prn) => {
-      const getters = cellGetters(prn, locale)
+}
 
-      return columns.map((column) => csvCell(getters[column]()))
-    })
-  ]
-
-  return `${lines.map((line) => line.join(',')).join('\r\n')}\r\n`
+export function csvRow(prn, locale, columns = ALL_COLUMNS) {
+  const getters = cellGetters(prn, locale)
+  return columns.map((column) => csvCell(getters[column]())).join(',') + '\r\n'
 }

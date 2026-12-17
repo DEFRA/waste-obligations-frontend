@@ -138,6 +138,12 @@ describe('obligations routes', () => {
     server.app.wasteObligationsApi = {
       getOrganisationObligations: getOrganisationObligationsMock,
       getOrganisationPrns: getOrganisationPrnsMock,
+      exportOrganisationPrns: async function* (id, year) {
+        const { prns } = await getOrganisationPrnsMock(id, {
+          obligationYear: year
+        })
+        yield* prns.filter((note) => note.obligationYear === year)
+      },
       getComplianceDeclarations: getComplianceDeclarationsMock
     }
   })

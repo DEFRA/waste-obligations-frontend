@@ -9,6 +9,7 @@ import {
   updatePrnStatusRequestSchema,
   updatePrnStatusesRequestSchema
 } from '#/server/services/schemas/waste-obligations.schemas.js'
+import { readPrnExport } from './prn-export.js'
 import { BaseApiService } from './base/base-api.service.js'
 
 function setIfTruthy(params, key, value) {
@@ -132,6 +133,24 @@ export class WasteObligationsApiService extends BaseApiService {
     return this.patchJson(`/organisations/${organisationId}/prns`, payload, {
       request: updatePrnStatusesRequestSchema
     })
+  }
+
+  async *exportOrganisationPrns(
+    organisationId,
+    obligationYear,
+    fields,
+    signal
+  ) {
+    const params = new URLSearchParams({
+      obligationYear,
+      fields: fields.join(',')
+    })
+    const body = await this.getStream(
+      `/organisations/${organisationId}/prns/export?${params}`,
+      'application/x-ndjson',
+      signal
+    )
+    yield* readPrnExport(body, fields, obligationYear)
   }
 
   async getOrganisationPrns(organisationId, options = {}) {

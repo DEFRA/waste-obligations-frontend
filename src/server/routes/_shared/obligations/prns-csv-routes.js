@@ -1,13 +1,15 @@
+import { Readable } from 'node:stream'
 import Boom from '@hapi/boom'
 
 import { getLocale } from '#/server/common/helpers/i18n/get-locale.js'
 import { logApplicationError } from '#/server/common/helpers/logging/application-error.js'
 import { withForwardedPrefix } from '#/server/common/helpers/proxy/forwarded-prefix.js'
 import { renderValidationFailAction } from '#/server/common/helpers/validation-fail-action.js'
-import { loadPrnsForObligationYear } from '#/server/routes/_shared/prns/load-prns-for-obligation-year.js'
 import {
   OBLIGATIONS_COLUMNS,
-  buildPrnsCsv
+  csvHeader,
+  csvRow,
+  prnExportFields
 } from '#/server/routes/_shared/prns/prns-csv.js'
 import { obligationsYearQuerySchema } from './schema.js'
 import { COMPLIANCE_RECORD_YEAR } from './selectable-years.js'
@@ -24,31 +26,50 @@ async function prnsCsvResponse({
   backLink
 }) {
   const locale = getLocale(request)
-  let prns
+  const controller = new AbortController()
+  const disconnect = () => controller.abort()
+  request.events.once('disconnect', disconnect)
+  const notes = request.server.app.wasteObligationsApi.exportOrganisationPrns(
+    id,
+    year,
+    prnExportFields(columns),
+    controller.signal
+  )
 
+  // Wait for the first validated row before sending attachment headers.
+  let first
   try {
-    prns = await loadPrnsForObligationYear(
-      request.server.app.wasteObligationsApi,
-      id,
-      year
-    )
+    first = await notes.next()
+    if (first.done) {
+      request.events.removeListener('disconnect', disconnect)
+      return h.view(CSV_EMPTY_VIEW, { year, backLink })
+    }
   } catch (error) {
+    request.events.removeListener('disconnect', disconnect)
     logApplicationError(
       request.logger,
       'warn',
       error,
       'Failed to load PRNs for the CSV download'
     )
-
     throw Boom.badImplementation(undefined, { cause: error })
   }
 
-  if (prns.length === 0) {
-    return h.view(CSV_EMPTY_VIEW, { year, backLink })
+  async function* lines() {
+    try {
+      yield csvHeader(locale, columns)
+      yield csvRow(first.value, locale, columns)
+      for await (const note of notes) {
+        yield csvRow(note, locale, columns)
+      }
+    } finally {
+      request.events.removeListener('disconnect', disconnect)
+      await notes.return()
+    }
   }
 
   return h
-    .response(buildPrnsCsv(prns, locale, columns))
+    .response(Readable.from(lines(), { objectMode: false }))
     .type('text/csv')
     .header('Content-Disposition', `attachment; filename="${fileName}"`)
     .header('Cache-Control', 'no-store')
