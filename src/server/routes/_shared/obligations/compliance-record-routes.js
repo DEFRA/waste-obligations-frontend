@@ -1,6 +1,6 @@
 import { withForwardedPrefix } from '#/server/common/helpers/proxy/forwarded-prefix.js'
 import { renderValidationFailAction } from '#/server/common/helpers/validation-fail-action.js'
-import { buildPreviousYearRoute } from './previous-year-routes.js'
+import { renderPreviousYearPage } from './previous-year-routes.js'
 import { COMPLIANCE_RECORD_YEAR } from './selectable-years.js'
 
 /**
@@ -26,16 +26,9 @@ export function buildComplianceRecordRoute({
   paramKey,
   downloadPrnsPath
 }) {
-  const previousYearRoute = buildPreviousYearRoute({
-    path,
-    paramKey,
-    paramsSchema,
-    pre,
-    isProducer
-  })
-
   return {
-    ...previousYearRoute,
+    method: 'GET',
+    path,
     // The year is fixed, so unlike the previous year page none is asked for in
     // the query.
     options: {
@@ -46,23 +39,16 @@ export function buildComplianceRecordRoute({
       pre
     },
     handler(request, h) {
-      const recordRequest = Object.create(request, {
-        query: {
-          value: { ...request.query, year: COMPLIANCE_RECORD_YEAR }
-        },
-        pre: { value: { ...request.pre, declarations: [] } }
-      })
-
-      return previousYearRoute.handler(recordRequest, {
-        view: (view, model) =>
-          h.view(view, {
-            ...model,
-            notSubmittedInService: true,
-            downloadPrnsHref: withForwardedPrefix(
-              request,
-              downloadPrnsPath(request.params[paramKey])
-            )
-          })
+      return renderPreviousYearPage(request, h, {
+        paramKey,
+        isProducer,
+        year: COMPLIANCE_RECORD_YEAR,
+        declarations: [],
+        downloadPrnsHref: withForwardedPrefix(
+          request,
+          downloadPrnsPath(request.params[paramKey])
+        ),
+        notSubmittedInService: true
       })
     }
   }

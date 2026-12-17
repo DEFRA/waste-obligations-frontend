@@ -19,6 +19,71 @@ import { obligationsYearQuerySchema } from './schema.js'
 const PREVIOUS_YEAR_VIEW = '_shared/obligations/views/previous-year'
 
 /**
+ * Renders the previous year page for a year.
+ *
+ * @param {object} request  Route `pre` must have assigned `organisation` when
+ *   it is needed to name the regulator.
+ * @param {object} h
+ * @param {object} options
+ * @param {'organisationId'|'schemeId'} options.paramKey
+ * @param {boolean} options.isProducer
+ * @param {number} options.year
+ * @param {Array} options.declarations  The year's certificates or statements.
+ * @param {(id: string, locale: string, declarationId: string) => string} [options.declarationViewUrl]
+ *   Needed when there are declarations to link to.
+ * @param {string} options.downloadPrnsHref  The CSV download of the year's PRNs and PERNs.
+ * @param {boolean} [options.notSubmittedInService]  True when certificates and
+ *   statements for the year were not submitted in this service.
+ * @returns {object} The view response.
+ */
+export function renderPreviousYearPage(
+  request,
+  h,
+  {
+    paramKey,
+    isProducer,
+    year,
+    declarations,
+    declarationViewUrl,
+    downloadPrnsHref,
+    notSubmittedInService = false
+  }
+) {
+  const id = request.params[paramKey]
+  const declaration = pickLatestSubmittedDeclarationForYear(declarations, year)
+
+  const date = now()
+
+  // However the page was reached, Back shows nothing selected.
+  request.yar.set(chosenYearSessionKey(paramKey, id), null)
+
+  const locale = getLocale(request)
+
+  return h.view(PREVIOUS_YEAR_VIEW, {
+    year,
+    isProducer,
+    backLink: buildChooseYearHref(request, { isProducer, pathId: id }),
+    regulatorEmail: getRegulatorDetails(
+      regulatorCountryFor(isProducer, request, request.pre.organisation),
+      locale
+    ).email,
+    // The current compliance year is after the year asked for, and that
+    // year has a submitted certificate or statement.
+    prevYearCsocSubmitted:
+      getComplianceYear(date) > year && Boolean(declaration),
+    declarationHref: declaration
+      ? withForwardedPrefix(
+          request,
+          declarationViewUrl(id, locale, declaration.id)
+        )
+      : undefined,
+    prnSearchHref: packagingPrnSearchUrl(request),
+    downloadPrnsHref,
+    notSubmittedInService
+  })
+}
+
+/**
  * Builds the GET route for the page of a previous year: one whose 31 January
  * deadline has passed, so it can no longer be managed. It links to the
  * certificate or statement of compliance the organisation submitted, to the
@@ -59,37 +124,13 @@ export function buildPreviousYearRoute({
     handler(request, h) {
       const id = request.params[paramKey]
       const { year } = request.query
-      const declaration = pickLatestSubmittedDeclarationForYear(
-        request.pre.declarations,
-        year
-      )
 
-      const date = now()
-
-      // However the page was reached, Back shows nothing selected.
-      request.yar.set(chosenYearSessionKey(paramKey, id), null)
-
-      const locale = getLocale(request)
-
-      return h.view(PREVIOUS_YEAR_VIEW, {
-        year,
+      return renderPreviousYearPage(request, h, {
+        paramKey,
         isProducer,
-        backLink: buildChooseYearHref(request, { isProducer, pathId: id }),
-        regulatorEmail: getRegulatorDetails(
-          regulatorCountryFor(isProducer, request, request.pre.organisation),
-          locale
-        ).email,
-        // The current compliance year is after the year asked for, and that
-        // year has a submitted certificate or statement.
-        prevYearCsocSubmitted:
-          getComplianceYear(date) > year && Boolean(declaration),
-        declarationHref: declaration
-          ? withForwardedPrefix(
-              request,
-              declarationViewUrl(id, locale, declaration.id)
-            )
-          : undefined,
-        prnSearchHref: packagingPrnSearchUrl(request),
+        year,
+        declarations: request.pre.declarations,
+        declarationViewUrl,
         downloadPrnsHref: buildDownloadPrnsPath(request, {
           isProducer,
           pathId: id,

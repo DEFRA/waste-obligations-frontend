@@ -100,6 +100,12 @@ describe('buildComplianceRecordRoute', () => {
     expect(model.notSubmittedInService).toBe(true)
   })
 
+  test('links to the PRN and PERN search with no year', () => {
+    const [, model] = render(build())
+
+    expect(new URL(model.prnSearchHref).searchParams.has('year')).toBe(false)
+  })
+
   test.each([
     ['GB-ENG', 'packagingproducers@environment-agency.gov.uk'],
     ['GB-SCT', 'producer.responsibility@sepa.org.uk'],

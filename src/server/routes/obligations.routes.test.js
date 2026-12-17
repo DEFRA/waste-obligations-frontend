@@ -1166,8 +1166,14 @@ describe('obligations routes', () => {
         'href="mailto:packagingproducers@environment-agency.gov.uk"'
       )
       expect(result).toContain('if you need help.')
-      expect(result).not.toContain('view your 2025 certificate of compliance<')
-      expect(result).not.toContain('govuk-table')
+      const linkTexts = [...result.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/g)].map(
+        ([, text]) => text.trim()
+      )
+      expect(linkTexts).toContain('view your PRNs and PERNs')
+      expect(linkTexts.filter((text) => /of compliance/i.test(text))).toEqual(
+        []
+      )
+      expect(result).not.toContain('<table')
     })
 
     test('links Download to the CSV for 2025', async () => {
