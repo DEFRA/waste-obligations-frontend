@@ -527,20 +527,6 @@
         "selectYear": "Select a year"
       }
     },
-    "complianceRecord": {
-      "titleProducer": "Your certificate of compliance record for {{year}}",
-      "titleScheme": "Your statement of compliance record for {{year}}",
-      "canShowProducer": "We can only show certificate of compliance records for certificates that were processed by the ‘Report packaging data’ service.",
-      "canShowScheme": "We can only show statement of compliance records for statements that were processed by the ‘Report packaging data’ service.",
-      "cannotShowProducer": "We cannot show certificates of compliance for {{year}}, because they were processed outside the service.",
-      "cannotShowScheme": "We cannot show statements of compliance for {{year}}, because they were processed outside the service.",
-      "queries": "If you have any queries, contact the {{regulatorName}}:",
-      "queriesWales": "If you have any queries, contact {{regulatorName}}:",
-      "viewPrns": "You can view your PRNs and PERNs for {{year}} below.",
-      "prnsHeading": "Your {{year}} PRNs and PERNs",
-      "viewLink": "View PRNs and PERNs issued in {{year}}",
-      "downloadLink": "Download a list of your PRNs and PERNs for {{year}} (CSV)"
-    },
     "previousYear": {
       "title": "Your {{year}} recycling obligations",
       "intro": "You cannot manage your {{year}} recycling obligations because the deadline has passed. You can:",
@@ -550,6 +536,8 @@
       "downloadPrns": "download a list of your {{year}} PRNs and PERNs (CSV)",
       "certificateNotSubmitted": "We cannot show your {{year}} certificate of compliance because you did not submit it by the 31 January {{nextYear}} deadline.",
       "statementNotSubmitted": "We cannot show your {{year}} statement of compliance because you did not submit it by the 31 January {{nextYear}} deadline.",
+      "certificateNotInService": "You cannot view your {{year}} certificate of compliance because it was not submitted in the Report packaging data service.",
+      "statementNotInService": "You cannot view your {{year}} statement of compliance because it was not submitted in the Report packaging data service.",
       "contactPrefix": "Contact",
       "contactSuffix": "if you need help."
     },

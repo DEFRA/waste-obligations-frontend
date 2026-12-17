@@ -26,13 +26,13 @@ test.describe('Producer obligations year rules', () => {
 
     await expect(
       page.getByRole('heading', {
-        name: 'Your certificate of compliance record for 2025',
+        name: 'Your 2025 recycling obligations',
         level: 1
       })
     ).toBeVisible()
     await expect(
       page.getByText(
-        'We cannot show certificates of compliance for 2025, because they were processed outside the service.'
+        'You cannot view your 2025 certificate of compliance because it was not submitted in the Report packaging data service.'
       )
     ).toBeVisible()
     await expect(
@@ -41,8 +41,14 @@ test.describe('Producer obligations year rules', () => {
       })
     ).toBeVisible()
     await expect(
-      page.getByRole('heading', { name: 'Your 2025 PRNs and PERNs' })
+      page.getByRole('link', {
+        name: 'download a list of your 2025 PRNs and PERNs (CSV)'
+      })
     ).toBeVisible()
+    await expect(
+      page.getByRole('link', { name: /certificate of compliance/ })
+    ).toHaveCount(0)
+    await expect(page.getByRole('table')).toHaveCount(0)
     expect(new URL(page.url()).pathname).toContain(
       '/obligations/compliance-record'
     )

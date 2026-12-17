@@ -19,7 +19,10 @@ describe('buildComplianceRecordRoute', () => {
     })
   }
 
-  function render(controller, { businessCountry, lang } = {}) {
+  function render(
+    controller,
+    { businessCountry, lang, nationId, declarations } = {}
+  ) {
     const h = { view: vi.fn() }
 
     controller.handler(
@@ -28,7 +31,11 @@ describe('buildComplianceRecordRoute', () => {
         query: lang ? { lang } : {},
         headers: {},
         yar: { get: () => null, set: () => {} },
-        pre: { organisation: { id, name: 'Example Ltd', businessCountry } }
+        pre: {
+          declarations,
+          organisation: { id, name: 'Example Ltd', businessCountry },
+          currentComplianceScheme: { scheme: { nationId } }
+        }
       },
       h
     )
@@ -49,10 +56,10 @@ describe('buildComplianceRecordRoute', () => {
     )
   })
 
-  test('renders the record page for 2025 for a producer', () => {
+  test('renders the previous year page for 2025 for a producer', () => {
     const [view, model] = render(build(true))
 
-    expect(view).toBe('_shared/obligations/views/compliance-record')
+    expect(view).toBe('_shared/obligations/views/previous-year')
     expect(model.year).toBe(2025)
     expect(model.isProducer).toBe(true)
   })
@@ -81,42 +88,42 @@ describe('buildComplianceRecordRoute', () => {
     expect(model.isProducer).toBe(false)
   })
 
+  test('has no certificate or statement of compliance to link to, as none was submitted in this service', () => {
+    const [, model] = render(build(), {
+      declarations: [
+        { id: 'decl-1', obligationYear: 2025, status: 'Submitted' }
+      ]
+    })
+
+    expect(model.declarationHref).toBeUndefined()
+    expect(model.prevYearCsocSubmitted).toBe(false)
+    expect(model.notSubmittedInService).toBe(true)
+  })
+
+  test('links to the PRN and PERN search with no year', () => {
+    const [, model] = render(build())
+
+    expect(new URL(model.prnSearchHref).searchParams.has('year')).toBe(false)
+  })
+
   test.each([
-    [
-      'GB-ENG',
-      'Environment Agency',
-      'packagingproducers@environment-agency.gov.uk',
-      false
-    ],
-    [
-      'GB-SCT',
-      'Scottish Environment Protection Agency',
-      'producer.responsibility@sepa.org.uk',
-      false
-    ],
-    [
-      'GB-WLS',
-      'Natural Resources Wales',
-      'packaging@naturalresourceswales.gov.uk',
-      true
-    ],
-    [
-      'GB-NIR',
-      'Northern Ireland Environment Agency',
-      'packaging@daera-ni.gov.uk',
-      false
-    ],
-    [
-      undefined,
-      'Environment Agency',
-      'packagingproducers@environment-agency.gov.uk',
-      false
-    ]
-  ])('names the regulator for %s', (businessCountry, name, email, isWales) => {
+    ['GB-ENG', 'packagingproducers@environment-agency.gov.uk'],
+    ['GB-SCT', 'producer.responsibility@sepa.org.uk'],
+    ['GB-WLS', 'packaging@naturalresourceswales.gov.uk'],
+    ['GB-NIR', 'packaging@daera-ni.gov.uk'],
+    [undefined, 'packagingproducers@environment-agency.gov.uk']
+  ])('gives the email of the regulator for %s', (businessCountry, email) => {
     const [, model] = render(build(), { businessCountry })
 
-    expect(model.regulatorName).toBe(name)
     expect(model.regulatorEmail).toBe(email)
-    expect(model.isWales).toBe(isWales)
+  })
+
+  test('gives a scheme the regulator of its nation over the organisation country', () => {
+    const [, model] = render(build(false), {
+      businessCountry: 'GB-ENG',
+      nationId: 3
+    })
+
+    expect(model.regulatorEmail).toBe('producer.responsibility@sepa.org.uk')
   })
 })

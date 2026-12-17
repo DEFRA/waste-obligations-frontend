@@ -69,13 +69,13 @@ test.describe('Compliance scheme choose a year', () => {
 
     await expect(
       page.getByRole('heading', {
-        name: 'Your statement of compliance record for 2025',
+        name: 'Your 2025 recycling obligations',
         level: 1
       })
     ).toBeVisible()
     await expect(
       page.getByText(
-        'We cannot show statements of compliance for 2025, because they were processed outside the service.'
+        'You cannot view your 2025 statement of compliance because it was not submitted in the Report packaging data service.'
       )
     ).toBeVisible()
   })
@@ -103,9 +103,20 @@ test.describe('Compliance scheme year rules', () => {
 
     await expect(
       page.getByRole('heading', {
-        name: 'Your statement of compliance record for 2025',
+        name: 'Your 2025 recycling obligations',
         level: 1
       })
+    ).toBeVisible()
+    await expect(
+      page.getByText(
+        'You cannot view your 2025 statement of compliance because it was not submitted in the Report packaging data service.'
+      )
+    ).toBeVisible()
+    await page.getByRole('link', { name: 'Cymraeg' }).click()
+    await expect(
+      page.getByText(
+        'Allwch chi ddim gweld eich datganiad cydymffurfio ar gyfer 2025 am na chafodd ei chyflwyno yn y gwasanaeth Rhoi gwybod am ddata pecynwaith.'
+      )
     ).toBeVisible()
     expect(new URL(page.url()).pathname).toContain(
       '/obligations/compliance-record'
