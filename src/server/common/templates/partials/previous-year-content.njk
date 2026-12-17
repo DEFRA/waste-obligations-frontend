@@ -13,6 +13,8 @@
     prevYearCsocSubmitted  true when the current year is after the year shown and a
                       certificate or statement was submitted for it
     regulatorEmail    the organisation's regulator's email
+    notSubmittedInService  true when certificates and statements for the year
+                      were not submitted in this service
 #}
 {% macro previousYearContent(params) %}
   <p class="govuk-body">{{ params.p.t('intro', { year: params.year }) }}</p>
@@ -30,7 +32,9 @@
     </li>
   </ul>
   {% if not params.prevYearCsocSubmitted %}
-    <p class="govuk-body">{{ params.p.t('certificateNotSubmitted' if params.isProducer else 'statementNotSubmitted', { year: params.year, nextYear: params.year + 1 }) }}</p>
+    {% set documentKey = 'certificate' if params.isProducer else 'statement' %}
+    {% set reasonKey = 'NotInService' if params.notSubmittedInService else 'NotSubmitted' %}
+    <p class="govuk-body">{{ params.p.t(documentKey + reasonKey, { year: params.year, nextYear: params.year + 1 }) }}</p>
     <p class="govuk-body">
       {{ params.p.t('contactPrefix') }}
       <a class="govuk-link" href="mailto:{{ params.regulatorEmail }}">{{ params.regulatorEmail }}</a>

@@ -738,20 +738,6 @@
         "selectYear": "Dewiswch flwyddyn"
       }
     },
-    "complianceRecord": {
-      "titleProducer": "Eich cofnod o’r dystysgrif cydymffurfio ar gyfer {{year}}",
-      "titleScheme": "Eich cofnod o’r datganiad cydymffurfio ar gyfer {{year}}",
-      "canShowProducer": "Dim ond ar gyfer tystysgrifau a broseswyd gan y gwasanaeth 'Rhoi gwybod am ddata pecynwaith' y gallwn ni ddangos cofnodion o’r dystysgrif cydymffurfio.",
-      "canShowScheme": "Dim ond ar gyfer datganiadau a broseswyd gan y gwasanaeth 'Rhoi gwybod am ddata pecynwaith' y gallwn ni ddangos cofnodion o’r datganiad cydymffurfio.",
-      "cannotShowProducer": "Allwn ni ddim dangos tystysgrifau cydymffurfio ar gyfer {{year}}, am eu bod nhw wedi’u prosesu y tu allan i'r gwasanaeth.",
-      "cannotShowScheme": "Allwn ni ddim dangos datganiadau cydymffurfio ar gyfer {{year}}, am eu bod nhw wedi’u prosesu y tu allan i'r gwasanaeth.",
-      "queries": "Os oes gennych unrhyw ymholiadau, cysylltwch â'r {{regulatorName}}:",
-      "queriesWales": "Os oes gennych unrhyw ymholiadau, cysylltwch â {{regulatorName}}:",
-      "viewPrns": "Gallwch weld eich PRNs a’ch PERNs ar gyfer {{year}} isod.",
-      "prnsHeading": "Eich PRNs a’ch PERNs ar gyfer {{year}}",
-      "viewLink": "Gweld PRNs a PERNs a roddwyd yn {{year}}",
-      "downloadLink": "Lawrlwythwch restr o'ch PRNs a’ch PERNs ar gyfer {{year}} (CSV)"
-    },
     "previousYear": {
       "title": "Eich rhwymedigaethau ailgylchu ar gyfer {{year}}",
       "intro": "Allwch chi ddim rheoli’ch rhwymedigaethau ar gyfer {{year}} am fod y dyddiad cau wedi mynd heibio. Gallwch chi:",
@@ -761,6 +747,8 @@
       "downloadPrns": "lawrlwytho rhestr o’ch PRNs a’ch PERNs ar gyfer {{year}} (CSV)",
       "certificateNotSubmitted": "Allwn ni ddim dangos eich tystysgrif cydymffurfio ar gyfer {{year}} am eich bod chi heb ei chyflwyno erbyn y dyddiad cau, sef 31 Ionawr {{nextYear}}.",
       "statementNotSubmitted": "Allwn ni ddim dangos eich datganiad cydymffurfio ar gyfer {{year}} am eich bod chi heb ei chyflwyno erbyn y dyddiad cau, sef 31 Ionawr {{nextYear}}.",
+      "certificateNotInService": "Allwch chi ddim gweld eich tystysgrif cydymffurfio ar gyfer {{year}} am na chafodd ei chyflwyno yn y gwasanaeth Rhoi gwybod am ddata pecynwaith.",
+      "statementNotInService": "Allwch chi ddim gweld eich datganiad cydymffurfio ar gyfer {{year}} am na chafodd ei chyflwyno yn y gwasanaeth Rhoi gwybod am ddata pecynwaith.",
       "contactPrefix": "Anfonwch neges ebost at",
       "contactSuffix": "os oes arnoch chi angen help."
     },

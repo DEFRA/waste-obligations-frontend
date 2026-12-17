@@ -1142,7 +1142,7 @@ describe('obligations routes', () => {
     const producerUrl = `/producer/${organisationId}/obligations/compliance-record`
     const csoUrl = `/cso/${schemeId}/obligations/compliance-record`
 
-    test('tells a producer the 2025 certificate was processed outside the service', async () => {
+    test('shows a producer the 2025 page', async () => {
       const { result, statusCode } = await injectAuthed(
         server,
         { method: 'GET', url: producerUrl },
@@ -1150,28 +1150,24 @@ describe('obligations routes', () => {
       )
 
       expect(statusCode).toBe(statusCodes.ok)
-      expect(result).toContain('Your certificate of compliance record for 2025')
+      expect(result).toContain('<h1 class="govuk-heading-xl">')
+      expect(result).toContain('Your 2025 recycling obligations')
       expect(result).toContain(
-        'We can only show certificate of compliance records for certificates that were processed by the ‘Report packaging data’ service.'
+        'You cannot manage your 2025 recycling obligations because the deadline has passed. You can:'
+      )
+      expect(result).toContain('view your PRNs and PERNs')
+      expect(result).toContain(
+        'download a list of your 2025 PRNs and PERNs (CSV)'
       )
       expect(result).toContain(
-        'We cannot show certificates of compliance for 2025, because they were processed outside the service.'
-      )
-      expect(result).toContain(
-        'If you have any queries, contact the Environment Agency:'
+        'You cannot view your 2025 certificate of compliance because it was not submitted in the Report packaging data service.'
       )
       expect(result).toContain(
         'href="mailto:packagingproducers@environment-agency.gov.uk"'
       )
-      expect(result).toContain(
-        'You can view your PRNs and PERNs for 2025 below.'
-      )
-      expect(result).toContain('<h1 class="govuk-heading-xl">')
-      expect(result).toContain('Your 2025 PRNs and PERNs')
-      expect(result).toContain('View PRNs and PERNs issued in 2025')
-      expect(result).toContain(
-        'Download a list of your PRNs and PERNs for 2025 (CSV)'
-      )
+      expect(result).toContain('if you need help.')
+      expect(result).not.toContain('view your 2025 certificate of compliance<')
+      expect(result).not.toContain('govuk-table')
     })
 
     test('links Download to the CSV for 2025', async () => {
@@ -1200,9 +1196,9 @@ describe('obligations routes', () => {
       )
 
       expect(statusCode).toBe(statusCodes.ok)
-      expect(result).toContain('Your statement of compliance record for 2025')
+      expect(result).toContain('Your 2025 recycling obligations')
       expect(result).toContain(
-        'We cannot show statements of compliance for 2025, because they were processed outside the service.'
+        'You cannot view your 2025 statement of compliance because it was not submitted in the Report packaging data service.'
       )
     })
 
@@ -1213,48 +1209,31 @@ describe('obligations routes', () => {
         authHeaders
       )
 
+      expect(result).toContain('Eich rhwymedigaethau ailgylchu ar gyfer 2025')
       expect(result).toContain(
-        'Eich cofnod o’r dystysgrif cydymffurfio ar gyfer 2025'
+        'Allwch chi ddim gweld eich tystysgrif cydymffurfio ar gyfer 2025 am na chafodd ei chyflwyno yn y gwasanaeth Rhoi gwybod am ddata pecynwaith.'
       )
-      expect(result).toContain(
-        'Gallwch weld eich PRNs a’ch PERNs ar gyfer 2025 isod.'
-      )
-      expect(result).not.toContain('We cannot show')
+      expect(result).toContain('os oes arnoch chi angen help.')
+      expect(result).not.toContain('You cannot view')
     })
 
     test.each([
-      [
-        'GB-SCT',
-        'contact the Scottish Environment Protection Agency:',
-        'producer.responsibility@sepa.org.uk'
-      ],
-      [
-        'GB-WLS',
-        'contact Natural Resources Wales:',
-        'packaging@naturalresourceswales.gov.uk'
-      ],
-      [
-        'GB-NIR',
-        'contact the Northern Ireland Environment Agency:',
-        'packaging@daera-ni.gov.uk'
-      ]
-    ])(
-      'names the regulator for %s',
-      async (businessCountry, sentence, email) => {
-        getOrganisationMock.mockResolvedValue(
-          buildOrganisation({ businessCountry })
-        )
+      ['GB-SCT', 'producer.responsibility@sepa.org.uk'],
+      ['GB-WLS', 'packaging@naturalresourceswales.gov.uk'],
+      ['GB-NIR', 'packaging@daera-ni.gov.uk']
+    ])('gives the regulator email for %s', async (businessCountry, email) => {
+      getOrganisationMock.mockResolvedValue(
+        buildOrganisation({ businessCountry })
+      )
 
-        const { result } = await injectAuthed(
-          server,
-          { method: 'GET', url: producerUrl },
-          authHeaders
-        )
+      const { result } = await injectAuthed(
+        server,
+        { method: 'GET', url: producerUrl },
+        authHeaders
+      )
 
-        expect(result).toContain(sentence)
-        expect(result).toContain(`href="mailto:${email}"`)
-      }
-    )
+      expect(result).toContain(`href="mailto:${email}"`)
+    })
 
     test('has no service link missing the reverse proxy prefix', async () => {
       const { result } = await injectAuthed(
@@ -1335,13 +1314,13 @@ describe('obligations routes', () => {
       [
         'producer 2025 certificate record',
         `/producer/${organisationId}/obligations/compliance-record`,
-        'View PRNs and PERNs issued in 2025',
+        'view your PRNs and PERNs',
         { lang: 'en' }
       ],
       [
         'scheme 2025 statement record',
         `/cso/${schemeId}/obligations/compliance-record`,
-        'View PRNs and PERNs issued in 2025',
+        'view your PRNs and PERNs',
         { lang: 'en' }
       ],
       [
@@ -1353,7 +1332,7 @@ describe('obligations routes', () => {
       [
         'producer 2025 certificate record in Welsh',
         `/producer/${organisationId}/obligations/compliance-record?lang=cy`,
-        'Gweld PRNs a PERNs a roddwyd yn 2025',
+        'weld eich PRNs a’ch PERNs',
         { lang: 'cy' }
       ],
       [
@@ -1365,7 +1344,7 @@ describe('obligations routes', () => {
       [
         'scheme 2025 statement record in Welsh',
         `/cso/${schemeId}/obligations/compliance-record?lang=cy`,
-        'Gweld PRNs a PERNs a roddwyd yn 2025',
+        'weld eich PRNs a’ch PERNs',
         { lang: 'cy' }
       ]
     ])(

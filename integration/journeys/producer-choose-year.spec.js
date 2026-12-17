@@ -69,7 +69,7 @@ test.describe('Producer choose a year', () => {
     await page.getByRole('button', { name: 'Continue' }).click()
     await expect(
       page.getByRole('heading', {
-        name: 'Your certificate of compliance record for 2025',
+        name: 'Your 2025 recycling obligations',
         level: 1
       })
     ).toBeVisible()
@@ -105,12 +105,12 @@ test.describe('Producer choose a year', () => {
 
     await expect(
       page.getByRole('heading', {
-        name: 'Your certificate of compliance record for 2025',
+        name: 'Your 2025 recycling obligations',
         level: 1
       })
     ).toBeVisible()
     await expect(
-      page.getByText('We cannot show certificates of compliance for 2025')
+      page.getByText('You cannot view your 2025 certificate of compliance')
     ).toBeVisible()
     await expect(
       page.getByRole('link', {

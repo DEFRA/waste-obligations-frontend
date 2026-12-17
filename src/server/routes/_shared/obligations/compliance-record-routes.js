@@ -1,18 +1,13 @@
-import { getLocale } from '#/server/common/helpers/i18n/get-locale.js'
-import { packagingPrnSearchUrl } from '#/server/common/helpers/packaging-prn-search-url.js'
 import { withForwardedPrefix } from '#/server/common/helpers/proxy/forwarded-prefix.js'
 import { renderValidationFailAction } from '#/server/common/helpers/validation-fail-action.js'
-import { getRegulatorDetails } from '#/server/routes/_shared/compliance/regulator.js'
-import { buildChooseYearHref } from './_middlewares/page-links.js'
+import { buildPreviousYearRoute } from './previous-year-routes.js'
 import { COMPLIANCE_RECORD_YEAR } from './selectable-years.js'
-
-const WALES = 'GB-WLS'
-const COMPLIANCE_RECORD_VIEW = '_shared/obligations/views/compliance-record'
 
 /**
  * Builds the GET route for the compliance record page: the page a user sees
- * for 2025 and earlier, where there are no obligations to manage and the
- * certificate or statement of compliance was processed outside the service.
+ * for 2025 and earlier. It is the previous year page for 2025, except that
+ * certificates and statements of compliance for that year were not submitted
+ * in this service, so there is never one to link to and the page says why.
  *
  * @param {object} options
  * @param {string} options.path          Hapi route path for the page.
@@ -31,9 +26,18 @@ export function buildComplianceRecordRoute({
   paramKey,
   downloadPrnsPath
 }) {
-  return {
-    method: 'GET',
+  const previousYearRoute = buildPreviousYearRoute({
     path,
+    paramKey,
+    paramsSchema,
+    pre,
+    isProducer
+  })
+
+  return {
+    ...previousYearRoute,
+    // The year is fixed, so unlike the previous year page none is asked for in
+    // the query.
     options: {
       validate: {
         params: paramsSchema,
@@ -42,21 +46,23 @@ export function buildComplianceRecordRoute({
       pre
     },
     handler(request, h) {
-      const businessCountry = request.pre.organisation?.businessCountry
-      const regulator = getRegulatorDetails(businessCountry, getLocale(request))
+      const recordRequest = Object.create(request, {
+        query: {
+          value: { ...request.query, year: COMPLIANCE_RECORD_YEAR }
+        },
+        pre: { value: { ...request.pre, declarations: [] } }
+      })
 
-      const id = request.params[paramKey]
-
-      return h.view(COMPLIANCE_RECORD_VIEW, {
-        year: COMPLIANCE_RECORD_YEAR,
-        downloadPrnsHref: withForwardedPrefix(request, downloadPrnsPath(id)),
-        // No year: Packaging sends 2025 to its compliance certificate page, not the search
-        prnSearchHref: packagingPrnSearchUrl(request),
-        backLink: buildChooseYearHref(request, { isProducer, pathId: id }),
-        isProducer,
-        regulatorName: regulator.name,
-        isWales: businessCountry === WALES,
-        regulatorEmail: regulator.email
+      return previousYearRoute.handler(recordRequest, {
+        view: (view, model) =>
+          h.view(view, {
+            ...model,
+            notSubmittedInService: true,
+            downloadPrnsHref: withForwardedPrefix(
+              request,
+              downloadPrnsPath(request.params[paramKey])
+            )
+          })
       })
     }
   }

@@ -31,15 +31,15 @@ const pages = [
   {
     name: 'producer 2025 certificate record',
     path: `${producerObligationsPath()}/compliance-record`,
-    link: 'View PRNs and PERNs issued in 2025',
-    welshLink: 'Gweld PRNs a PERNs a roddwyd yn 2025',
+    link: 'view your PRNs and PERNs',
+    welshLink: 'weld eich PRNs a’ch PERNs',
     year: null
   },
   {
     name: 'scheme 2025 statement record',
     path: `${csoObligationsPath()}/compliance-record`,
-    link: 'View PRNs and PERNs issued in 2025',
-    welshLink: 'Gweld PRNs a PERNs a roddwyd yn 2025',
+    link: 'view your PRNs and PERNs',
+    welshLink: 'weld eich PRNs a’ch PERNs',
     year: null
   }
 ]
