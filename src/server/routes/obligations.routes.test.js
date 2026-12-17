@@ -4,6 +4,7 @@ import { config } from '#/config/config.js'
 import { CONSENT_COOKIE_NAME } from '#/config/cookie-config.js'
 import { EPR_PACKAGING_BASIC_USER_SERVICE_ROLE } from '#/server/auth/constants.js'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
+import { ApiError } from '#/server/services/base/api-error.js'
 import {
   injectAuthedPostForm,
   mergeCookieHeaders
@@ -1801,10 +1802,153 @@ describe('obligations routes', () => {
 
         expect(statusCode).toBe(statusCodes.ok)
         expect(result).toContain('You cannot manage your 2026 recycling')
-        expect(result).not.toContain('certificate of compliance')
+        expect(result).not.toContain('view your 2026 certificate of compliance')
+        expect(result).not.toContain('/compliance/certificate')
+        expect(result).toContain(
+          'We cannot show your 2026 certificate of compliance because you did not submit it by the 31 January 2027 deadline.'
+        )
+        expect(result).toMatch(
+          /Contact\s+<a class="govuk-link" href="mailto:packagingproducers@environment-agency\.gov\.uk">packagingproducers@environment-agency\.gov\.uk<\/a>\s+if you need help\./
+        )
         expect(result).toContain('view your PRNs and PERNs')
         expect(result).toContain(
           'download a list of your 2026 PRNs and PERNs (CSV)'
+        )
+      }
+    )
+
+    test('tells a scheme why there is no statement, with its own regulator', async () => {
+      getOrganisationMock.mockResolvedValue(
+        buildOrganisation({ businessCountry: 'GB-SCT' })
+      )
+
+      const { result } = await get(csoUrl, { declarations: [] })
+
+      expect(result).toContain(
+        'We cannot show your 2026 statement of compliance because you did not submit it by the 31 January 2027 deadline.'
+      )
+      expect(result).toContain(
+        'href="mailto:producer.responsibility@sepa.org.uk"'
+      )
+      expect(result).not.toContain('certificate of compliance')
+    })
+
+    test("gives a producer their own regulator's email", async () => {
+      getOrganisationMock.mockResolvedValue(
+        buildOrganisation({ businessCountry: 'GB-WLS' })
+      )
+
+      const { result } = await get(producerUrl, { declarations: [] })
+
+      expect(result).toContain(
+        'href="mailto:packaging@naturalresourceswales.gov.uk"'
+      )
+    })
+
+    test.each([
+      [
+        'is not found',
+        new ApiError({ status: statusCodes.notFound }),
+        statusCodes.notFound
+      ],
+      ['fails to load', new Error('boom'), statusCodes.internalServerError]
+    ])(
+      'shows an error page when the organisation %s',
+      async (_label, error, expected) => {
+        getOrganisationMock.mockRejectedValue(error)
+
+        for (const url of [producerUrl, csoUrl]) {
+          const { statusCode, result } = await get(url, { declarations: [] })
+
+          expect(statusCode).toBe(expected)
+          expect(result).not.toContain('recycling obligations because')
+        }
+      }
+    )
+
+    test('still links to what was submitted when the organisation cannot be loaded', async () => {
+      getOrganisationMock.mockRejectedValue(new Error('boom'))
+
+      for (const url of [producerUrl, csoUrl]) {
+        const { statusCode, result } = await get(url)
+
+        expect(statusCode).toBe(statusCodes.ok)
+        expect(result).toContain('/compliance/')
+        expect(result).not.toContain('We cannot show your')
+      }
+    })
+
+    test("gives a scheme its nation's regulator, whatever the organisation's country", async () => {
+      const { backendAccountApi } = server.app
+      server.app.backendAccountApi = {
+        ...backendAccountApi,
+        getComplianceSchemesForOperator: async () => [
+          { id: schemeId, name: 'Test Compliance Scheme', nationId: 3 }
+        ]
+      }
+
+      try {
+        const { result } = await get(csoUrl, { declarations: [] })
+
+        expect(result).toContain(
+          'href="mailto:producer.responsibility@sepa.org.uk"'
+        )
+      } finally {
+        server.app.backendAccountApi = backendAccountApi
+      }
+    })
+
+    test('shows a scheme with a known nation its page when the organisation cannot be loaded', async () => {
+      getOrganisationMock.mockRejectedValue(new Error('boom'))
+      const { backendAccountApi } = server.app
+      server.app.backendAccountApi = {
+        ...backendAccountApi,
+        getComplianceSchemesForOperator: async () => [
+          { id: schemeId, name: 'Test Compliance Scheme', nationId: 3 }
+        ]
+      }
+
+      try {
+        const { statusCode, result } = await get(csoUrl, { declarations: [] })
+
+        expect(statusCode).toBe(statusCodes.ok)
+        expect(result).toContain(
+          'href="mailto:producer.responsibility@sepa.org.uk"'
+        )
+        expect(result).toContain('view your PRNs and PERNs')
+      } finally {
+        server.app.backendAccountApi = backendAccountApi
+      }
+    })
+
+    test('shows no message when the certificate was submitted', async () => {
+      const { result } = await get(producerUrl)
+
+      expect(result).not.toContain('We cannot show your')
+      expect(result).not.toContain('if you need help')
+    })
+
+    test.each([
+      [
+        'a producer',
+        () => producerUrl,
+        'Allwn ni ddim dangos eich tystysgrif cydymffurfio ar gyfer 2026 am eich bod chi heb ei chyflwyno erbyn y dyddiad cau, sef 31 Ionawr 2027.'
+      ],
+      [
+        'a scheme',
+        () => csoUrl,
+        'Allwn ni ddim dangos eich datganiad cydymffurfio ar gyfer 2026 am eich bod chi heb ei chyflwyno erbyn y dyddiad cau, sef 31 Ionawr 2027.'
+      ]
+    ])(
+      'tells %s why there is no document in Welsh',
+      async (_label, getUrl, message) => {
+        const { result } = await get(`${getUrl()}&lang=cy`, {
+          declarations: []
+        })
+
+        expect(result).toContain(message)
+        expect(result).toMatch(
+          /Anfonwch neges ebost at\s+<a [^>]*>[^<]+<\/a>\s+os oes arnoch chi angen help\./
         )
       }
     )

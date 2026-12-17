@@ -271,7 +271,7 @@
       "template": "_shared/obligations/views/previous-year",
       "localeBase": "obligations.previousYear",
       "figmaUrl": "https://www.figma.com/design/T6jnQSPgRrAAYGSykX5Fca/Multi-year-and-Dec-Waste?node-id=4820-44456",
-      "notes": "Record page for a previous year whose deadline has passed and which has a submitted certificate or statement of compliance. Welsh text is taken from the ticket content table, confirmed final."
+      "notes": "Record page for a previous year whose deadline has passed. It links to the submitted certificate or statement of compliance; with none submitted, or one the regulator cancelled, it says why and gives the regulator's email instead. Welsh text is taken from the ticket content table, confirmed final."
     },
     "obligations-material": {
       "fileName": "25-obligations-material.xlsx",

@@ -547,7 +547,11 @@
       "viewCertificate": "view your {{year}} certificate of compliance",
       "viewStatement": "view your {{year}} statement of compliance",
       "viewPrns": "view your PRNs and PERNs",
-      "downloadPrns": "download a list of your {{year}} PRNs and PERNs (CSV)"
+      "downloadPrns": "download a list of your {{year}} PRNs and PERNs (CSV)",
+      "certificateNotSubmitted": "We cannot show your {{year}} certificate of compliance because you did not submit it by the 31 January {{nextYear}} deadline.",
+      "statementNotSubmitted": "We cannot show your {{year}} statement of compliance because you did not submit it by the 31 January {{nextYear}} deadline.",
+      "contactPrefix": "Contact",
+      "contactSuffix": "if you need help."
     },
     "material": {
       "title": "Your {{year}} recycling obligation for {{material}}",
