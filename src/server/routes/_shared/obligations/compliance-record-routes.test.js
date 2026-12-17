@@ -19,7 +19,10 @@ describe('buildComplianceRecordRoute', () => {
     })
   }
 
-  function render(controller, { businessCountry, lang, nationId } = {}) {
+  function render(
+    controller,
+    { businessCountry, lang, nationId, declarations } = {}
+  ) {
     const h = { view: vi.fn() }
 
     controller.handler(
@@ -29,6 +32,7 @@ describe('buildComplianceRecordRoute', () => {
         headers: {},
         yar: { get: () => null, set: () => {} },
         pre: {
+          declarations,
           organisation: { id, name: 'Example Ltd', businessCountry },
           currentComplianceScheme: { scheme: { nationId } }
         }
@@ -85,7 +89,11 @@ describe('buildComplianceRecordRoute', () => {
   })
 
   test('has no certificate or statement of compliance to link to, as none was submitted in this service', () => {
-    const [, model] = render(build())
+    const [, model] = render(build(), {
+      declarations: [
+        { id: 'decl-1', obligationYear: 2025, status: 'Submitted' }
+      ]
+    })
 
     expect(model.declarationHref).toBeUndefined()
     expect(model.prevYearCsocSubmitted).toBe(false)
