@@ -143,7 +143,8 @@ export class WasteObligationsApiService extends BaseApiService {
   ) {
     const params = new URLSearchParams({
       obligationYear,
-      fields: fields.join(',')
+      fields: fields.join(','),
+      sort: 'issuedAt[desc],number[asc]'
     })
     const body = await this.getStream(
       `/organisations/${organisationId}/prns/export?${params}`,

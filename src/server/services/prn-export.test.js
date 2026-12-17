@@ -24,7 +24,8 @@ const row = [
   12,
   '2026-03-11',
   null,
-  '=test,\n"note"'
+  '=test,\n"note"',
+  '2026-03-11'
 ]
 const encode = (...records) =>
   records.map((r) => JSON.stringify(r) + '\n').join('')
@@ -37,17 +38,18 @@ describe('compact PRN exports', () => {
       'number',
       'type',
       'status',
-      'issuedBy',
-      'issuedTo',
+      'issuer.organisationName',
+      'recipient.displayName',
       'accreditationNumber',
       'decemberWaste',
       'material',
       'recyclingProcess',
       'tonnage',
-      'acceptedAt',
-      'cancelledAt',
-      'issuerNote',
+      'audit.acceptedAt',
+      'audit.cancelledAt',
+      'additionalNotes',
       'issuedAt',
+      'audit.updatedAt',
       'obligationYear'
     ])
     expect(prnExportFields(['material', 'dateIssued'])).toEqual([
@@ -89,7 +91,8 @@ describe('compact PRN exports', () => {
     expect(new URL(url).pathname).toBe('/organisations/org/prns/export')
     expect(Object.fromEntries(new URL(url).searchParams)).toEqual({
       obligationYear: '2026',
-      fields: fields.join(',')
+      fields: fields.join(','),
+      sort: 'issuedAt[desc],number[asc]'
     })
     expect(init.headers.Accept).toBe('application/x-ndjson')
     source.enqueue(new TextEncoder().encode(encode({ count: 1 })))
@@ -98,11 +101,29 @@ describe('compact PRN exports', () => {
   })
   test('reads a subset in the requested order without requiring unused columns', async () => {
     const selected = prnExportFields(['tonnes', 'prnOrPernNumber'])
-    const stream = body(
-      encode(selected, [17, 'A', '2026-03-10', 2026], { count: 1 })
-    )
+    const stream = body(encode(selected, [17, 'A', 2026], { count: 1 }))
     const [note] = await Array.fromAsync(readPrnExport(stream, selected, 2026))
     expect(csvRow(note, 'en', ['tonnes', 'prnOrPernNumber'])).toBe('17,A\r\n')
+  })
+
+  test('selects hidden dependencies only when required and reads additional public fields', async () => {
+    expect(prnExportFields(['dateAccepted'])).toEqual([
+      'audit.acceptedAt',
+      'status',
+      'audit.updatedAt',
+      'obligationYear'
+    ])
+    const selected = prnExportFields([
+      'accreditationYear',
+      'authorisedBy.position'
+    ])
+    const stream = body(encode(selected, [2025, 'Manager', 2026], { count: 1 }))
+    const [note] = await Array.fromAsync(readPrnExport(stream, selected, 2026))
+    expect(note).toEqual({
+      accreditationYear: 2025,
+      authorisedBy: { position: 'Manager' },
+      obligationYear: 2026
+    })
   })
 
   test('rejects ordinary JSON responses', async () => {
@@ -126,6 +147,8 @@ describe('compact PRN exports', () => {
     [encode([...fields].reverse()), 'columns'],
     [encode(fields, row.slice(1)), 'width'],
     [encode(fields, row.with(8, 2027)), 'Invalid'],
+    [encode(fields, row.with(6, 'invalid date')), 'Invalid'],
+    [encode(fields, row.with(12, 'invalid date')), 'Invalid'],
     [encode(fields, row.with(11, '12')), 'Invalid'],
     [encode(fields, row, { count: 0 }), 'count'],
     [encode(fields, { count: 0 }, row), 'after']

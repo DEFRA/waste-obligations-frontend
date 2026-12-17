@@ -122,14 +122,23 @@ const exportFields = {
   prnOrPernNumber: 'number',
   prnOrPern: 'type',
   dateIssued: 'issuedAt',
-  dateAccepted: 'acceptedAt',
-  dateCancelled: 'cancelledAt',
+  issuedBy: 'issuer.organisationName',
+  issuedTo: 'recipient.displayName',
+  dateAccepted: 'audit.acceptedAt',
+  dateCancelled: 'audit.cancelledAt',
+  issuerNote: 'additionalNotes',
   tonnes: 'tonnage'
 }
 
 export function prnExportFields(columns = ALL_COLUMNS) {
   const fields = columns.map((column) => exportFields[column] ?? column)
-  return [...new Set([...fields, 'issuedAt', 'obligationYear'])]
+  if (columns.includes('material')) {
+    fields.push('issuedAt')
+  }
+  if (columns.includes('dateAccepted') || columns.includes('dateCancelled')) {
+    fields.push('status', 'audit.updatedAt')
+  }
+  return [...new Set([...fields, 'obligationYear'])]
 }
 
 export function csvHeader(locale, columns = ALL_COLUMNS) {

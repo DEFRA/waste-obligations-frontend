@@ -1,28 +1,41 @@
 import Joi from 'joi'
-import {
-  prnStatusSchema,
-  prnTypeSchema
-} from './schemas/waste-obligations.schemas.js'
+import { prnSchema } from './schemas/waste-obligations.schemas.js'
 
-const optionalText = Joi.string().allow(null, '')
-const date = Joi.string().isoDate()
-const schema = Joi.object({
-  number: Joi.string(),
-  type: prnTypeSchema,
-  status: prnStatusSchema,
-  issuedBy: Joi.string(),
-  issuedTo: Joi.string(),
-  accreditationNumber: Joi.string(),
-  issuedAt: date,
-  decemberWaste: Joi.boolean(),
-  obligationYear: Joi.number().integer().required(),
-  material: Joi.string(),
-  recyclingProcess: optionalText,
-  tonnage: Joi.number().integer().min(0),
-  acceptedAt: date.allow(null),
-  cancelledAt: date.allow(null),
-  issuerNote: optionalText
-}).strict()
+function exportFieldSchema(field) {
+  const schema = prnSchema.extract(field).required()
+  return field === 'issuedAt' || field.startsWith('audit.')
+    ? schema.isoDate()
+    : schema
+}
+
+// Resolve only paths from the public PRN schema, once per download.
+function rowDecoder(fields, year) {
+  const paths = fields.map((field) => field.split('.'))
+  const schema = Joi.object(
+    Object.fromEntries(fields.map((field) => [field, exportFieldSchema(field)]))
+  ).strict()
+
+  return (values) => {
+    if (values.length !== fields.length) {
+      throw new Error('Unexpected PRN export row width')
+    }
+    const row = Object.fromEntries(fields.map((field, i) => [field, values[i]]))
+    if (schema.validate(row).error || row.obligationYear !== year) {
+      throw new Error('Invalid PRN export row')
+    }
+
+    const note = {}
+    paths.forEach(([key, property], index) => {
+      if (property) {
+        note[key] ??= {}
+        note[key][property] = values[index]
+      } else {
+        note[key] = values[index]
+      }
+    })
+    return note
+  }
+}
 
 function parseRecord(line) {
   try {
@@ -49,24 +62,8 @@ async function* records(body) {
   }
 }
 
-function asNote(fields, values, year) {
-  if (values.length !== fields.length) {
-    throw new Error('Unexpected PRN export row width')
-  }
-  const row = Object.fromEntries(fields.map((field, i) => [field, values[i]]))
-  if (schema.validate(row).error || row.obligationYear !== year) {
-    throw new Error('Invalid PRN export row')
-  }
-  return {
-    ...row,
-    issuer: { organisationName: row.issuedBy },
-    recipient: { displayName: row.issuedTo },
-    additionalNotes: row.issuerNote,
-    audit: { acceptedAt: row.acceptedAt, cancelledAt: row.cancelledAt }
-  }
-}
-
 export async function* readPrnExport(body, fields, year) {
+  const decode = rowDecoder(fields, year)
   let count = 0
   let header = false
   let complete = false
@@ -80,7 +77,7 @@ export async function* readPrnExport(body, fields, year) {
       }
       header = true
     } else if (Array.isArray(record)) {
-      yield asNote(fields, record, year)
+      yield decode(record)
       count++
     } else if (record?.count === count) {
       complete = true

@@ -24,7 +24,16 @@
         "Matchers": [
           {
             "Name": "ExactMatcher",
-            "Pattern": "number,type,status,issuedBy,issuedTo,accreditationNumber,decemberWaste,material,recyclingProcess,tonnage,acceptedAt,cancelledAt,issuerNote,issuedAt,obligationYear"
+            "Pattern": "number,type,status,issuer.organisationName,recipient.displayName,accreditationNumber,decemberWaste,material,recyclingProcess,tonnage,audit.acceptedAt,audit.cancelledAt,additionalNotes,issuedAt,audit.updatedAt,obligationYear"
+          }
+        ]
+      },
+      {
+        "Name": "sort",
+        "Matchers": [
+          {
+            "Name": "ExactMatcher",
+            "Pattern": "issuedAt[desc],number[asc]"
           }
         ]
       }
@@ -36,6 +45,6 @@
     "Headers": {
       "Content-Type": "application/x-ndjson"
     },
-    "Body": "[\"number\",\"type\",\"status\",\"issuedBy\",\"issuedTo\",\"accreditationNumber\",\"decemberWaste\",\"material\",\"recyclingProcess\",\"tonnage\",\"acceptedAt\",\"cancelledAt\",\"issuerNote\",\"issuedAt\",\"obligationYear\"]\n[\"PRN011\",\"PRN\",\"Accepted\",\"Reprocessor Ltd\",\"Producer Integration Ltd\",\"ACC-0011\",false,\"Plastic\",\"Reprocessing\",50,\"2026-05-03\",null,\"Accepted batch\",\"2026-04-02\",2026]\n[\"PERN012\",\"PERN\",\"AwaitingAcceptance\",\"Export Co\",\"Producer Integration Ltd\",\"ACC-0012\",true,\"Glass\",\"Exporting\",20,null,null,null,\"2026-05-10\",2026]\n{\"count\":2}\n"
+    "Body": "[\"number\",\"type\",\"status\",\"issuer.organisationName\",\"recipient.displayName\",\"accreditationNumber\",\"decemberWaste\",\"material\",\"recyclingProcess\",\"tonnage\",\"audit.acceptedAt\",\"audit.cancelledAt\",\"additionalNotes\",\"issuedAt\",\"audit.updatedAt\",\"obligationYear\"]\n[\"PRN011\",\"PRN\",\"Accepted\",\"Reprocessor Ltd\",\"Producer Integration Ltd\",\"ACC-0011\",false,\"Plastic\",\"Reprocessing\",50,\"2026-05-03\",null,\"Accepted batch\",\"2026-04-02\",\"2026-05-03\",2026]\n[\"PERN012\",\"PERN\",\"AwaitingAcceptance\",\"Export Co\",\"Producer Integration Ltd\",\"ACC-0012\",true,\"Glass\",\"Exporting\",20,null,null,null,\"2026-05-10\",\"2026-05-10\",2026]\n{\"count\":2}\n"
   }
 }
