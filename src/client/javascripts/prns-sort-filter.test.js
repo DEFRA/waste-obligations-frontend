@@ -275,4 +275,47 @@ describe('prns-sort-filter', () => {
 
     expect(select.disabled).toBe(true)
   })
+
+  function clickInForm({ onClearAll = true, ...modifiers } = {}) {
+    let clickHandler
+    const form = {
+      addEventListener: vi.fn((event, handler) => {
+        if (event === 'click') clickHandler = handler
+      }),
+      querySelectorAll: vi.fn(() => [])
+    }
+    stubGlobals(form)
+    initPrnsSortFilter()
+
+    clickHandler({
+      button: 0,
+      target: {
+        closest: (selector) =>
+          onClearAll && selector === '#clearSortFilter' ? {} : null
+      },
+      ...modifiers
+    })
+  }
+
+  test('remembers the sort select when clear all is activated', () => {
+    clickInForm()
+
+    expect(sessionStorage.setItem).toHaveBeenCalledWith(
+      'prnsSortFilterFocusId',
+      'sort'
+    )
+  })
+
+  test.each([
+    ['a click elsewhere in the form', { onClearAll: false }],
+    ['a click with a button other than the main one', { button: 1 }],
+    ['opening clear all in a new tab with Command', { metaKey: true }],
+    ['opening clear all in a new tab with Control', { ctrlKey: true }],
+    ['opening clear all in a new window with Shift', { shiftKey: true }],
+    ['downloading the clear all link with Alt', { altKey: true }]
+  ])('remembers nothing for %s', (_case, click) => {
+    clickInForm(click)
+
+    expect(sessionStorage.setItem).not.toHaveBeenCalled()
+  })
 })

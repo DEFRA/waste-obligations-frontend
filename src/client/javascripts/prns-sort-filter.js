@@ -58,6 +58,20 @@ function reenableSelectsOnBfcacheRestore(form) {
   })
 }
 
+// "Clear all" is a link, so it also reloads the page. Send the user back to the
+// first control in the form. A modified click opens the list elsewhere and
+// leaves this page as it is, so there is nothing to remember.
+function rememberFocusOnClearAll(form) {
+  form.addEventListener('click', (event) => {
+    const { target, button, altKey, ctrlKey, metaKey, shiftKey } = event
+    const isModified = altKey || ctrlKey || metaKey || shiftKey
+
+    if (button === 0 && !isModified && target.closest('#clearSortFilter')) {
+      rememberFocus({ id: 'sort' })
+    }
+  })
+}
+
 export function initPrnsSortFilter() {
   const form = document.querySelector('[data-prns-sort-filter]')
 
@@ -67,6 +81,7 @@ export function initPrnsSortFilter() {
 
   restoreFocus(form)
   reenableSelectsOnBfcacheRestore(form)
+  rememberFocusOnClearAll(form)
 
   form.addEventListener('formdata', ({ formData }) => {
     form.querySelectorAll('select').forEach(({ name, value, disabled }) => {
