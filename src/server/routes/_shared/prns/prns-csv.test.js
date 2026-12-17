@@ -1,6 +1,13 @@
 import { describe, expect, test } from 'vitest'
 
-import { OBLIGATIONS_COLUMNS, buildPrnsCsv, csvCell } from './prns-csv.js'
+import { OBLIGATIONS_COLUMNS, csvHeader, csvRow, csvCell } from './prns-csv.js'
+
+function buildPrnsCsv(prns, locale, columns) {
+  return prns.length
+    ? csvHeader(locale, columns) +
+        prns.map((prn) => csvRow(prn, locale, columns)).join('')
+    : ''
+}
 
 function buildPrn(overrides = {}) {
   return {

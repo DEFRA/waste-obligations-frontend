@@ -9,6 +9,7 @@ import {
   updatePrnStatusRequestSchema,
   updatePrnStatusesRequestSchema
 } from '#/server/services/schemas/waste-obligations.schemas.js'
+import { readPrnExport } from './prn-export.js'
 import { BaseApiService } from './base/base-api.service.js'
 
 function setIfTruthy(params, key, value) {
@@ -29,6 +30,7 @@ function organisationPrnsQuery({
   material,
   sort,
   acceptableIntoYear,
+  obligationYear,
   page,
   pageSize
 } = {}) {
@@ -39,6 +41,7 @@ function organisationPrnsQuery({
   setIfTruthy(params, 'material', material)
   setIfTruthy(params, 'sort', sort)
   setIfDefined(params, 'acceptableIntoYear', acceptableIntoYear)
+  setIfDefined(params, 'obligationYear', obligationYear)
   setIfDefined(params, 'page', page)
   setIfDefined(params, 'pageSize', pageSize)
 
@@ -132,6 +135,25 @@ export class WasteObligationsApiService extends BaseApiService {
     })
   }
 
+  async *exportOrganisationPrns(
+    organisationId,
+    obligationYear,
+    fields,
+    signal
+  ) {
+    const params = new URLSearchParams({
+      obligationYear,
+      fields: fields.join(','),
+      sort: 'issuedAt[desc],number[asc]'
+    })
+    const body = await this.getStream(
+      `/organisations/${organisationId}/prns/export?${params}`,
+      'application/x-ndjson',
+      signal
+    )
+    yield* readPrnExport(body, fields, obligationYear)
+  }
+
   async getOrganisationPrns(organisationId, options = {}) {
     const {
       search,
@@ -139,6 +161,7 @@ export class WasteObligationsApiService extends BaseApiService {
       material,
       sort,
       acceptableIntoYear,
+      obligationYear,
       page,
       pageSize
     } = options
@@ -150,6 +173,7 @@ export class WasteObligationsApiService extends BaseApiService {
       material ?? '',
       sort ?? '',
       String(acceptableIntoYear ?? ''),
+      String(obligationYear ?? ''),
       String(page ?? ''),
       String(pageSize ?? '')
     )
