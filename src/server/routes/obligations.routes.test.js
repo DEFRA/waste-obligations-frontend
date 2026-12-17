@@ -1217,6 +1217,22 @@ describe('obligations routes', () => {
       expect(result).not.toContain('You cannot view')
     })
 
+    test('tells a compliance scheme about its statement in Welsh', async () => {
+      const { result, statusCode } = await injectAuthed(
+        server,
+        { method: 'GET', url: `${csoUrl}?lang=cy` },
+        authHeaders
+      )
+
+      expect(statusCode).toBe(statusCodes.ok)
+      expect(result).toContain('Eich rhwymedigaethau ailgylchu ar gyfer 2025')
+      expect(result).toContain(
+        'Allwch chi ddim gweld eich datganiad cydymffurfio ar gyfer 2025 am na chafodd ei chyflwyno yn y gwasanaeth Rhoi gwybod am ddata pecynwaith.'
+      )
+      expect(result).not.toContain('tystysgrif cydymffurfio')
+      expect(result).not.toContain('You cannot view')
+    })
+
     test.each([
       ['GB-SCT', 'producer.responsibility@sepa.org.uk'],
       ['GB-WLS', 'packaging@naturalresourceswales.gov.uk'],
