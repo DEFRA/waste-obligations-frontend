@@ -1,4 +1,3 @@
-import { ApiError } from '#/server/services/base/api-error.js'
 import { vi } from 'vitest'
 
 import { config } from '#/config/config.js'
@@ -1954,6 +1953,27 @@ describe('obligations routes', () => {
           expect(statusCode).toBe(expected)
           expect(result).not.toContain('recycling obligations because')
         }
+      }
+    )
+
+    test.each([producerUrl, csoUrl])(
+      'waits for declarations before looking up the regulator on %s',
+      async (url) => {
+        const pending = Promise.withResolvers()
+        getComplianceDeclarationsMock.mockImplementationOnce(
+          () => pending.promise
+        )
+        const response = get(url)
+        try {
+          await vi.waitFor(() =>
+            expect(getComplianceDeclarationsMock).toHaveBeenCalledOnce()
+          )
+          expect(getOrganisationMock).not.toHaveBeenCalled()
+        } finally {
+          pending.resolve({ complianceDeclarations: [] })
+        }
+        expect((await response).statusCode).toBe(statusCodes.ok)
+        expect(getOrganisationMock).toHaveBeenCalledOnce()
       }
     )
 

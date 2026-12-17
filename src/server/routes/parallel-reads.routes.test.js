@@ -1,3 +1,4 @@
+import { organisationForMissingDeclaration } from '#/server/routes/_shared/obligations/_middlewares/organisation-for-missing-declaration.js'
 import { config } from '#/config/config.js'
 import {
   startAuthenticatedTestServer,
@@ -32,6 +33,20 @@ function checkPrerequisites(pre) {
   let reads
   for (const entry of pre) {
     const group = Array.isArray(entry) ? entry : [entry]
+    // The previous-year page only needs the regulator lookup when no
+    // submitted declaration or scheme nation already answers the question.
+    if (
+      group.some(
+        (item) => item.method === organisationForMissingDeclaration.method
+      )
+    ) {
+      if (group.length !== 1 || !reads?.includes('declarations')) {
+        throw new Error(
+          'Run the conditional organisation lookup after declarations'
+        )
+      }
+      continue
+    }
     const names = group.map((item) => item.assign ?? (item.method ?? item).name)
     if (names.every((name) => independentReads.has(name))) {
       if (reads) {
@@ -87,6 +102,15 @@ test.each([
   [
     [[{ assign: 'approvedUser' }, { assign: 'organisation' }]],
     /Run approvedUser before/
+  ],
+  [[organisationForMissingDeclaration], /after declarations/],
+  [
+    [[{ assign: 'declarations' }, organisationForMissingDeclaration]],
+    /after declarations/
+  ],
+  [
+    [{ assign: 'declarations' }, { assign: 'organisation' }],
+    /Group independent reads/
   ],
   [[{ assign: 'newRead' }], /Classify prerequisite newRead/]
 ])('rejects an unsafe or unclassified prerequisite list %j', (pre, message) => {
