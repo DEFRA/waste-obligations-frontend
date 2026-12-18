@@ -1,5 +1,10 @@
 const FOCUS_STORAGE_KEY = 'prnsSortFilterFocusId'
 
+// How long to wait after the page has loaded before restoring focus. A screen
+// reader begins reading the new page a moment after it loads, and a focus move
+// made before then is followed by it reading from the top.
+const FOCUS_DELAY_MS = 500
+
 // Changing a select auto-submits the form as a full-page GET, which drops
 // focus to the top of the reloaded document. Remember which control the user
 // was on before the reload and refocus it once the new page has loaded, so a
@@ -10,6 +15,20 @@ function rememberFocus(control) {
   } catch {
     // Storage may be unavailable (e.g. private browsing) - focus just won't
     // be restored on the next page.
+  }
+}
+
+// A screen reader starts reading a page from the top once the page has
+// finished loading, which overrides a focus move made while it was still
+// loading. Wait for the load event and then a short delay, so the focus move is
+// the last thing to happen and the screen reader announces the focused control.
+function focusAfterLoad(target) {
+  const focus = () => setTimeout(() => target.focus(), FOCUS_DELAY_MS)
+
+  if (document.readyState === 'complete') {
+    focus()
+  } else {
+    globalThis.addEventListener('load', focus, { once: true })
   }
 }
 
@@ -29,7 +48,9 @@ function restoreFocus(form) {
   const target = Array.from(form.querySelectorAll('select, a')).find(
     (control) => control.id === id
   )
-  target?.focus()
+  if (target) {
+    focusAfterLoad(target)
+  }
 }
 
 // Disabling the other select stops a user acting on it while the reload it

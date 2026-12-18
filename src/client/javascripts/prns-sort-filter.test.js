@@ -175,13 +175,19 @@ describe('prns-sort-filter', () => {
       addEventListener: vi.fn(),
       querySelectorAll: vi.fn(() => [sortSelect, materialSelect])
     }
-    globalThis.document = { querySelector: vi.fn(() => form) }
+    globalThis.document = {
+      readyState: 'complete',
+      querySelector: vi.fn(() => form)
+    }
     globalThis.sessionStorage = buildSessionStorage({
       prnsSortFilterFocusId: 'filter'
     })
     globalThis.addEventListener = vi.fn()
+    vi.useFakeTimers()
 
     initPrnsSortFilter()
+    vi.runAllTimers()
+    vi.useRealTimers()
 
     expect(materialSelect.focus).toHaveBeenCalledTimes(1)
     expect(sortSelect.focus).not.toHaveBeenCalled()
@@ -199,16 +205,55 @@ describe('prns-sort-filter', () => {
         selector === 'select' ? [sortSelect] : [sortSelect, clearAll]
       )
     }
-    globalThis.document = { querySelector: vi.fn(() => form) }
+    globalThis.document = {
+      readyState: 'complete',
+      querySelector: vi.fn(() => form)
+    }
     globalThis.sessionStorage = buildSessionStorage({
       prnsSortFilterFocusId: 'clearSortFilter'
     })
     globalThis.addEventListener = vi.fn()
+    vi.useFakeTimers()
 
     initPrnsSortFilter()
+    vi.runAllTimers()
+    vi.useRealTimers()
 
     expect(clearAll.focus).toHaveBeenCalledTimes(1)
     expect(sortSelect.focus).not.toHaveBeenCalled()
+  })
+
+  test('waits for the page to finish loading before restoring focus', () => {
+    const sortSelect = { id: 'sort', addEventListener: vi.fn(), focus: vi.fn() }
+    const form = {
+      addEventListener: vi.fn(),
+      querySelectorAll: vi.fn(() => [sortSelect])
+    }
+    const listeners = {}
+    globalThis.document = {
+      readyState: 'loading',
+      querySelector: vi.fn(() => form)
+    }
+    globalThis.sessionStorage = buildSessionStorage({
+      prnsSortFilterFocusId: 'sort'
+    })
+    globalThis.addEventListener = vi.fn((event, handler) => {
+      listeners[event] = handler
+    })
+    vi.useFakeTimers()
+
+    initPrnsSortFilter()
+    vi.runAllTimers()
+
+    expect(sortSelect.focus).not.toHaveBeenCalled()
+
+    listeners.load()
+    expect(sortSelect.focus).not.toHaveBeenCalled()
+
+    vi.runAllTimers()
+    vi.useRealTimers()
+
+    expect(sortSelect.focus).toHaveBeenCalledTimes(1)
   })
 
   test('does not focus anything when no select was remembered', () => {
