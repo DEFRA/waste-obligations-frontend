@@ -175,19 +175,168 @@ describe('prns-sort-filter', () => {
       addEventListener: vi.fn(),
       querySelectorAll: vi.fn(() => [sortSelect, materialSelect])
     }
-    globalThis.document = { querySelector: vi.fn(() => form) }
+    globalThis.document = {
+      readyState: 'complete',
+      querySelector: vi.fn(() => form)
+    }
     globalThis.sessionStorage = buildSessionStorage({
       prnsSortFilterFocusId: 'filter'
     })
     globalThis.addEventListener = vi.fn()
+    vi.useFakeTimers()
 
     initPrnsSortFilter()
+    vi.runAllTimers()
+    vi.useRealTimers()
 
     expect(materialSelect.focus).toHaveBeenCalledTimes(1)
     expect(sortSelect.focus).not.toHaveBeenCalled()
     expect(sessionStorage.removeItem).toHaveBeenCalledWith(
       'prnsSortFilterFocusId'
     )
+  })
+
+  test('restores focus to the clear all link after it reloaded the page', () => {
+    const sortSelect = { id: 'sort', addEventListener: vi.fn(), focus: vi.fn() }
+    const clearAll = { id: 'clearSortFilter', focus: vi.fn() }
+    const form = {
+      addEventListener: vi.fn(),
+      querySelectorAll: vi.fn((selector) =>
+        selector === 'select' ? [sortSelect] : [sortSelect, clearAll]
+      )
+    }
+    globalThis.document = {
+      readyState: 'complete',
+      querySelector: vi.fn(() => form)
+    }
+    globalThis.sessionStorage = buildSessionStorage({
+      prnsSortFilterFocusId: 'clearSortFilter'
+    })
+    globalThis.addEventListener = vi.fn()
+    vi.useFakeTimers()
+
+    initPrnsSortFilter()
+    vi.runAllTimers()
+    vi.useRealTimers()
+
+    expect(clearAll.focus).toHaveBeenCalledTimes(1)
+    expect(sortSelect.focus).not.toHaveBeenCalled()
+  })
+
+  test('waits for the page to finish loading before restoring focus', () => {
+    const sortSelect = { id: 'sort', addEventListener: vi.fn(), focus: vi.fn() }
+    const form = {
+      addEventListener: vi.fn(),
+      querySelectorAll: vi.fn(() => [sortSelect])
+    }
+    const listeners = {}
+    globalThis.document = {
+      readyState: 'loading',
+      querySelector: vi.fn(() => form)
+    }
+    globalThis.sessionStorage = buildSessionStorage({
+      prnsSortFilterFocusId: 'sort'
+    })
+    globalThis.addEventListener = vi.fn((event, handler) => {
+      listeners[event] = handler
+    })
+    vi.useFakeTimers()
+
+    initPrnsSortFilter()
+    vi.runAllTimers()
+
+    expect(sortSelect.focus).not.toHaveBeenCalled()
+
+    listeners.load()
+    expect(sortSelect.focus).not.toHaveBeenCalled()
+
+    vi.runAllTimers()
+    vi.useRealTimers()
+
+    expect(sortSelect.focus).toHaveBeenCalledTimes(1)
+  })
+
+  test('leaves focus where the user has moved it while waiting to restore it', () => {
+    const sortSelect = { id: 'sort', addEventListener: vi.fn(), focus: vi.fn() }
+    const body = {}
+    const form = {
+      addEventListener: vi.fn(),
+      querySelectorAll: vi.fn(() => [sortSelect])
+    }
+    globalThis.document = {
+      readyState: 'complete',
+      body,
+      activeElement: body,
+      querySelector: vi.fn(() => form)
+    }
+    globalThis.sessionStorage = buildSessionStorage({
+      prnsSortFilterFocusId: 'sort'
+    })
+    globalThis.addEventListener = vi.fn()
+    vi.useFakeTimers()
+
+    initPrnsSortFilter()
+    globalThis.document.activeElement = { id: 'somewhere-else' }
+    vi.runAllTimers()
+    vi.useRealTimers()
+
+    expect(sortSelect.focus).not.toHaveBeenCalled()
+  })
+
+  test('restores focus only once the half second delay has passed', () => {
+    const sortSelect = { id: 'sort', addEventListener: vi.fn(), focus: vi.fn() }
+    const body = {}
+    const form = {
+      addEventListener: vi.fn(),
+      querySelectorAll: vi.fn(() => [sortSelect])
+    }
+    globalThis.document = {
+      readyState: 'complete',
+      body,
+      activeElement: body,
+      querySelector: vi.fn(() => form)
+    }
+    globalThis.sessionStorage = buildSessionStorage({
+      prnsSortFilterFocusId: 'sort'
+    })
+    globalThis.addEventListener = vi.fn()
+    vi.useFakeTimers()
+
+    initPrnsSortFilter()
+    vi.advanceTimersByTime(499)
+
+    expect(sortSelect.focus).not.toHaveBeenCalled()
+
+    vi.advanceTimersByTime(1)
+    vi.useRealTimers()
+
+    expect(sortSelect.focus).toHaveBeenCalledTimes(1)
+  })
+
+  test('restores focus when the browser reports no focused element', () => {
+    const sortSelect = { id: 'sort', addEventListener: vi.fn(), focus: vi.fn() }
+    const body = {}
+    const form = {
+      addEventListener: vi.fn(),
+      querySelectorAll: vi.fn(() => [sortSelect])
+    }
+    globalThis.document = {
+      readyState: 'complete',
+      body,
+      activeElement: null,
+      querySelector: vi.fn(() => form)
+    }
+    globalThis.sessionStorage = buildSessionStorage({
+      prnsSortFilterFocusId: 'sort'
+    })
+    globalThis.addEventListener = vi.fn()
+    vi.useFakeTimers()
+
+    initPrnsSortFilter()
+    vi.advanceTimersByTime(500)
+    vi.useRealTimers()
+
+    expect(sortSelect.focus).toHaveBeenCalledTimes(1)
   })
 
   test('does not focus anything when no select was remembered', () => {
@@ -274,5 +423,50 @@ describe('prns-sort-filter', () => {
     pageshowHandler({ persisted: false })
 
     expect(select.disabled).toBe(true)
+  })
+
+  function clickInForm({ onClearAll = true, ...modifiers } = {}) {
+    let clickHandler
+    const form = {
+      addEventListener: vi.fn((event, handler) => {
+        if (event === 'click') clickHandler = handler
+      }),
+      querySelectorAll: vi.fn(() => [])
+    }
+    stubGlobals(form)
+    initPrnsSortFilter()
+
+    clickHandler({
+      button: 0,
+      target: {
+        closest: (selector) =>
+          onClearAll && selector === '#clearSortFilter'
+            ? { id: 'clearSortFilter' }
+            : null
+      },
+      ...modifiers
+    })
+  }
+
+  test('remembers the clear all link when it is activated', () => {
+    clickInForm()
+
+    expect(sessionStorage.setItem).toHaveBeenCalledWith(
+      'prnsSortFilterFocusId',
+      'clearSortFilter'
+    )
+  })
+
+  test.each([
+    ['a click elsewhere in the form', { onClearAll: false }],
+    ['a click with a button other than the main one', { button: 1 }],
+    ['opening clear all in a new tab with Command', { metaKey: true }],
+    ['opening clear all in a new tab with Control', { ctrlKey: true }],
+    ['opening clear all in a new window with Shift', { shiftKey: true }],
+    ['downloading the clear all link with Alt', { altKey: true }]
+  ])('remembers nothing for %s', (_case, click) => {
+    clickInForm(click)
+
+    expect(sessionStorage.setItem).not.toHaveBeenCalled()
   })
 })
