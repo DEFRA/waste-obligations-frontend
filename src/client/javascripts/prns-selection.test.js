@@ -64,7 +64,11 @@ describe('prns-selection', () => {
   afterEach(() => {
     vi.restoreAllMocks()
     for (const name of STUBBED_GLOBALS) {
-      globalThis[name] = originals[name]
+      if (originals[name] === undefined) {
+        delete globalThis[name]
+      } else {
+        globalThis[name] = originals[name]
+      }
     }
   })
 
@@ -267,6 +271,52 @@ describe('prns-selection', () => {
       leavePage()
 
       expect(fetchMock).toHaveBeenCalledTimes(1)
+    })
+
+    test('keeps queueing later ticks behind the save in flight when the page is kept', async () => {
+      const form = buildForm(() => [['selectedPrnIds', 'prn-1']])
+      const { fetchMock, finishFirst } = slowFirstSave(form)
+
+      initPrnsSelection()
+      form.change({ name: 'selectedPrnIds' })
+      form.change({ name: 'selectedPrnIds' })
+      leavePage()
+      await flush()
+
+      // The page is kept (eg navigation was cancelled) and the user ticks again
+      // while the first save is still in flight.
+      form.change({ name: 'selectedPrnIds' })
+
+      expect(fetchMock).toHaveBeenCalledTimes(2)
+
+      finishFirst()
+      await flush()
+
+      expect(fetchMock).toHaveBeenCalledTimes(3)
+    })
+
+    test('sends nothing more when the first save fails after the page-leave save', async () => {
+      const form = buildForm(() => [['selectedPrnIds', 'prn-1']])
+      let failFirst
+      const fetchMock = vi
+        .fn()
+        .mockImplementationOnce(
+          () =>
+            new Promise((resolve, reject) => {
+              failFirst = reject
+            })
+        )
+        .mockImplementation(() => Promise.resolve({}))
+      stubGlobals(form, fetchMock)
+
+      initPrnsSelection()
+      form.change({ name: 'selectedPrnIds' })
+      form.change({ name: 'selectedPrnIds' })
+      leavePage()
+      failFirst(new Error('offline'))
+      await flush()
+
+      expect(fetchMock).toHaveBeenCalledTimes(2)
     })
   })
 })
