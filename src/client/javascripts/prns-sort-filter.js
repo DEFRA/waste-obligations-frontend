@@ -22,8 +22,17 @@ function rememberFocus(control) {
 // finished loading, which overrides a focus move made while it was still
 // loading. Wait for the load event and then a short delay, so the focus move is
 // the last thing to happen and the screen reader announces the focused control.
+// A user who has already moved focus in that time keeps it where they put it.
 function focusAfterLoad(target) {
-  const focus = () => setTimeout(() => target.focus(), FOCUS_DELAY_MS)
+  const focus = () =>
+    setTimeout(() => {
+      // Leave focus alone if the user has already moved it during the delay.
+      const { activeElement } = document
+
+      if (!activeElement || activeElement === document.body) {
+        target.focus()
+      }
+    }, FOCUS_DELAY_MS)
 
   if (document.readyState === 'complete') {
     focus()

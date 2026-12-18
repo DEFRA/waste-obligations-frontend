@@ -256,6 +256,89 @@ describe('prns-sort-filter', () => {
     expect(sortSelect.focus).toHaveBeenCalledTimes(1)
   })
 
+  test('leaves focus where the user has moved it while waiting to restore it', () => {
+    const sortSelect = { id: 'sort', addEventListener: vi.fn(), focus: vi.fn() }
+    const body = {}
+    const form = {
+      addEventListener: vi.fn(),
+      querySelectorAll: vi.fn(() => [sortSelect])
+    }
+    globalThis.document = {
+      readyState: 'complete',
+      body,
+      activeElement: body,
+      querySelector: vi.fn(() => form)
+    }
+    globalThis.sessionStorage = buildSessionStorage({
+      prnsSortFilterFocusId: 'sort'
+    })
+    globalThis.addEventListener = vi.fn()
+    vi.useFakeTimers()
+
+    initPrnsSortFilter()
+    globalThis.document.activeElement = { id: 'somewhere-else' }
+    vi.runAllTimers()
+    vi.useRealTimers()
+
+    expect(sortSelect.focus).not.toHaveBeenCalled()
+  })
+
+  test('restores focus only once the half second delay has passed', () => {
+    const sortSelect = { id: 'sort', addEventListener: vi.fn(), focus: vi.fn() }
+    const body = {}
+    const form = {
+      addEventListener: vi.fn(),
+      querySelectorAll: vi.fn(() => [sortSelect])
+    }
+    globalThis.document = {
+      readyState: 'complete',
+      body,
+      activeElement: body,
+      querySelector: vi.fn(() => form)
+    }
+    globalThis.sessionStorage = buildSessionStorage({
+      prnsSortFilterFocusId: 'sort'
+    })
+    globalThis.addEventListener = vi.fn()
+    vi.useFakeTimers()
+
+    initPrnsSortFilter()
+    vi.advanceTimersByTime(499)
+
+    expect(sortSelect.focus).not.toHaveBeenCalled()
+
+    vi.advanceTimersByTime(1)
+    vi.useRealTimers()
+
+    expect(sortSelect.focus).toHaveBeenCalledTimes(1)
+  })
+
+  test('restores focus when the browser reports no focused element', () => {
+    const sortSelect = { id: 'sort', addEventListener: vi.fn(), focus: vi.fn() }
+    const body = {}
+    const form = {
+      addEventListener: vi.fn(),
+      querySelectorAll: vi.fn(() => [sortSelect])
+    }
+    globalThis.document = {
+      readyState: 'complete',
+      body,
+      activeElement: null,
+      querySelector: vi.fn(() => form)
+    }
+    globalThis.sessionStorage = buildSessionStorage({
+      prnsSortFilterFocusId: 'sort'
+    })
+    globalThis.addEventListener = vi.fn()
+    vi.useFakeTimers()
+
+    initPrnsSortFilter()
+    vi.advanceTimersByTime(500)
+    vi.useRealTimers()
+
+    expect(sortSelect.focus).toHaveBeenCalledTimes(1)
+  })
+
   test('does not focus anything when no select was remembered', () => {
     const select = { id: 'sort', addEventListener: vi.fn(), focus: vi.fn() }
     const form = {
