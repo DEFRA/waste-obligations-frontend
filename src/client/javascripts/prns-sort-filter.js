@@ -4,9 +4,9 @@ const FOCUS_STORAGE_KEY = 'prnsSortFilterFocusId'
 // focus to the top of the reloaded document. Remember which control the user
 // was on before the reload and refocus it once the new page has loaded, so a
 // keyboard or screen reader user doesn't lose their place.
-function rememberFocus(select) {
+function rememberFocus(control) {
   try {
-    sessionStorage.setItem(FOCUS_STORAGE_KEY, select.id)
+    sessionStorage.setItem(FOCUS_STORAGE_KEY, control.id)
   } catch {
     // Storage may be unavailable (e.g. private browsing) - focus just won't
     // be restored on the next page.
@@ -26,8 +26,8 @@ function restoreFocus(form) {
     return
   }
 
-  const target = Array.from(form.querySelectorAll('select')).find(
-    (select) => select.id === id
+  const target = Array.from(form.querySelectorAll('select, a')).find(
+    (control) => control.id === id
   )
   target?.focus()
 }
@@ -58,16 +58,18 @@ function reenableSelectsOnBfcacheRestore(form) {
   })
 }
 
-// "Clear all" is a link, so it also reloads the page. Send the user back to the
-// first control in the form. A modified click opens the list elsewhere and
+// "Clear all" is a link, so it also reloads the page. Remember the link so the
+// user stays on it after the reload. A modified click opens the list elsewhere and
 // leaves this page as it is, so there is nothing to remember.
 function rememberFocusOnClearAll(form) {
   form.addEventListener('click', (event) => {
     const { target, button, altKey, ctrlKey, metaKey, shiftKey } = event
     const isModified = altKey || ctrlKey || metaKey || shiftKey
 
-    if (button === 0 && !isModified && target.closest('#clearSortFilter')) {
-      rememberFocus({ id: 'sort' })
+    const clearAll = target.closest('#clearSortFilter')
+
+    if (button === 0 && !isModified && clearAll) {
+      rememberFocus(clearAll)
     }
   })
 }

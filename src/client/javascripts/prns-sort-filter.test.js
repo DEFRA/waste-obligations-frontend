@@ -190,6 +190,27 @@ describe('prns-sort-filter', () => {
     )
   })
 
+  test('restores focus to the clear all link after it reloaded the page', () => {
+    const sortSelect = { id: 'sort', addEventListener: vi.fn(), focus: vi.fn() }
+    const clearAll = { id: 'clearSortFilter', focus: vi.fn() }
+    const form = {
+      addEventListener: vi.fn(),
+      querySelectorAll: vi.fn((selector) =>
+        selector === 'select' ? [sortSelect] : [sortSelect, clearAll]
+      )
+    }
+    globalThis.document = { querySelector: vi.fn(() => form) }
+    globalThis.sessionStorage = buildSessionStorage({
+      prnsSortFilterFocusId: 'clearSortFilter'
+    })
+    globalThis.addEventListener = vi.fn()
+
+    initPrnsSortFilter()
+
+    expect(clearAll.focus).toHaveBeenCalledTimes(1)
+    expect(sortSelect.focus).not.toHaveBeenCalled()
+  })
+
   test('does not focus anything when no select was remembered', () => {
     const select = { id: 'sort', addEventListener: vi.fn(), focus: vi.fn() }
     const form = {
@@ -291,18 +312,20 @@ describe('prns-sort-filter', () => {
       button: 0,
       target: {
         closest: (selector) =>
-          onClearAll && selector === '#clearSortFilter' ? {} : null
+          onClearAll && selector === '#clearSortFilter'
+            ? { id: 'clearSortFilter' }
+            : null
       },
       ...modifiers
     })
   }
 
-  test('remembers the sort select when clear all is activated', () => {
+  test('remembers the clear all link when it is activated', () => {
     clickInForm()
 
     expect(sessionStorage.setItem).toHaveBeenCalledWith(
       'prnsSortFilterFocusId',
-      'sort'
+      'clearSortFilter'
     )
   })
 

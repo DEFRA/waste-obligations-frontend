@@ -366,7 +366,7 @@ test.describe('Producer PRNs list', () => {
     await expect(materialSelect).toBeFocused()
   })
 
-  test('moves focus to the sort select after clear all reloads the page', async ({
+  test('keeps focus on clear all after it reloads the page', async ({
     page
   }) => {
     const year = INTEGRATION_OBLIGATION_YEAR
@@ -379,7 +379,7 @@ test.describe('Producer PRNs list', () => {
       page.getByRole('link', { name: 'Clear all' }).press('Enter')
     ])
 
-    await expect(page.getByLabel('Sort by')).toBeFocused()
+    await expect(page.getByRole('link', { name: 'Clear all' })).toBeFocused()
   })
 
   // STARTUP_UTC_TIMESTAMP_OVERRIDE starts the server's UI clock at 15 Dec 2026, inside
