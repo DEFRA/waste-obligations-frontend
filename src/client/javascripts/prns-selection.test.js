@@ -29,7 +29,18 @@ class StubFormData {
   }
 }
 
+// The page's own listeners (eg pagehide), so a test can fire them.
+let pageHandlers = {}
+
+function leavePage() {
+  pageHandlers.pagehide?.()
+}
+
 function stubGlobals(form, fetchImpl = vi.fn(() => Promise.resolve({}))) {
+  pageHandlers = {}
+  globalThis.addEventListener = vi.fn((event, handler) => {
+    pageHandlers[event] = handler
+  })
   globalThis.document = { querySelector: vi.fn(() => form) }
   globalThis.FormData = StubFormData
   globalThis.fetch = fetchImpl
@@ -44,7 +55,7 @@ function sentBody(fetchMock, call = 0) {
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
 
 // The globals each test stubs, put back afterwards so no other test sees them.
-const STUBBED_GLOBALS = ['document', 'FormData', 'fetch']
+const STUBBED_GLOBALS = ['document', 'FormData', 'fetch', 'addEventListener']
 const originals = Object.fromEntries(
   STUBBED_GLOBALS.map((name) => [name, globalThis[name]])
 )
@@ -172,5 +183,90 @@ describe('prns-selection', () => {
     await flush()
 
     expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+
+  describe('when the user leaves the page', () => {
+    function slowFirstSave(form) {
+      let finishFirst
+      const fetchMock = vi
+        .fn()
+        .mockImplementationOnce(
+          () =>
+            new Promise((resolve) => {
+              finishFirst = resolve
+            })
+        )
+        .mockImplementation(() => Promise.resolve({}))
+      stubGlobals(form, fetchMock)
+
+      return { fetchMock, finishFirst: () => finishFirst({}) }
+    }
+
+    test('sends a tick made while a save was in flight, kept alive past the page', async () => {
+      let ticked = [['selectedPrnIds', 'prn-1']]
+      const form = buildForm(() => ticked)
+      const { fetchMock } = slowFirstSave(form)
+
+      initPrnsSelection()
+      form.change({ name: 'selectedPrnIds' })
+      ticked = [
+        ['selectedPrnIds', 'prn-1'],
+        ['selectedPrnIds', 'prn-2']
+      ]
+      form.change({ name: 'selectedPrnIds' })
+
+      expect(fetchMock).toHaveBeenCalledTimes(1)
+
+      leavePage()
+
+      expect(fetchMock).toHaveBeenCalledTimes(2)
+      expect(fetchMock.mock.calls[1][1]).toEqual(
+        expect.objectContaining({ method: 'POST', keepalive: true })
+      )
+      expect(sentBody(fetchMock, 1)).toBe(
+        'selectedPrnIds=prn-1&selectedPrnIds=prn-2'
+      )
+    })
+
+    test('does not send that tick a second time when the first save then finishes', async () => {
+      const form = buildForm(() => [['selectedPrnIds', 'prn-1']])
+      const { fetchMock, finishFirst } = slowFirstSave(form)
+
+      initPrnsSelection()
+      form.change({ name: 'selectedPrnIds' })
+      form.change({ name: 'selectedPrnIds' })
+      leavePage()
+      finishFirst()
+      await flush()
+
+      expect(fetchMock).toHaveBeenCalledTimes(2)
+    })
+
+    test('sends nothing when no tick is waiting', async () => {
+      const form = buildForm(() => [['selectedPrnIds', 'prn-1']])
+      const { fetchMock } = slowFirstSave(form)
+
+      initPrnsSelection()
+      leavePage()
+
+      expect(fetchMock).not.toHaveBeenCalled()
+
+      form.change({ name: 'selectedPrnIds' })
+      leavePage()
+
+      expect(fetchMock).toHaveBeenCalledTimes(1)
+    })
+
+    test('sends nothing once the latest tick has been saved', async () => {
+      const form = buildForm(() => [['selectedPrnIds', 'prn-1']])
+      const fetchMock = stubGlobals(form)
+
+      initPrnsSelection()
+      form.change({ name: 'selectedPrnIds' })
+      await flush()
+      leavePage()
+
+      expect(fetchMock).toHaveBeenCalledTimes(1)
+    })
   })
 })

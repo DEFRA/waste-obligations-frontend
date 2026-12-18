@@ -3,8 +3,10 @@
 // back link from a PRN they opened). Each save sends the form as it is - the
 // CSRF token and every ticked box - so a later save always holds the latest
 // state. One save is sent at a time: a change made while one is in flight is
-// sent once it finishes, so saves can't arrive out of order. Without
-// JavaScript the ticks are saved when the form is submitted.
+// sent once it finishes, so saves normally arrive in order. If the user leaves
+// the page first, that waiting change is sent as the page goes, so a tick made
+// just before opening a note is not lost. Without JavaScript the ticks are
+// saved when the form is submitted.
 export function initPrnsSelection() {
   const form = document.querySelector('[data-prns-selection]')
   const url = form?.dataset.selectionUrl
@@ -24,7 +26,10 @@ export function initPrnsSelection() {
 
     sending = true
     changedWhileSending = false
+    post()
+  }
 
+  function post() {
     fetch(url, {
       method: 'POST',
       body: new URLSearchParams(new FormData(form)),
@@ -44,6 +49,15 @@ export function initPrnsSelection() {
         }
       })
   }
+
+  // Leaving the page cancels the wait for the save in flight, so the change
+  // made since is sent now. keepalive lets it finish after the page has gone.
+  globalThis.addEventListener('pagehide', () => {
+    if (changedWhileSending) {
+      changedWhileSending = false
+      post()
+    }
+  })
 
   form.addEventListener('change', (event) => {
     if (event.target?.name === 'selectedPrnIds') {
