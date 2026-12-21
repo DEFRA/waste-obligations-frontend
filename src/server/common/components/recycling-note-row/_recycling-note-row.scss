@@ -10,6 +10,10 @@
   white-space: nowrap;
 }
 
+.app-spoken-digits {
+  speak-as: digits;
+}
+
 .recycling-note-section-break {
   margin: govuk-spacing(2) 0;
 }

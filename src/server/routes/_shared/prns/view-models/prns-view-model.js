@@ -1,3 +1,7 @@
+import {
+  separateDigits,
+  spokenDigits
+} from '#/config/nunjucks/filters/spoken-digits.js'
 import { translate } from '#/server/common/helpers/i18n/translate.js'
 import { now as applicationNow } from '#/server/common/helpers/clock.js'
 import { withForwardedPrefix } from '#/server/common/helpers/proxy/forwarded-prefix.js'
@@ -80,8 +84,7 @@ function buildNumberCellHtml({
   selected,
   locale
 }) {
-  const number = escapeHtml(prn.number)
-  const link = `<a class="govuk-link" href="${viewHref}">${number}</a>`
+  const link = `<a class="govuk-link" href="${viewHref}">${spokenDigits(prn.number)}</a>`
 
   if (!canMultiSelect) {
     return link
@@ -89,7 +92,9 @@ function buildNumberCellHtml({
 
   const checkboxId = `prn-select-${escapeHtml(prn.id)}`
   const hint = escapeHtml(
-    translate(locale, 'prns.list.selectPrnHiddenText', { number: prn.number })
+    translate(locale, 'prns.list.selectPrnHiddenText', {
+      number: separateDigits(String(prn.number))
+    })
   )
 
   return `<div class="govuk-checkboxes govuk-checkboxes--small" data-module="govuk-checkboxes">

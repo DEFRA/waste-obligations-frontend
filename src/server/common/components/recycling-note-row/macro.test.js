@@ -41,6 +41,30 @@ describe('recycling-note-row Component', () => {
     expect($row('.recycling-note-row .status').text().trim()).toBe('Accepted')
   })
 
+  test('reads the value digit by digit when asked to', () => {
+    const $row = renderRecyclingNoteRow({
+      label: 'Accreditation number',
+      value: 'ACC-4567',
+      spokenDigits: true
+    })
+
+    expect(
+      $row('[id="accreditation number"] [aria-hidden="true"]').text()
+    ).toBe('ACC-4567')
+    expect($row('[id="accreditation number"] .app-spoken-digits').text()).toBe(
+      'ACC- 4 5 6 7'
+    )
+  })
+
+  test('leaves the value alone unless asked to read it digit by digit', () => {
+    const $row = renderRecyclingNoteRow({
+      label: 'Status',
+      value: 'Accepted 2026'
+    })
+
+    expect($row('.app-spoken-digits')).toHaveLength(0)
+  })
+
   test('renders a divider after the row', () => {
     const $row = renderRecyclingNoteRow({ label: 'Status', value: 'Accepted' })
 

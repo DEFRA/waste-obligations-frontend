@@ -20,12 +20,12 @@
           {% set tableRows = [] %}
           {% for row in group.rows %}
             {% set numberHtml %}
-              <a class="govuk-link" href="{{ row.href }}">{{ row.number }}</a>
+              <a class="govuk-link" href="{{ row.href }}">{{ row.number | spokenDigits }}</a>
             {% endset %}
             {% set removeHtml %}
               <button type="submit" class="app-link-button govuk-link" name="removePrnId" value="{{ row.id }}" data-testid="remove-from-selection">
                 {{- p.t('removeFromSelection') -}}
-                <span class="govuk-visually-hidden"> {{ row.number }}</span>
+                <span class="govuk-visually-hidden"> {{ row.number | spokenDigits }}</span>
               </button>
             {% endset %}
             {% set tableRows = tableRows.concat([[

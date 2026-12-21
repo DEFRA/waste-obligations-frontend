@@ -119,7 +119,7 @@
                 {% else%}
                   {{ p.t('pernNumber') }}:
                 {%endif%}
-                <strong>{{ prn.number }}</strong>
+                <strong>{{ prn.number | spokenDigits }}</strong>
               </div>
               <div class="govuk-heading-m">
                   {{  p.t('year') }}: <strong>{{ prn.accreditationYear or year }}</strong>
@@ -193,7 +193,8 @@
               }}
               {{ recyclingNoteRow({
                     label: p.t("accreditationNumber"),
-                    value: prn.accreditationNumber
+                    value: prn.accreditationNumber,
+                    spokenDigits: true
                 })
               }}
               </div>

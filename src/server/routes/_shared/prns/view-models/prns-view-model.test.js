@@ -90,7 +90,7 @@ describe('buildPrnsViewModel', () => {
     expect(model.rows.map((row) => row.canMultiSelect)).toEqual([false, false])
     expect(model.rows[1].number.html).not.toContain('type="checkbox"')
     expect(model.rows[1].number.html).toBe(
-      `<a class="govuk-link" href="/producer/${pathId}/prns/prn-2?year=2026">PRN456</a>`
+      `<a class="govuk-link" href="/producer/${pathId}/prns/prn-2?year=2026"><span aria-hidden="true">PRN456</span><span class="govuk-visually-hidden app-spoken-digits">PRN 4 5 6</span></a>`
     )
   })
 
@@ -139,7 +139,7 @@ describe('buildPrnsViewModel', () => {
     expect(model.showAcceptSelectedButton).toBe(false)
     expect(model.rows[0].number.html).not.toContain('type="checkbox"')
     expect(model.rows[0].number.html).toContain(
-      `<a class="govuk-link" href="/producer/${pathId}/prns/prn-1?year=2026">PRN123</a>`
+      `<a class="govuk-link" href="/producer/${pathId}/prns/prn-1?year=2026"><span aria-hidden="true">PRN123</span><span class="govuk-visually-hidden app-spoken-digits">PRN 1 2 3</span></a>`
     )
     expect(model.rows[0].decemberWaste).toEqual({ text: 'Yes' })
   })

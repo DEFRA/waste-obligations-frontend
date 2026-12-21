@@ -3522,7 +3522,11 @@ describe('prn routes', () => {
 
     const insetLines = ($) =>
       $('.app-inset-text > .govuk-heading-m')
-        .map((_, line) => textOf($(line)))
+        .map((_, line) => {
+          const visible = $(line).clone()
+          visible.find('.app-spoken-digits').remove()
+          return textOf(visible)
+        })
         .get()
 
     const buttonTexts = ($) =>
@@ -3545,6 +3549,27 @@ describe('prn routes', () => {
         'Year of issue: 2026',
         'Accepted towards 2026 recycling obligations'
       ])
+    })
+
+    test('announces the PRN and accreditation numbers digit by digit', async () => {
+      const { $, statusCode } = await getAcceptedPrn(
+        { number: 'PRN123', accreditationNumber: 'ACC-4567' },
+        '?year=2026'
+      )
+
+      expect(statusCode).toBe(statusCodes.ok)
+      expect(
+        $('.app-inset-text strong .app-spoken-digits').first().text()
+      ).toBe('PRN 1 2 3')
+      expect($('.app-inset-text strong [aria-hidden="true"]').text()).toBe(
+        'PRN123'
+      )
+      expect($('#accreditation\\ number .app-spoken-digits').text()).toBe(
+        'ACC- 4 5 6 7'
+      )
+      expect($('#accreditation\\ number [aria-hidden="true"]').text()).toBe(
+        'ACC-4567'
+      )
     })
 
     test('uses PERN wording in the banner and inset for a PERN', async () => {
