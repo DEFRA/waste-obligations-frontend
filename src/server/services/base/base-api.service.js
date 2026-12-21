@@ -1,5 +1,8 @@
 import Joi from 'joi'
-import { parallelReadSignal } from '#/server/common/helpers/parallel-read-context.js'
+import {
+  parallelReadSignal,
+  SupersededReadError
+} from '#/server/common/helpers/parallel-read-context.js'
 import { withTraceId } from '@defra/hapi-tracing'
 
 import { createLogger } from '#/server/common/helpers/logging/logger.js'
@@ -426,7 +429,11 @@ export class BaseApiService {
 
     try {
       return await response.json()
-    } catch {
+    } catch (error) {
+      if (error instanceof SupersededReadError) {
+        throw error
+      }
+
       return null
     }
   }

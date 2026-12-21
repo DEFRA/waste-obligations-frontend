@@ -31,7 +31,7 @@ const guards = new Set([
 
 function checkPrerequisites(pre) {
   let reads
-  for (const entry of pre) {
+  for (const [index, entry] of pre.entries()) {
     const group = Array.isArray(entry) ? entry : [entry]
     // The previous-year page only needs the regulator lookup when no
     // submitted declaration or scheme nation already answers the question.
@@ -53,6 +53,9 @@ function checkPrerequisites(pre) {
         throw new Error(
           `Group independent reads with parallelReads: ${[...reads, ...names].join(', ')}`
         )
+      }
+      if (group.length > 1 && pre[index + 1]?.name !== 'checkReadErrors') {
+        throw new Error('Use parallelReads to preserve error order')
       }
       reads = names
       continue
@@ -102,6 +105,10 @@ test.each([
   [
     [[{ assign: 'approvedUser' }, { assign: 'organisation' }]],
     /Run approvedUser before/
+  ],
+  [
+    [[{ assign: 'declarations' }, { assign: 'cachedPayload' }]],
+    /Use parallelReads/
   ],
   [[organisationForMissingDeclaration], /after declarations/],
   [

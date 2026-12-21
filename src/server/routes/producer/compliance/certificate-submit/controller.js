@@ -114,14 +114,16 @@ export const certificateSubmitPostController = {
   path: '/producer/{organisationId}/compliance/certificate/submit',
   options: {
     ...producerComplianceRouteOptions,
-    pre: producerCompliancePre([
-      middlewares.declarations,
-      createSubmitCachePreHandler({
-        buildCacheKey: buildCertificateSubmitCacheKey,
-        readCacheRaw: readCertificateSubmitCacheRaw,
-        entityIdParam: 'organisationId'
-      })
-    ]),
+    pre: producerCompliancePre(
+      ...parallelReads(
+        middlewares.declarations,
+        createSubmitCachePreHandler({
+          buildCacheKey: buildCertificateSubmitCacheKey,
+          readCacheRaw: readCertificateSubmitCacheRaw,
+          entityIdParam: 'organisationId'
+        })
+      )
+    ),
     validate: {
       ...producerComplianceRouteOptions.validate,
       payload: certificateSubmitPostPayloadSchema

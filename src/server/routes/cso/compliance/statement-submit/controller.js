@@ -117,14 +117,16 @@ export const statementSubmitPostController = {
   path: '/cso/{schemeId}/compliance/statement/submit',
   options: {
     ...csoComplianceRouteOptions,
-    pre: csoCompliancePre([
-      middlewares.declarations,
-      createSubmitCachePreHandler({
-        buildCacheKey: buildStatementSubmitCacheKey,
-        readCacheRaw: readStatementSubmitCacheRaw,
-        entityIdParam: 'schemeId'
-      })
-    ]),
+    pre: csoCompliancePre(
+      ...parallelReads(
+        middlewares.declarations,
+        createSubmitCachePreHandler({
+          buildCacheKey: buildStatementSubmitCacheKey,
+          readCacheRaw: readStatementSubmitCacheRaw,
+          entityIdParam: 'schemeId'
+        })
+      )
+    ),
     validate: {
       ...csoComplianceRouteOptions.validate,
       payload: statementSubmitPostPayloadSchema

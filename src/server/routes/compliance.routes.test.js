@@ -286,7 +286,7 @@ describe('compliance routes', () => {
     expect((await response).statusCode).toBe(statusCodes.ok)
   })
 
-  test.each([
+  const submissionRoutes = [
     [
       `/producer/${organisationId}/compliance/certificate/submit`,
       { fullName: 'Jane Doe' }
@@ -295,7 +295,9 @@ describe('compliance routes', () => {
       `/cso/${schemeId}/compliance/statement/submit`,
       { fullName: 'Jane Doe', regulation43Compliant: 'yes' }
     ]
-  ])(
+  ]
+
+  test.each(submissionRoutes)(
     'reads the cache alongside declarations before writing on POST %s',
     async (path, payload) => {
       if (path.startsWith('/cso/')) {
@@ -330,6 +332,42 @@ describe('compliance routes', () => {
       expect(
         wasteObligationsApiMock.createComplianceDeclaration
       ).toHaveBeenCalledOnce()
+    }
+  )
+
+  test.each(submissionRoutes)(
+    'a cache failure does not hide a later declaration failure on POST %s',
+    async (path, payload) => {
+      if (path.startsWith('/cso/')) {
+        getOrganisationMock.mockResolvedValueOnce(
+          buildComplianceSchemeOrganisation(schemeId, currentYear)
+        )
+      }
+      const declarations = Promise.withResolvers()
+      wasteObligationsApiMock.getComplianceDeclarations
+        .mockResolvedValueOnce({ complianceDeclarations: [] })
+        .mockReturnValueOnce(declarations.promise)
+      server.app.redisClient.get.mockRejectedValueOnce(
+        new Error('Redis unavailable')
+      )
+
+      const response = injectAuthedPostForm(
+        server,
+        { url: `${path}?year=${currentYear}`, payload },
+        authHeaders
+      )
+      try {
+        await vi.waitFor(() =>
+          expect(server.app.redisClient.get).toHaveBeenCalledOnce()
+        )
+      } finally {
+        declarations.reject(new Error('Declarations unavailable'))
+      }
+
+      expect((await response).statusCode).toBe(statusCodes.internalServerError)
+      expect(
+        wasteObligationsApiMock.createComplianceDeclaration
+      ).not.toHaveBeenCalled()
     }
   )
 

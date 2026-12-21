@@ -1067,6 +1067,7 @@ describe('certificateSubmitPostController', () => {
       .flat()
       .find((handler) => handler.assign === 'cachedPayload')
     const request = {
+      app: {},
       params: { organisationId },
       query: { year: 2026 },
       yar: authedYar(),
@@ -1098,6 +1099,7 @@ describe('certificateSubmitPostController', () => {
       .flat()
       .find((handler) => handler.assign === 'cachedPayload')
     const request = {
+      app: {},
       params: { organisationId },
       query: { year: 2026 },
       yar: authedYar(),
