@@ -366,6 +366,22 @@ test.describe('Producer PRNs list', () => {
     await expect(materialSelect).toBeFocused()
   })
 
+  test('keeps focus on clear all after it reloads the page', async ({
+    page
+  }) => {
+    const year = INTEGRATION_OBLIGATION_YEAR
+    const listUrl = `${producerPrnsPath()}?year=${year}&sort=TonnageDescending`
+
+    await visitAuthenticatedPath(page, listUrl)
+
+    await Promise.all([
+      page.waitForURL((url) => !url.searchParams.has('sort')),
+      page.getByRole('link', { name: 'Clear all' }).press('Enter')
+    ])
+
+    await expect(page.getByRole('link', { name: 'Clear all' })).toBeFocused()
+  })
+
   // STARTUP_UTC_TIMESTAMP_OVERRIDE starts the server's UI clock at 15 Dec 2026, inside
   // the flash window for PRN004. Which PRNs flash at which dates is covered by
   // the available-acceptance-years and rendered-route tests; this journey checks
