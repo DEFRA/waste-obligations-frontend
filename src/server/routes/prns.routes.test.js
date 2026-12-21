@@ -1730,7 +1730,7 @@ describe('prn routes', () => {
         ['en', 'cy'].map((lang) => [name, lang, url, prn])
       )
     )(
-      'hides every divider from screen readers and keeps it drawn: %s (%s)',
+      'hides every divider from screen readers and keeps its section-break class: %s (%s)',
       async (_name, lang, url, prn) => {
         const { load } = await import('cheerio')
         getPrnMock.mockResolvedValue(buildPrn(prn))
