@@ -24,15 +24,30 @@ function rememberFocus(control) {
 // the last thing to happen and the screen reader announces the focused control.
 // A user who has already moved focus in that time keeps it where they put it.
 function focusAfterLoad(target) {
-  const focus = () =>
-    setTimeout(() => {
+  const interactions = ['keydown', 'pointerdown', 'focusin']
+  let timer
+
+  const cancel = () => {
+    clearTimeout(timer)
+    interactions.forEach((name) => document.removeEventListener(name, cancel))
+  }
+
+  const focus = () => {
+    // Once the user starts interacting, focus stays where they put it.
+    interactions.forEach((name) => document.addEventListener(name, cancel))
+
+    timer = setTimeout(() => {
+      cancel()
+
       // Leave focus alone if the user has already moved it during the delay.
       const { activeElement } = document
 
       if (!activeElement || activeElement === document.body) {
-        target.focus()
+        // Don't scroll the page back if the user has scrolled meanwhile.
+        target.focus({ preventScroll: true })
       }
     }, FOCUS_DELAY_MS)
+  }
 
   if (document.readyState === 'complete') {
     focus()
@@ -96,9 +111,15 @@ function rememberFocusOnClearAll(form) {
     const { target, button, altKey, ctrlKey, metaKey, shiftKey } = event
     const isModified = altKey || ctrlKey || metaKey || shiftKey
 
-    const clearAll = target.closest('#clearSortFilter')
+    const clearAll = target?.closest?.('#clearSortFilter') ?? null
 
-    if (button === 0 && !isModified && clearAll) {
+    if (
+      button === 0 &&
+      !isModified &&
+      !event.defaultPrevented &&
+      clearAll &&
+      !clearAll.hasAttribute('target')
+    ) {
       rememberFocus(clearAll)
     }
   })

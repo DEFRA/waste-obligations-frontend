@@ -1,4 +1,4 @@
-import { describe, expect, test, vi } from 'vitest'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 import { initPrnsSortFilter } from './prns-sort-filter.js'
 
 function buildSessionStorage(initial = {}) {
@@ -21,6 +21,8 @@ function stubGlobals(form) {
 }
 
 describe('prns-sort-filter', () => {
+  afterEach(() => {})
+
   test('initPrnsSortFilter returns immediately when no form exists', () => {
     const querySelector = vi.fn(() => null)
     globalThis.document = { querySelector }
@@ -177,6 +179,8 @@ describe('prns-sort-filter', () => {
     }
     globalThis.document = {
       readyState: 'complete',
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
       querySelector: vi.fn(() => form)
     }
     globalThis.sessionStorage = buildSessionStorage({
@@ -187,7 +191,6 @@ describe('prns-sort-filter', () => {
 
     initPrnsSortFilter()
     vi.runAllTimers()
-    vi.useRealTimers()
 
     expect(materialSelect.focus).toHaveBeenCalledTimes(1)
     expect(sortSelect.focus).not.toHaveBeenCalled()
@@ -207,6 +210,8 @@ describe('prns-sort-filter', () => {
     }
     globalThis.document = {
       readyState: 'complete',
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
       querySelector: vi.fn(() => form)
     }
     globalThis.sessionStorage = buildSessionStorage({
@@ -217,7 +222,6 @@ describe('prns-sort-filter', () => {
 
     initPrnsSortFilter()
     vi.runAllTimers()
-    vi.useRealTimers()
 
     expect(clearAll.focus).toHaveBeenCalledTimes(1)
     expect(sortSelect.focus).not.toHaveBeenCalled()
@@ -232,6 +236,8 @@ describe('prns-sort-filter', () => {
     const listeners = {}
     globalThis.document = {
       readyState: 'loading',
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
       querySelector: vi.fn(() => form)
     }
     globalThis.sessionStorage = buildSessionStorage({
@@ -251,7 +257,6 @@ describe('prns-sort-filter', () => {
     expect(sortSelect.focus).not.toHaveBeenCalled()
 
     vi.runAllTimers()
-    vi.useRealTimers()
 
     expect(sortSelect.focus).toHaveBeenCalledTimes(1)
   })
@@ -265,6 +270,8 @@ describe('prns-sort-filter', () => {
     }
     globalThis.document = {
       readyState: 'complete',
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
       body,
       activeElement: body,
       querySelector: vi.fn(() => form)
@@ -278,7 +285,6 @@ describe('prns-sort-filter', () => {
     initPrnsSortFilter()
     globalThis.document.activeElement = { id: 'somewhere-else' }
     vi.runAllTimers()
-    vi.useRealTimers()
 
     expect(sortSelect.focus).not.toHaveBeenCalled()
   })
@@ -292,6 +298,8 @@ describe('prns-sort-filter', () => {
     }
     globalThis.document = {
       readyState: 'complete',
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
       body,
       activeElement: body,
       querySelector: vi.fn(() => form)
@@ -308,7 +316,6 @@ describe('prns-sort-filter', () => {
     expect(sortSelect.focus).not.toHaveBeenCalled()
 
     vi.advanceTimersByTime(1)
-    vi.useRealTimers()
 
     expect(sortSelect.focus).toHaveBeenCalledTimes(1)
   })
@@ -322,6 +329,8 @@ describe('prns-sort-filter', () => {
     }
     globalThis.document = {
       readyState: 'complete',
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
       body,
       activeElement: null,
       querySelector: vi.fn(() => form)
@@ -334,10 +343,61 @@ describe('prns-sort-filter', () => {
 
     initPrnsSortFilter()
     vi.advanceTimersByTime(500)
-    vi.useRealTimers()
 
     expect(sortSelect.focus).toHaveBeenCalledTimes(1)
   })
+
+  function focusScenario() {
+    const sortSelect = { id: 'sort', addEventListener: vi.fn(), focus: vi.fn() }
+    const body = {}
+    const form = {
+      addEventListener: vi.fn(),
+      querySelectorAll: vi.fn(() => [sortSelect])
+    }
+    const listeners = {}
+    globalThis.document = {
+      readyState: 'complete',
+      body,
+      activeElement: body,
+      addEventListener: vi.fn((event, handler) => {
+        listeners[event] = handler
+      }),
+      removeEventListener: vi.fn(),
+      querySelector: vi.fn(() => form)
+    }
+    globalThis.sessionStorage = buildSessionStorage({
+      prnsSortFilterFocusId: 'sort'
+    })
+    globalThis.addEventListener = vi.fn()
+    vi.useFakeTimers()
+    return { sortSelect, listeners }
+  }
+
+  test('restores focus without scrolling the page', () => {
+    const { sortSelect } = focusScenario()
+
+    initPrnsSortFilter()
+    vi.advanceTimersByTime(500)
+
+    expect(sortSelect.focus).toHaveBeenCalledWith({ preventScroll: true })
+  })
+
+  test.each(['keydown', 'pointerdown', 'focusin'])(
+    'cancels the pending focus restore on %s',
+    (eventName) => {
+      const { sortSelect, listeners } = focusScenario()
+
+      initPrnsSortFilter()
+      listeners[eventName]()
+      vi.runAllTimers()
+
+      expect(sortSelect.focus).not.toHaveBeenCalled()
+      expect(document.removeEventListener).toHaveBeenCalledWith(
+        eventName,
+        expect.any(Function)
+      )
+    }
+  )
 
   test('does not focus anything when no select was remembered', () => {
     const select = { id: 'sort', addEventListener: vi.fn(), focus: vi.fn() }
@@ -425,7 +485,12 @@ describe('prns-sort-filter', () => {
     expect(select.disabled).toBe(true)
   })
 
-  function clickInForm({ onClearAll = true, ...modifiers } = {}) {
+  function clickInForm({
+    onClearAll = true,
+    hasTarget = false,
+    target,
+    ...modifiers
+  } = {}) {
     let clickHandler
     const form = {
       addEventListener: vi.fn((event, handler) => {
@@ -438,10 +503,10 @@ describe('prns-sort-filter', () => {
 
     clickHandler({
       button: 0,
-      target: {
+      target: target ?? {
         closest: (selector) =>
           onClearAll && selector === '#clearSortFilter'
-            ? { id: 'clearSortFilter' }
+            ? { id: 'clearSortFilter', hasAttribute: () => hasTarget }
             : null
       },
       ...modifiers
@@ -463,7 +528,10 @@ describe('prns-sort-filter', () => {
     ['opening clear all in a new tab with Command', { metaKey: true }],
     ['opening clear all in a new tab with Control', { ctrlKey: true }],
     ['opening clear all in a new window with Shift', { shiftKey: true }],
-    ['downloading the clear all link with Alt', { altKey: true }]
+    ['downloading the clear all link with Alt', { altKey: true }],
+    ['a click another handler has cancelled', { defaultPrevented: true }],
+    ['a clear all link that opens in another tab', { hasTarget: true }],
+    ['a click on a target without closest, such as a text node', { target: {} }]
   ])('remembers nothing for %s', (_case, click) => {
     clickInForm(click)
 
