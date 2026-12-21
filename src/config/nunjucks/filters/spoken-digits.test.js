@@ -7,18 +7,18 @@ describe('spokenDigits', () => {
     expect(html).toContain('<span aria-hidden="true">EX2069</span>')
   })
 
-  test('adds a visually hidden copy with each digit separated', () => {
+  test('adds a visually hidden copy with each letter and digit separated', () => {
     const html = String(spokenDigits('EX2069'))
 
     expect(html).toContain(
-      '<span class="govuk-visually-hidden app-spoken-digits">EX 2 0 6 9</span>'
+      '<span class="govuk-visually-hidden app-spoken-digits">E X 2 0 6 9</span>'
     )
   })
 
-  test('keeps hyphens and separates digits in mixed numbers', () => {
+  test('keeps hyphens and separates letters and digits in mixed numbers', () => {
     const html = String(spokenDigits('ABC-12-34'))
 
-    expect(html).toContain('>ABC- 1 2 - 3 4<')
+    expect(html).toContain('>A B C - 1 2 - 3 4<')
   })
 
   test('escapes markup in the value', () => {

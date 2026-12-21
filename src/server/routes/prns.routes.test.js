@@ -3560,12 +3560,12 @@ describe('prn routes', () => {
       expect(statusCode).toBe(statusCodes.ok)
       expect(
         $('.app-inset-text strong .app-spoken-digits').first().text()
-      ).toBe('PRN 1 2 3')
+      ).toBe('P R N 1 2 3')
       expect($('.app-inset-text strong [aria-hidden="true"]').text()).toBe(
         'PRN123'
       )
       expect($('#accreditation\\ number .app-spoken-digits').text()).toBe(
-        'ACC- 4 5 6 7'
+        'A C C - 4 5 6 7'
       )
       expect($('#accreditation\\ number [aria-hidden="true"]').text()).toBe(
         'ACC-4567'

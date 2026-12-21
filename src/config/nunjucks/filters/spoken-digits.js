@@ -12,14 +12,17 @@ function escapeHtml(value) {
   return value.replaceAll(/[&<>"']/g, (character) => escapeMap[character])
 }
 
-export function separateDigits(value) {
-  return value.replaceAll(/\d/g, ' $& ').replaceAll(/\s+/g, ' ').trim()
+export function separateCharacters(value) {
+  return value
+    .replaceAll(/[\p{L}\p{N}]/gu, ' $& ')
+    .replaceAll(/\s+/g, ' ')
+    .trim()
 }
 
 /**
- * Renders a reference number so screen readers read it digit by digit rather
- * than as one large number. Sighted users see the number as written; assistive
- * technology gets a visually hidden copy with the digits separated.
+ * Renders a reference number so screen readers read it letter by letter and digit
+ * by digit rather than as a word or one large number. Sighted users see the number as written; assistive
+ * technology gets a visually hidden copy with every letter and digit separated.
  * @param {string | number | null | undefined} value
  * @returns {import('nunjucks').runtime.SafeString}
  */
@@ -32,6 +35,6 @@ export function spokenDigits(value) {
 
   return nunjucks.runtime.markSafe(
     `<span aria-hidden="true">${escapeHtml(text)}</span>` +
-      `<span class="govuk-visually-hidden app-spoken-digits">${escapeHtml(separateDigits(text))}</span>`
+      `<span class="govuk-visually-hidden app-spoken-digits">${escapeHtml(separateCharacters(text))}</span>`
   )
 }

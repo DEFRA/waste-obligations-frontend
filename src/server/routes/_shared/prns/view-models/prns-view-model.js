@@ -1,5 +1,5 @@
 import {
-  separateDigits,
+  separateCharacters,
   spokenDigits
 } from '#/config/nunjucks/filters/spoken-digits.js'
 import { translate } from '#/server/common/helpers/i18n/translate.js'
@@ -93,7 +93,7 @@ function buildNumberCellHtml({
   const checkboxId = `prn-select-${escapeHtml(prn.id)}`
   const hint = escapeHtml(
     translate(locale, 'prns.list.selectPrnHiddenText', {
-      number: separateDigits(String(prn.number))
+      number: separateCharacters(String(prn.number))
     })
   )
 

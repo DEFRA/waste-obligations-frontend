@@ -52,7 +52,7 @@ describe('recycling-note-row Component', () => {
       $row('[id="accreditation number"] [aria-hidden="true"]').text()
     ).toBe('ACC-4567')
     expect($row('[id="accreditation number"] .app-spoken-digits').text()).toBe(
-      'ACC- 4 5 6 7'
+      'A C C - 4 5 6 7'
     )
   })
 
