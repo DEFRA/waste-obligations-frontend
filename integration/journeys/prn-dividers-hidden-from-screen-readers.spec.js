@@ -39,7 +39,9 @@ const pages = [
 ]
 
 test.describe('Dividers on the PRN pages', () => {
-  for (const language of ['en', 'cy']) {
+  // Welsh and every status are covered by the route tests; the journey proves
+  // the real stack serves the markup, so one language is enough.
+  for (const language of ['en']) {
     for (const { name, path } of pages) {
       test(`are hidden from screen readers and still shown: ${name} (${language})`, async ({
         page

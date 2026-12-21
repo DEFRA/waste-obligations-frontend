@@ -1707,6 +1707,51 @@ describe('prn routes', () => {
     })
   })
 
+  describe('decorative dividers', () => {
+    const pages = [
+      ['producer PRN list', `/producer/${organisationId}/prns?year=2026`, {}],
+      ['CSO PRN list', `/cso/${schemeId}/prns?year=2026`, {}],
+      ...['AwaitingAcceptance', 'Accepted', 'Rejected'].flatMap((status) => [
+        [
+          `producer PRN, ${status}`,
+          `/producer/${organisationId}/prns/${prnId}?year=2026`,
+          { status }
+        ],
+        [
+          `CSO PRN, ${status}`,
+          `/cso/${schemeId}/prns/${prnId}?year=2026`,
+          { status }
+        ]
+      ])
+    ]
+
+    test.each(
+      pages.flatMap(([name, url, prn]) =>
+        ['en', 'cy'].map((lang) => [name, lang, url, prn])
+      )
+    )(
+      'hides every divider from screen readers and keeps it drawn: %s (%s)',
+      async (_name, lang, url, prn) => {
+        const { load } = await import('cheerio')
+        getPrnMock.mockResolvedValue(buildPrn(prn))
+
+        const { result, statusCode } = await injectAuthed(
+          server,
+          { method: 'GET', url: `${url}&lang=${lang}` },
+          authHeaders
+        )
+        const dividers = load(result)('main hr')
+
+        expect(statusCode).toBe(statusCodes.ok)
+        expect(dividers.length).toBeGreaterThan(0)
+        dividers.each((_index, divider) => {
+          expect(divider.attribs['aria-hidden']).toBe('true')
+          expect(divider.attribs.class).toContain('govuk-section-break')
+        })
+      }
+    )
+  })
+
   describe('producer PRN confirm-accept', () => {
     const url = `/producer/${organisationId}/prns/${prnId}/confirm-accept?year=2026`
 
