@@ -2,6 +2,7 @@
 
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "compliance-submit/csrf-field/macro.njk" import appCsrfField %}
+{% from "year-field/macro.njk" import appYearField %}
 
 {% set p = pageI18n(locale, 'prns.confirmAccept') %}
 {% set pageTitle = p.t('pageTitle', { type: prn.type }) %}
@@ -37,6 +38,7 @@
 
       <form method="post" novalidate>
         {{ appCsrfField(csrfToken, csrfCookieName) }}
+        {{ appYearField(pageYear) }}
 
         <div class="govuk-button-group">
           {{ govukButton({ text: p.t('confirmButton') }) }}

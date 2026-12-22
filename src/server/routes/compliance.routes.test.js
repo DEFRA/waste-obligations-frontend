@@ -1107,6 +1107,86 @@ describe('compliance routes', () => {
     expect(statusCode).toBe(statusCodes.forbidden)
   })
 
+  describe('the year kept in the session', () => {
+    const submitPath = `/producer/${organisationId}/compliance/certificate/submit`
+    const otherYear = currentYear - 1
+
+    test('the submit page carries its year in the form', async () => {
+      const { result } = await injectAuthed(
+        server,
+        { method: 'GET', url: `${submitPath}?year=${currentYear}` },
+        authHeaders
+      )
+
+      expect(result).toContain(
+        `<input type="hidden" name="year" value="${currentYear}">`
+      )
+    })
+
+    test('a page opened without a year in the address shows the year kept from the last page', async () => {
+      const arrived = await injectAuthed(
+        server,
+        { method: 'GET', url: `${submitPath}?year=${currentYear}` },
+        authHeaders
+      )
+      const sessionHeaders = mergeCookieHeaders(
+        cookieHeadersFromResponse(arrived),
+        authHeaders
+      )
+
+      const { result, statusCode } = await injectAuthed(
+        server,
+        { method: 'GET', url: submitPath },
+        sessionHeaders
+      )
+
+      expect(statusCode).toBe(statusCodes.ok)
+      expect(result).toContain(
+        `<input type="hidden" name="year" value="${currentYear}">`
+      )
+    })
+
+    test('submitting acts on the year the page showed when another tab has since chosen a different year', async () => {
+      const shown = await injectAuthed(
+        server,
+        { method: 'GET', url: `${submitPath}?year=${currentYear}` },
+        authHeaders
+      )
+      const otherTab = await injectAuthed(
+        server,
+        { method: 'GET', url: `${submitPath}?year=${otherYear}` },
+        mergeCookieHeaders(cookieHeadersFromResponse(shown), authHeaders)
+      )
+      const sessionHeaders = mergeCookieHeaders(
+        cookieHeadersFromResponse(otherTab),
+        cookieHeadersFromResponse(shown),
+        authHeaders
+      )
+
+      const { statusCode } = await injectAuthed(
+        server,
+        {
+          method: 'POST',
+          url: submitPath,
+          payload: {
+            fullName: 'Jane Doe',
+            year: String(currentYear),
+            [CSRF_COOKIE_NAME]: extractCrumbFromHtml(shown.result)
+          }
+        },
+        sessionHeaders
+      )
+
+      expect(statusCode).toBe(302)
+      expect(
+        wasteObligationsApiMock.createComplianceDeclaration
+      ).toHaveBeenCalledWith(
+        organisationId,
+        expect.objectContaining({ obligationYear: currentYear })
+      )
+    })
+  })
+
   test('POST /producer/{organisationId}/compliance/certificate/submit redirects to certificate success', async () => {
     const { headers, statusCode } = await injectAuthedPostForm(
       server,

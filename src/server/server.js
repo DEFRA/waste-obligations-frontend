@@ -25,6 +25,7 @@ import { requireAuth } from './plugins/require-auth.js'
 import { forwardedPrefixRedirects } from './plugins/forwarded-prefix-redirects.js'
 import { applyForwardedPrefixToCookiePath } from './common/helpers/proxy/forwarded-prefix.js'
 import { navigationHistory } from './plugins/navigation-history.js'
+import { sessionYearAndLanguage } from './plugins/session-year-and-language.js'
 import { crumb } from './plugins/crumb.js'
 import {
   applyCookieConsentToView,
@@ -101,6 +102,7 @@ export async function createServer({
     authPlugin,
     requireAuth,
     forwardedPrefixRedirects,
+    sessionYearAndLanguage,
     navigationHistory,
     redisServices,
     apiServicesPlugin,
