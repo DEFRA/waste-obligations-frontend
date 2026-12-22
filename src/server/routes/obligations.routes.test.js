@@ -437,7 +437,9 @@ describe('obligations routes', () => {
       )
       const result = html.replaceAll('&#39;', "'")
 
-      expect(result).toContain("Sut i gyflawni'ch rhwymedigaethau ailgylchu")
+      expect(result).toMatch(
+        />Sut i gyflawni'ch rhwymedigaethau ailgylchu<\/h2>/
+      )
       expect(result).toContain("Sut i gyflawni'r rhwymedigaeth ailgylchu gwydr")
       expect(result).toContain(
         "Rhaid i 76% o leiaf o'ch rhwymedigaeth ailgylchu gwydr fod yn PRNs neu PERNs gwydr aildoddi."
@@ -1601,6 +1603,18 @@ describe('obligations routes', () => {
       )
       expect(getNonPrefixedServiceLinkHrefs(result, FORWARDED_PREFIX)).toEqual(
         []
+      )
+    })
+
+    test('shows the how-to-meet heading in Welsh without a trailing preposition', async () => {
+      const { result } = await injectAuthed(
+        server,
+        { method: 'GET', url: `${url}&lang=cy` },
+        authHeaders
+      )
+
+      expect(result.replaceAll('&#39;', "'")).toMatch(
+        />Sut i gyflawni'ch rhwymedigaethau ailgylchu<\/h2>/
       )
     })
 

@@ -194,7 +194,8 @@ test.describe('Producer manage obligations for next year', () => {
     await expect(page.getByText('Tan hynny, rydych chi’n gallu:')).toBeVisible()
     await expect(
       page.getByRole('heading', {
-        name: "Sut i gyflawni'ch rhwymedigaethau ailgylchu"
+        name: "Sut i gyflawni'ch rhwymedigaethau ailgylchu",
+        exact: true
       })
     ).toBeVisible()
   })
