@@ -93,7 +93,7 @@ describe('buildCertificateSubmitViewModel', () => {
       year: 2026,
       manageObligationsHref: `${config.get(
         'eprPackaging.manageYourRecyclingObligationsUrl'
-      )}?year=2026`,
+      )}?year=2026&lang=en`,
       pageTitle: 'Check and submit your certificate of compliance',
       nameOnAccount: 'Jane Doe',
       fullNameInput: '',

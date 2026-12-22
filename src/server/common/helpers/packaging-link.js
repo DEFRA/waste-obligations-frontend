@@ -3,11 +3,9 @@ import {
   normaliseLocale
 } from '#/server/common/helpers/i18n/locales.js'
 
-const WELSH = 'cy'
-
 /**
- * A link to the Packaging (Azure) service: Welsh users' links ask for Welsh,
- * and, when given, it carries the obligation year.
+ * A link to the Packaging (Azure) service: it carries the user's language, Welsh
+ * or English, and, when given, the obligation year.
  *
  * @param {string | undefined} url  An absolute Packaging URL.
  * @param {object} options
@@ -26,10 +24,11 @@ export function packagingLink(url, { locale, year } = {}) {
   if (year) {
     parsed.searchParams.set('year', String(year))
   }
-  // English is the default, so only Welsh is sent. A language already on the
-  // link (from an earlier Welsh page) is dropped for an English user.
-  if (isSupportedLocale(locale) && normaliseLocale(locale) === WELSH) {
-    parsed.searchParams.set('lang', WELSH)
+  // Packaging keeps the last language it was given for the rest of the visit, so
+  // English is sent as well as Welsh. A language already on the link is replaced.
+  // For a language Packaging does not offer, none is sent.
+  if (isSupportedLocale(locale)) {
+    parsed.searchParams.set('lang', normaliseLocale(locale))
   } else {
     parsed.searchParams.delete('lang')
   }

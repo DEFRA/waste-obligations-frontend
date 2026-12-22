@@ -124,7 +124,7 @@ describe('back link on the year pages', () => {
 
         const chooseYearPage = await visit(chooseYearUrl)
         expect(backLinkHref(chooseYearPage)).toBe(
-          config.get('eprPackaging.homeUrl')
+          `${config.get('eprPackaging.homeUrl')}?lang=en`
         )
 
         const recordPage = await chooseYear(chooseYearUrl, 2025, chooseYearPage)
@@ -133,7 +133,7 @@ describe('back link on the year pages', () => {
 
         const chooseYearAgain = await visit(chooseYearUrl)
         expect(backLinkHref(chooseYearAgain)).toBe(
-          config.get('eprPackaging.homeUrl')
+          `${config.get('eprPackaging.homeUrl')}?lang=en`
         )
 
         const obligationsPage = await chooseYear(
@@ -146,7 +146,7 @@ describe('back link on the year pages', () => {
 
         // Coming back to 'Choose a year' from the obligations page.
         expect(backLinkHref(await visit(chooseYearUrl))).toBe(
-          config.get('eprPackaging.homeUrl')
+          `${config.get('eprPackaging.homeUrl')}?lang=en`
         )
       })
     })
@@ -166,7 +166,9 @@ describe('back link on the year pages', () => {
         const fromHere = await send({ method: 'GET', url })
 
         expect(fromPackaging.statusCode).toBe(200)
-        expect(backLinkHref(load(fromPackaging.result))).toBe(homeUrl)
+        expect(backLinkHref(load(fromPackaging.result))).toBe(
+          `${homeUrl}?lang=en`
+        )
         expect(backLinkHref(load(fromHere.result))).toBe(
           `${prefix}${chooseYearUrl}`
         )
@@ -203,7 +205,7 @@ describe('back link on the year pages', () => {
 
       expect(response.statusCode).toBe(200)
       expect(backLinkHref(load(response.result))).toBe(
-        config.get('eprPackaging.homeUrl')
+        `${config.get('eprPackaging.homeUrl')}?lang=en`
       )
     })
   })

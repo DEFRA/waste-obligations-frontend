@@ -704,7 +704,7 @@ describe('compliance routes', () => {
           )
           expect(
             $('#main-content .govuk-grid-column-two-thirds a').attr('href')
-          ).toBe(config.get('eprPackaging.homeUrl'))
+          ).toBe(`${config.get('eprPackaging.homeUrl')}?lang=en`)
         }
       )
     }
@@ -994,7 +994,7 @@ describe('compliance routes', () => {
       returnedCertificatePage.result
     )?.[0]
 
-    expect(backLink).toContain(`href="${entryReferer}"`)
+    expect(backLink).toContain(`href="${entryReferer}?lang=en"`)
     expect(backLink).not.toContain('/certificate/submit')
   })
 
@@ -1144,6 +1144,29 @@ describe('compliance routes', () => {
       expect(result).toContain(
         `<input type="hidden" name="year" value="${currentYear}">`
       )
+    })
+
+    test('an unknown language gives English, and the links back to Packaging then ask for English', async () => {
+      const inWelsh = await injectAuthed(
+        server,
+        {
+          method: 'GET',
+          url: `${submitPath}?year=${currentYear}&lang=cy`
+        },
+        authHeaders
+      )
+      expect(inWelsh.result).toContain('/report-data?lang=cy')
+
+      const { result, statusCode } = await injectAuthed(
+        server,
+        { method: 'GET', url: `${submitPath}?lang=fr` },
+        mergeCookieHeaders(cookieHeadersFromResponse(inWelsh), authHeaders)
+      )
+
+      expect(statusCode).toBe(statusCodes.ok)
+      expect(result).toContain('<html lang="en"')
+      expect(result).toContain('/report-data?lang=en')
+      expect(result).not.toContain('/report-data?lang=cy')
     })
 
     test('submitting acts on the year the page showed when another tab has since chosen a different year', async () => {
@@ -1559,7 +1582,7 @@ describe('compliance routes', () => {
         .eq(1)
         .find('a')
         .attr('href')
-    ).toBe(config.get('eprPackaging.homeUrl'))
+    ).toBe(`${config.get('eprPackaging.homeUrl')}?lang=en`)
   })
 
   test('GET /cso/{schemeId}/compliance/statement shows continue when no submission exists', async () => {
@@ -1671,7 +1694,7 @@ describe('compliance routes', () => {
       expect.stringContaining(
         'href="https://localhost:7084/report-data/manage-your-recycling-obligations?year=' +
           currentYear +
-          '"'
+          '&amp;lang=en"'
       )
     )
     expect(result).toEqual(expect.stringContaining('>Cancel</a>'))
@@ -1896,7 +1919,7 @@ describe('compliance routes', () => {
         .eq(1)
         .find('a')
         .attr('href')
-    ).toBe(config.get('eprPackaging.homeUrl'))
+    ).toBe(`${config.get('eprPackaging.homeUrl')}?lang=en`)
   })
 
   test('GET /cso/{schemeId}/compliance/statement/{complianceDeclarationId}/success renders success page', async () => {
@@ -2151,7 +2174,7 @@ describe('compliance routes', () => {
         expect(statusCode).toBe(statusCodes.ok)
         expect(result).toEqual(
           expect.stringContaining(
-            `href="${azureManageObligationsUrl}?year=${currentYear}"`
+            `href="${azureManageObligationsUrl}?year=${currentYear}&amp;lang=en"`
           )
         )
         expect(result).not.toEqual(
