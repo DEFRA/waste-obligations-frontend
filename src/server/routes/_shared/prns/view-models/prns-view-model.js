@@ -1,4 +1,5 @@
 import {
+  escapeHtml,
   separateCharacters,
   spokenDigits
 } from '#/config/nunjucks/filters/spoken-digits.js'
@@ -40,14 +41,6 @@ const COLUMN_KEYS = [
   'tonnage',
   'issuerNote'
 ]
-
-function escapeHtml(value) {
-  return String(value)
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-}
 
 function decemberWasteText(locale, prn) {
   return prn.decemberWaste

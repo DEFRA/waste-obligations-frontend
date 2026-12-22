@@ -8,8 +8,11 @@ const escapeMap = {
   "'": '&#39;'
 }
 
-function escapeHtml(value) {
-  return value.replaceAll(/[&<>"']/g, (character) => escapeMap[character])
+export function escapeHtml(value) {
+  return String(value).replaceAll(
+    /[&<>"']/g,
+    (character) => escapeMap[character]
+  )
 }
 
 export function separateCharacters(value) {

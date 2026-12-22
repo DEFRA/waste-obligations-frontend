@@ -1,4 +1,4 @@
-import { spokenDigits } from './spoken-digits.js'
+import { escapeHtml, spokenDigits } from './spoken-digits.js'
 
 describe('spokenDigits', () => {
   test('shows the number as written and hides it from screen readers', () => {
@@ -42,5 +42,17 @@ describe('spokenDigits', () => {
     expect(html).toContain(
       '</span><span class="govuk-visually-hidden app-spoken-digits"> E X 2 0 6 9</span>'
     )
+  })
+})
+
+describe('escapeHtml', () => {
+  test('escapes markup characters, including quotes', () => {
+    expect(escapeHtml(`<a href="x">'&'</a>`)).toBe(
+      '&lt;a href=&quot;x&quot;&gt;&#39;&amp;&#39;&lt;/a&gt;'
+    )
+  })
+
+  test('accepts a number', () => {
+    expect(escapeHtml(123)).toBe('123')
   })
 })
