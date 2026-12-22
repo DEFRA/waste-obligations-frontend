@@ -1,3 +1,4 @@
+import { SupersededReadError } from '../parallel-read-context.js'
 import { config } from '#/config/config.js'
 
 const loggedErrors = new WeakSet()
@@ -31,6 +32,10 @@ export function logApplicationError(
   message,
   safeContext
 ) {
+  if (error instanceof SupersededReadError) {
+    return
+  }
+
   if (typeof error === 'object' && error !== null) {
     loggedErrors.add(error)
   }

@@ -155,6 +155,89 @@ describe('obligations routes', () => {
     config.set('features.showPrns', previousShowPrnsFlag)
   })
 
+  test.each([
+    ['producer home', `/producer/${organisationId}/obligations`, 1],
+    ['CSO home', `/cso/${schemeId}/obligations`, 1],
+    [
+      'producer material',
+      `/producer/${organisationId}/obligations/aluminium`,
+      0
+    ],
+    ['CSO material', `/cso/${schemeId}/obligations/aluminium`, 0]
+  ])('%s starts all page reads in parallel', async (_, path, homeCalls) => {
+    const { promise: gate, resolve: release } = Promise.withResolvers()
+    getOrganisationMock.mockImplementation(async () => {
+      await gate
+      return buildOrganisation()
+    })
+
+    const response = injectAuthed(
+      server,
+      { method: 'GET', url: `${path}?year=${currentYear}` },
+      authHeaders
+    )
+
+    try {
+      await vi.waitFor(() => {
+        expect(getOrganisationMock).toHaveBeenCalledOnce()
+        expect(getOrganisationObligationsMock).toHaveBeenCalledOnce()
+        expect(getComplianceDeclarationsMock).toHaveBeenCalledTimes(homeCalls)
+        expect(getOrganisationPrnsMock).toHaveBeenCalledTimes(homeCalls)
+      })
+    } finally {
+      release()
+    }
+
+    expect((await response).statusCode).toBe(statusCodes.ok)
+  })
+
+  test.each([
+    ['producer', `/producer/${unauthorisedOrganisationId}/obligations`],
+    ['CSO', `/cso/${unauthorisedSchemeId}/obligations`]
+  ])(
+    '%s obligations does not load page data without access',
+    async (_, path) => {
+      const response = await injectAuthed(
+        server,
+        { method: 'GET', url: `${path}?year=${currentYear}` },
+        authHeaders
+      )
+
+      expect(response.statusCode).toBe(statusCodes.forbidden)
+      expect(getOrganisationMock).not.toHaveBeenCalled()
+      expect(getOrganisationObligationsMock).not.toHaveBeenCalled()
+      expect(getComplianceDeclarationsMock).not.toHaveBeenCalled()
+      expect(getOrganisationPrnsMock).not.toHaveBeenCalled()
+    }
+  )
+
+  test.each([
+    `/producer/${organisationId}/obligations`,
+    `/cso/${schemeId}/obligations`
+  ])(
+    'keeps the organisation 404 when another read fails first on %s',
+    async (path) => {
+      const { promise, reject } = Promise.withResolvers()
+      getOrganisationMock.mockReturnValueOnce(promise)
+      getOrganisationObligationsMock.mockRejectedValueOnce(
+        new Error('Obligations unavailable')
+      )
+      const response = injectAuthed(
+        server,
+        { method: 'GET', url: `${path}?year=${currentYear}` },
+        authHeaders
+      )
+      try {
+        await vi.waitFor(() =>
+          expect(getOrganisationObligationsMock).toHaveBeenCalledOnce()
+        )
+      } finally {
+        reject(new ApiError({ status: statusCodes.notFound }))
+      }
+      expect((await response).statusCode).toBe(statusCodes.notFound)
+    }
+  )
+
   describe('producer obligations home', () => {
     const url = `/producer/${organisationId}/obligations?year=${currentYear}`
 
@@ -1873,6 +1956,27 @@ describe('obligations routes', () => {
       }
     )
 
+    test.each([producerUrl, csoUrl])(
+      'waits for declarations before looking up the regulator on %s',
+      async (url) => {
+        const pending = Promise.withResolvers()
+        getComplianceDeclarationsMock.mockImplementationOnce(
+          () => pending.promise
+        )
+        const response = get(url)
+        try {
+          await vi.waitFor(() =>
+            expect(getComplianceDeclarationsMock).toHaveBeenCalledOnce()
+          )
+          expect(getOrganisationMock).not.toHaveBeenCalled()
+        } finally {
+          pending.resolve({ complianceDeclarations: [] })
+        }
+        expect((await response).statusCode).toBe(statusCodes.ok)
+        expect(getOrganisationMock).toHaveBeenCalledOnce()
+      }
+    )
+
     test('still links to what was submitted when the organisation cannot be loaded', async () => {
       getOrganisationMock.mockRejectedValue(new Error('boom'))
 
@@ -2099,6 +2203,17 @@ describe('obligations routes', () => {
         expect(result).toContain(
           `Manage your ${previousYear} recycling obligations`
         )
+      })
+
+      test('keeps the organisation 404 before a locked year redirect', async () => {
+        getOrganisationMock.mockRejectedValueOnce(
+          new ApiError({ status: statusCodes.notFound })
+        )
+        const response = await get(producerHome)
+        expect(response.statusCode).toBe(statusCodes.notFound)
+        expect(getComplianceDeclarationsMock).not.toHaveBeenCalled()
+        expect(getOrganisationObligationsMock).not.toHaveBeenCalled()
+        expect(getOrganisationPrnsMock).not.toHaveBeenCalled()
       })
 
       test('keeps the user on the page before the deadline has passed', async () => {

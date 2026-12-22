@@ -1,3 +1,4 @@
+import { parallelReads } from '#/server/common/routes/middleware/parallel-reads.js'
 import { formatComplianceSchemeDisplayName } from '#/server/routes/_shared/compliance/compliance-submit/organisation-formatters.js'
 import { REGULATION_43_URL } from '#/config/constants.js'
 import { getLocale } from '#/server/common/helpers/i18n/get-locale.js'
@@ -35,8 +36,10 @@ export const prnSingleController = {
   options: {
     ...prnRouteOptions,
     pre: viewSingleSchemePrn(
-      complianceMiddlewares.organisation,
-      csoPrnMiddlewares.prn
+      ...parallelReads(
+        complianceMiddlewares.organisation,
+        csoPrnMiddlewares.prn
+      )
     )
   },
   async handler(request, h) {

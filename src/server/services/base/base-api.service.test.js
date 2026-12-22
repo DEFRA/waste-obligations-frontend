@@ -1,3 +1,9 @@
+import { once } from 'node:events'
+import { createServer } from 'node:http'
+import {
+  parallelReadSignal,
+  SupersededReadError
+} from '#/server/common/helpers/parallel-read-context.js'
 import Joi from 'joi'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 
@@ -35,6 +41,55 @@ function createServiceOptions(overrides = {}) {
     ...overrides
   }
 }
+
+test.each([
+  ['before headers', null, null],
+  ['reading JSON', 200, 'application/json'],
+  ['reading problem details', 400, 'application/problem+json']
+])('native fetch preserves cancellation %s', async (_, status, contentType) => {
+  const ready = Promise.withResolvers()
+  const server = createServer((request, response) => {
+    if (!status) {
+      ready.resolve()
+      return
+    }
+    response.writeHead(status, { 'Content-Type': contentType })
+    response.write('{')
+  })
+  server.listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  const controller = new AbortController()
+  const reason = new SupersededReadError()
+  try {
+    const fetchImpl = vi.fn(async (url, init) => {
+      const response = await fetch(url, init)
+      // Wait until the client starts consuming the unfinished body.
+      const readJson = response.json.bind(response)
+      vi.spyOn(response, 'json').mockImplementation(() => {
+        ready.resolve()
+        return readJson()
+      })
+      return response
+    })
+    const service = new BaseApiService(
+      createServiceOptions({
+        baseUrl: `http://127.0.0.1:${server.address().port}`,
+        fetchImpl
+      })
+    )
+    const read = parallelReadSignal.run(controller.signal, () =>
+      service.getJson('/data')
+    )
+    await Promise.race([ready.promise, read])
+    controller.abort(reason)
+    await expect(read).rejects.toBe(reason)
+    expect(fetchImpl).toHaveBeenCalledOnce()
+  } finally {
+    controller.abort(reason)
+    server.closeAllConnections()
+    await new Promise((resolve) => server.close(resolve))
+  }
+})
 
 describe('BaseApiService', () => {
   afterEach(() => {

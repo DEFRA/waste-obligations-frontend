@@ -1063,10 +1063,11 @@ describe('certificateSubmitPostController', () => {
 
   test('cache pre-handler returns null when Redis payload is invalid JSON', async () => {
     const logger = { error: vi.fn() }
-    const cachePre = certificateSubmitPostController.options.pre.find(
-      (handler) => handler.assign === 'cachedPayload'
-    )
+    const cachePre = certificateSubmitPostController.options.pre
+      .flat()
+      .find((handler) => handler.assign === 'cachedPayload')
     const request = {
+      app: {},
       params: { organisationId },
       query: { year: 2026 },
       yar: authedYar(),
@@ -1094,10 +1095,11 @@ describe('certificateSubmitPostController', () => {
 
   test('cache pre-handler returns null when Redis read fails', async () => {
     const logger = { error: vi.fn() }
-    const cachePre = certificateSubmitPostController.options.pre.find(
-      (handler) => handler.assign === 'cachedPayload'
-    )
+    const cachePre = certificateSubmitPostController.options.pre
+      .flat()
+      .find((handler) => handler.assign === 'cachedPayload')
     const request = {
+      app: {},
       params: { organisationId },
       query: { year: 2026 },
       yar: authedYar(),

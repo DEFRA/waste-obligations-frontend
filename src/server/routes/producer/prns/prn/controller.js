@@ -1,3 +1,4 @@
+import { parallelReads } from '#/server/common/routes/middleware/parallel-reads.js'
 import { REGULATION_43_URL } from '#/config/constants.js'
 import { getLocale } from '#/server/common/helpers/i18n/get-locale.js'
 import { withForwardedPrefix } from '#/server/common/helpers/proxy/forwarded-prefix.js'
@@ -34,8 +35,10 @@ export const prnSingleController = {
   options: {
     ...prnRouteOptions,
     pre: viewSinglePrn(
-      complianceMiddlewares.organisation,
-      producerPrnMiddlewares.prn
+      ...parallelReads(
+        complianceMiddlewares.organisation,
+        producerPrnMiddlewares.prn
+      )
     )
   },
   async handler(request, h) {
