@@ -15,6 +15,12 @@ export function escapeHtml(value) {
   )
 }
 
+/**
+ * Puts a space around every letter and digit. Punctuation is kept, and runs of
+ * whitespace become one space; this only affects the spoken copy of a number.
+ * @param {string} value
+ * @returns {string}
+ */
 export function separateCharacters(value) {
   return value
     .replaceAll(/[\p{L}\p{N}]/gu, ' $& ')

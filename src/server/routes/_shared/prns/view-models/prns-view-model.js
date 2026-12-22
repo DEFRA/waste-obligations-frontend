@@ -86,7 +86,7 @@ function buildNumberCellHtml({
   const checkboxId = `prn-select-${escapeHtml(prn.id)}`
   const hint = escapeHtml(
     translate(locale, 'prns.list.selectPrnHiddenText', {
-      number: separateCharacters(String(prn.number))
+      number: separateCharacters(String(prn.number ?? ''))
     })
   )
 

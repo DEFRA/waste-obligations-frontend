@@ -137,6 +137,24 @@ describe('buildPrnsViewModel', () => {
     )
   })
 
+  // Production passes a response that fails validation on to the page
+  test.each([null, undefined])(
+    'leaves a %s number out of the checkbox name',
+    (number) => {
+      const model = buildPrnsViewModel({
+        prns: [buildPrn({ number })],
+        pathId,
+        userType: 'cso',
+        locale: 'en',
+        now
+      })
+
+      expect(model.rows[0].number.html).toContain(
+        '<span class="govuk-visually-hidden">Select </span>'
+      )
+    }
+  )
+
   test('ticks nothing when no PRNs are selected', () => {
     const model = buildPrnsViewModel({
       prns: [buildPrn()],

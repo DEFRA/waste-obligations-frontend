@@ -1,4 +1,8 @@
-import { escapeHtml, spokenDigits } from './spoken-digits.js'
+import {
+  escapeHtml,
+  separateCharacters,
+  spokenDigits
+} from './spoken-digits.js'
 
 describe('spokenDigits', () => {
   test('shows the number as written and hides it from screen readers', () => {
@@ -42,6 +46,17 @@ describe('spokenDigits', () => {
     expect(html).toContain(
       '</span><span class="govuk-visually-hidden app-spoken-digits"> E X 2 0 6 9</span>'
     )
+  })
+})
+
+describe('separateCharacters', () => {
+  test.each([
+    ['PRN 001/A', 'P R N 0 0 1 / A'],
+    ['AB.12', 'A B . 1 2'],
+    ['  AB \t\n 12  ', 'A B 1 2'],
+    ['\u{1D538}1', '\u{1D538} 1']
+  ])('separates %j as %j', (value, expected) => {
+    expect(separateCharacters(value)).toBe(expected)
   })
 })
 
