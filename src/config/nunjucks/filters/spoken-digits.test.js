@@ -1,6 +1,7 @@
 import {
   escapeHtml,
   separateCharacters,
+  spokenDescription,
   spokenDigits
 } from './spoken-digits.js'
 
@@ -57,6 +58,25 @@ describe('separateCharacters', () => {
     ['\u{1D538}1', '\u{1D538} 1']
   ])('separates %j as %j', (value, expected) => {
     expect(separateCharacters(value)).toBe(expected)
+  })
+})
+
+describe('spokenDescription', () => {
+  test('renders the separated copy under the id, hidden on its own', () => {
+    expect(String(spokenDescription('PRN1', 'spoken-1'))).toBe(
+      '<span id="spoken-1" class="govuk-visually-hidden app-spoken-digits" aria-hidden="true"> P R N 1</span>'
+    )
+  })
+
+  test('escapes the id and the value', () => {
+    const html = String(spokenDescription('<b>', '"x'))
+
+    expect(html).toContain('id="&quot;x"')
+    expect(html).not.toContain('<b>')
+  })
+
+  test.each([null, undefined])('renders an empty copy for %s', (value) => {
+    expect(String(spokenDescription(value, 'spoken-1'))).toContain('> </span>')
   })
 })
 

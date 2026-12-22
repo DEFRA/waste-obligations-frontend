@@ -90,7 +90,7 @@ describe('buildPrnsViewModel', () => {
     expect(model.rows.map((row) => row.canMultiSelect)).toEqual([false, false])
     expect(model.rows[1].number.html).not.toContain('type="checkbox"')
     expect(model.rows[1].number.html).toBe(
-      `<a class="govuk-link" href="/producer/${pathId}/prns/prn-2?year=2026"><span aria-hidden="true">PRN456</span><span class="govuk-visually-hidden app-spoken-digits"> P R N 4 5 6</span></a>`
+      `<a class="govuk-link" href="/producer/${pathId}/prns/prn-2?year=2026" aria-describedby="prn-spoken-prn-2">PRN456</a><span id="prn-spoken-prn-2" class="govuk-visually-hidden app-spoken-digits" aria-hidden="true"> P R N 4 5 6</span>`
     )
   })
 
@@ -108,7 +108,7 @@ describe('buildPrnsViewModel', () => {
     expect(model.rows[1].number.html).toContain('value="prn-2" checked>')
   })
 
-  test('names the checkbox with the separated number, not the plain one', () => {
+  test('names the checkbox with the number as written and describes it separated', () => {
     const model = buildPrnsViewModel({
       prns: [buildPrn()],
       pathId,
@@ -118,12 +118,17 @@ describe('buildPrnsViewModel', () => {
     })
 
     expect(model.rows[0].number.html).toContain(
-      '<span class="govuk-visually-hidden">Select P R N 1 2 3</span>'
+      '<span class="govuk-visually-hidden">Select </span>'
     )
-    expect(model.rows[0].number.html).not.toContain('Select PRN123')
+    expect(model.rows[0].number.html).toContain(
+      'type="checkbox" aria-describedby="prn-spoken-prn-1"'
+    )
+    expect(model.rows[0].number.html).toContain(
+      '<span id="prn-spoken-prn-1" class="govuk-visually-hidden app-spoken-digits" aria-hidden="true"> P R N 1 2 3</span>'
+    )
   })
 
-  test('names the checkbox with the separated number in Welsh', () => {
+  test('names and describes the checkbox the same way in Welsh', () => {
     const model = buildPrnsViewModel({
       prns: [buildPrn()],
       pathId,
@@ -133,13 +138,16 @@ describe('buildPrnsViewModel', () => {
     })
 
     expect(model.rows[0].number.html).toContain(
-      '<span class="govuk-visually-hidden">Select P R N 1 2 3</span>'
+      '<span class="govuk-visually-hidden">Select </span>'
+    )
+    expect(model.rows[0].number.html).toContain(
+      'aria-hidden="true"> P R N 1 2 3</span>'
     )
   })
 
   // Production passes a response that fails validation on to the page
   test.each([null, undefined])(
-    'leaves a %s number out of the checkbox name',
+    'leaves a %s number out of the link and its description',
     (number) => {
       const model = buildPrnsViewModel({
         prns: [buildPrn({ number })],
@@ -150,8 +158,9 @@ describe('buildPrnsViewModel', () => {
       })
 
       expect(model.rows[0].number.html).toContain(
-        '<span class="govuk-visually-hidden">Select </span>'
+        'aria-describedby="prn-spoken-prn-1"></a>'
       )
+      expect(model.rows[0].number.html).toContain('aria-hidden="true"> </span>')
     }
   )
 
@@ -186,7 +195,7 @@ describe('buildPrnsViewModel', () => {
     expect(model.showAcceptSelectedButton).toBe(false)
     expect(model.rows[0].number.html).not.toContain('type="checkbox"')
     expect(model.rows[0].number.html).toContain(
-      `<a class="govuk-link" href="/producer/${pathId}/prns/prn-1?year=2026"><span aria-hidden="true">PRN123</span><span class="govuk-visually-hidden app-spoken-digits"> P R N 1 2 3</span></a>`
+      `<a class="govuk-link" href="/producer/${pathId}/prns/prn-1?year=2026" aria-describedby="prn-spoken-prn-1">PRN123</a><span id="prn-spoken-prn-1" class="govuk-visually-hidden app-spoken-digits" aria-hidden="true"> P R N 1 2 3</span>`
     )
     expect(model.rows[0].decemberWaste).toEqual({ text: 'Yes' })
   })

@@ -29,6 +29,22 @@ export function separateCharacters(value) {
 }
 
 /**
+ * The separated copy of a number for a control to point at with `aria-describedby`,
+ * so the control keeps the number as written for its name and voice control can
+ * match it. Hidden from assistive technology on its own so it is not read twice.
+ * @param {string | number | null | undefined} value
+ * @param {string} id
+ * @returns {import('nunjucks').runtime.SafeString}
+ */
+export function spokenDescription(value, id) {
+  const text = separateCharacters(String(value ?? ''))
+
+  return nunjucks.runtime.markSafe(
+    `<span id="${escapeHtml(id)}" class="govuk-visually-hidden app-spoken-digits" aria-hidden="true"> ${escapeHtml(text)}</span>`
+  )
+}
+
+/**
  * Renders a reference number so screen readers read it letter by letter and digit
  * by digit rather than as a word or one large number. Sighted users see the number as written; assistive
  * technology gets a visually hidden copy with every letter and digit separated. The hidden copy starts

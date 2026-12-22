@@ -69,9 +69,7 @@ test.describe('Producer PRNs list', () => {
     ).toBeVisible()
 
     await expect(page.getByRole('checkbox')).toHaveCount(3)
-    await expect(
-      page.getByRole('link', { name: spokenNumber('PRN001') })
-    ).toHaveAttribute(
+    await expect(page.getByRole('link', { name: 'PRN001' })).toHaveAttribute(
       'href',
       new RegExp(
         `/producer/${PRODUCER_ORGANISATION_ID}/prns/${PRODUCER_AWAITING_ACCEPTANCE_PRN_ID}\\?year=${year}$`
@@ -116,9 +114,7 @@ test.describe('Producer PRNs list', () => {
     await expect(plasticTable).toBeVisible()
     await expect(
       plasticTable.getByRole('row', {
-        name: new RegExp(
-          `${spokenNumber('PRN001')} 02 Apr 2026 Reprocessor Ltd 50`
-        )
+        name: /PRN001 02 Apr 2026 Reprocessor Ltd 50/
       })
     ).toBeVisible()
     await expect(
@@ -129,7 +125,7 @@ test.describe('Producer PRNs list', () => {
       page.getByRole('button', { name: 'Accept', exact: true })
     ).toBeEnabled()
 
-    await page.getByRole('link', { name: spokenNumber('PRN001') }).click()
+    await page.getByRole('link', { name: 'PRN001' }).click()
     await expect(page).toHaveURL(new RegExp(`${prnUrl.replace('?', '\\?')}$`))
     await expect(
       page.getByRole('heading', {
@@ -171,20 +167,20 @@ test.describe('Producer PRNs list', () => {
     expect(copied).not.toContain(spokenNumber('PRN001'))
   })
 
-  test('names each checkbox with the spoken number', async ({ page }) => {
+  test('names each link and checkbox by the number and describes it spoken', async ({
+    page
+  }) => {
     await visitAuthenticatedPath(
       page,
       `${producerPrnsPath()}?year=${INTEGRATION_OBLIGATION_YEAR}`
     )
 
     await expect(
-      page.getByRole('checkbox', {
-        name: new RegExp(`^Select ${spokenNumber('PRN001')}`)
-      })
-    ).toHaveCount(1)
+      page.getByRole('link', { name: 'PRN001', exact: true })
+    ).toHaveAccessibleDescription(spokenNumber('PRN001'))
     await expect(
-      page.getByRole('checkbox', { name: /^Select PRN001/ })
-    ).toHaveCount(0)
+      page.getByRole('checkbox', { name: 'Select PRN001', exact: true })
+    ).toHaveAccessibleDescription(spokenNumber('PRN001'))
   })
 
   test('accepts the selection and shows the confirmation', async ({ page }) => {
@@ -277,7 +273,7 @@ test.describe('Producer PRNs list', () => {
     ])
 
     const tick = page.getByRole('checkbox', {
-      name: new RegExp(spokenNumber('PRN001'))
+      name: /PRN001/
     })
     await Promise.all([
       page.waitForResponse(
@@ -307,7 +303,7 @@ test.describe('Producer PRNs list', () => {
       await expect(tick).toBeChecked()
     }
 
-    await page.getByRole('link', { name: spokenNumber('PRN001') }).click()
+    await page.getByRole('link', { name: 'PRN001' }).click()
     await expect(
       page.getByRole('heading', {
         name: 'Packaging waste recycling note',
@@ -441,10 +437,7 @@ test.describe('Producer PRNs list', () => {
 
     const rowFor = (number) =>
       page.getByRole('row').filter({
-        has: page.getByRole('link', {
-          name: spokenNumber(number),
-          exact: true
-        })
+        has: page.getByRole('link', { name: number, exact: true })
       })
     const flashRow = rowFor('PRN004')
     const flashLabel = flashRow.getByTestId('december-waste-label')
@@ -466,9 +459,7 @@ test.describe('Producer PRNs list', () => {
     )
     await expect(standardRow.getByRole('checkbox')).toHaveCount(1)
 
-    await flashRow
-      .getByRole('link', { name: spokenNumber('PRN004'), exact: true })
-      .click()
+    await flashRow.getByRole('link', { name: 'PRN004', exact: true }).click()
 
     await expect(page).toHaveURL(
       new RegExp(

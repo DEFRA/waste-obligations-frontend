@@ -7,4 +7,4 @@ export function capitalize(value) {
 export { assign }
 export { formatDate } from './format-date.js'
 export { formatCurrency } from './format-currency.js'
-export { spokenDigits } from './spoken-digits.js'
+export { spokenDescription, spokenDigits } from './spoken-digits.js'

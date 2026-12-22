@@ -20,7 +20,8 @@
           {% set tableRows = [] %}
           {% for row in group.rows %}
             {% set numberHtml %}
-              <a class="govuk-link" href="{{ row.href }}">{{ row.number | spokenDigits }}</a>
+              <a class="govuk-link" href="{{ row.href }}" aria-describedby="prn-spoken-{{ row.id }}">{{ row.number }}</a>
+              {{- row.number | spokenDescription('prn-spoken-' + row.id) }}
             {% endset %}
             {% set removeHtml %}
               <button type="submit" class="app-link-button govuk-link" name="removePrnId" value="{{ row.id }}" data-testid="remove-from-selection">
