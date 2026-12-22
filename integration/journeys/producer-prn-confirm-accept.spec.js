@@ -7,6 +7,7 @@ import {
   producerPrnPath
 } from '../fixtures/producer-scenario.js'
 import { visitAuthenticatedPath } from '../helpers/auth.js'
+import { addressOf } from '../helpers/address.js'
 
 test.describe('Producer PRN confirm-accept', () => {
   test('shows the are-you-sure page and returns to the PRN on No, go back', async ({
@@ -17,6 +18,9 @@ test.describe('Producer PRN confirm-accept', () => {
     const confirmUrl = `${producerConfirmAcceptPrnPath(prnId)}?year=${year}`
     const prnUrl = `${producerPrnPath(prnId)}?year=${year}`
     const prnHref = new RegExp(`${prnUrl.replace('?', '\\?')}$`)
+    const prnHrefAddress = new RegExp(
+      `${addressOf(prnUrl).replace('?', '\\?')}$`
+    )
 
     await visitAuthenticatedPath(page, confirmUrl)
 
@@ -43,7 +47,7 @@ test.describe('Producer PRN confirm-accept', () => {
     await expect(backLink).toHaveAttribute('href', prnHref)
 
     await goBack.click()
-    await expect(page).toHaveURL(prnHref)
+    await expect(page).toHaveURL(prnHrefAddress)
     await expect(
       page.getByRole('heading', {
         name: 'Packaging waste recycling note',

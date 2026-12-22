@@ -7,6 +7,7 @@ import {
   INTEGRATION_OBLIGATION_YEAR
 } from '../fixtures/csoc-scenario.js'
 import { visitAuthenticatedPath } from '../helpers/auth.js'
+import { addressOf } from '../helpers/address.js'
 
 test.describe('CSoC PRN confirm-accept', () => {
   test('shows the are-you-sure page and returns to the PRN on No, go back', async ({
@@ -17,6 +18,9 @@ test.describe('CSoC PRN confirm-accept', () => {
     const confirmUrl = `${csoConfirmAcceptPrnPath(prnId)}?year=${year}`
     const prnUrl = `${csoPrnPath(prnId)}?year=${year}`
     const prnHref = new RegExp(`${prnUrl.replace('?', '\\?')}$`)
+    const prnHrefAddress = new RegExp(
+      `${addressOf(prnUrl).replace('?', '\\?')}$`
+    )
 
     await visitAuthenticatedPath(page, confirmUrl)
 
@@ -40,6 +44,6 @@ test.describe('CSoC PRN confirm-accept', () => {
     await expect(goBack).toHaveAttribute('href', prnHref)
 
     await goBack.click()
-    await expect(page).toHaveURL(prnHref)
+    await expect(page).toHaveURL(prnHrefAddress)
   })
 })

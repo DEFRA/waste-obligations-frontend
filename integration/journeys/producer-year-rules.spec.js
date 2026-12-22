@@ -69,9 +69,7 @@ test.describe('Producer obligations year rules', () => {
         level: 1
       })
     ).toBeVisible()
-    expect(new URL(page.url()).searchParams.get('year')).toBe(
-      String(CURRENT_YEAR)
-    )
+    expect(new URL(page.url()).searchParams.get('year')).toBeNull()
   })
 
   test('the material page applies the same rule and keeps the material', async ({

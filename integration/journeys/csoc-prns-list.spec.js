@@ -10,6 +10,7 @@ import {
   csoPrnsPath
 } from '../fixtures/csoc-scenario.js'
 import { visitAuthenticatedPath } from '../helpers/auth.js'
+import { addressOf } from '../helpers/address.js'
 
 test.describe('CSoC PRNs list', () => {
   test('opens from manage obligations, lists awaiting-acceptance notes, and links to the PRN', async ({
@@ -30,7 +31,9 @@ test.describe('CSoC PRNs list', () => {
       })
       .click()
 
-    await expect(page).toHaveURL(new RegExp(`${listUrl.replace('?', '\\?')}$`))
+    await expect(page).toHaveURL(
+      new RegExp(`${addressOf(listUrl).replace('?', '\\?')}$`)
+    )
     await expect(page).toHaveTitle(/Accept or reject PRNs and PERNs/)
     await expect(
       page.getByRole('heading', {
@@ -79,7 +82,7 @@ test.describe('CSoC PRNs list', () => {
       .click()
 
     await expect(page).toHaveURL(
-      new RegExp(`${checkSelectionUrl.replace('?', '\\?')}$`)
+      new RegExp(`${addressOf(checkSelectionUrl).replace('?', '\\?')}$`)
     )
     await expect(page).toHaveTitle(/Check your selection before accepting/)
 
@@ -95,7 +98,9 @@ test.describe('CSoC PRNs list', () => {
     ).toBeVisible()
 
     await page.getByRole('link', { name: 'PRN101' }).click()
-    await expect(page).toHaveURL(new RegExp(`${prnUrl.replace('?', '\\?')}$`))
+    await expect(page).toHaveURL(
+      new RegExp(`${addressOf(prnUrl).replace('?', '\\?')}$`)
+    )
     await expect(
       page.getByRole('heading', {
         name: 'Packaging waste recycling note',
@@ -152,7 +157,7 @@ test.describe('CSoC PRNs list', () => {
 
     await expect(page).toHaveURL(
       new RegExp(
-        `/cso/${CSOC_COMPLIANCE_SCHEME_ID}/prns/${CSOC_DECEMBER_WASTE_PRN_ID}\\?year=${year}$`
+        `/cso/${CSOC_COMPLIANCE_SCHEME_ID}/prns/${CSOC_DECEMBER_WASTE_PRN_ID}$`
       )
     )
     const pageLabel = page.getByTestId('december-waste-label')

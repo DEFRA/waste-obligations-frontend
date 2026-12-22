@@ -11,6 +11,7 @@ import {
 } from '../fixtures/producer-scenario.js'
 import { visitAuthenticatedPath } from '../helpers/auth.js'
 import { spokenNumber } from '../helpers/spoken-number.js'
+import { addressOf } from '../helpers/address.js'
 
 test.describe('Producer PRNs list', () => {
   test('opens from manage obligations, lists awaiting-acceptance notes, and links to the PRN', async ({
@@ -31,7 +32,9 @@ test.describe('Producer PRNs list', () => {
       })
       .click()
 
-    await expect(page).toHaveURL(new RegExp(`${listUrl.replace('?', '\\?')}$`))
+    await expect(page).toHaveURL(
+      new RegExp(`${addressOf(listUrl).replace('?', '\\?')}$`)
+    )
     await expect(page).toHaveTitle(/Accept or reject PRNs and PERNs/)
     await expect(
       page.getByRole('heading', {
@@ -100,7 +103,7 @@ test.describe('Producer PRNs list', () => {
       .click()
 
     await expect(page).toHaveURL(
-      new RegExp(`${checkSelectionUrl.replace('?', '\\?')}$`)
+      new RegExp(`${addressOf(checkSelectionUrl).replace('?', '\\?')}$`)
     )
     await expect(page).toHaveTitle(/Check your selection before accepting/)
     await expect(
@@ -126,7 +129,9 @@ test.describe('Producer PRNs list', () => {
     ).toBeEnabled()
 
     await page.getByRole('link', { name: 'PRN001' }).click()
-    await expect(page).toHaveURL(new RegExp(`${prnUrl.replace('?', '\\?')}$`))
+    await expect(page).toHaveURL(
+      new RegExp(`${addressOf(prnUrl).replace('?', '\\?')}$`)
+    )
     await expect(
       page.getByRole('heading', {
         name: 'Packaging waste recycling note',
@@ -199,7 +204,7 @@ test.describe('Producer PRNs list', () => {
     await page.getByRole('button', { name: 'Accept', exact: true }).click()
 
     await expect(page).toHaveURL(
-      new RegExp(`${acceptedUrl.replace('?', '\\?')}$`)
+      new RegExp(`${addressOf(acceptedUrl).replace('?', '\\?')}$`)
     )
     await expect(page).toHaveTitle(/PRNs and PERNs accepted/)
     await expect(
@@ -223,7 +228,7 @@ test.describe('Producer PRNs list', () => {
         name: `View your ${year} recycling obligations progress`
       })
       .click()
-    await expect(page).toHaveURL(/\/obligations\?year=/)
+    await expect(page).toHaveURL(/\/obligations$/)
   })
 
   test('removes a PRN from the check-selection page and returns to the list when none remain', async ({
@@ -247,7 +252,9 @@ test.describe('Producer PRNs list', () => {
       })
       .click()
 
-    await expect(page).toHaveURL(new RegExp(`${listUrl.replace('?', '\\?')}$`))
+    await expect(page).toHaveURL(
+      new RegExp(`${addressOf(listUrl).replace('?', '\\?')}$`)
+    )
     await expect(page).toHaveTitle(/Accept or reject PRNs and PERNs/)
   })
 
@@ -292,7 +299,7 @@ test.describe('Producer PRNs list', () => {
 
         return (
           url.pathname.endsWith(producerPrnsPath()) &&
-          query.year === String(year) &&
+          query.year === undefined &&
           query.sort === 'TonnageDescending' &&
           query.material === 'Plastic' &&
           query.page === undefined
@@ -463,7 +470,7 @@ test.describe('Producer PRNs list', () => {
 
     await expect(page).toHaveURL(
       new RegExp(
-        `/producer/${PRODUCER_ORGANISATION_ID}/prns/${PRODUCER_DECEMBER_WASTE_PRN_ID}\\?year=${year}$`
+        `/producer/${PRODUCER_ORGANISATION_ID}/prns/${PRODUCER_DECEMBER_WASTE_PRN_ID}$`
       )
     )
     const pageLabel = page.getByTestId('december-waste-label')

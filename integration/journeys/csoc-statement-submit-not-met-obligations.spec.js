@@ -6,6 +6,7 @@ import {
   csoStatementPath
 } from '../fixtures/csoc-scenario.js'
 import { visitAuthenticatedPath } from '../helpers/auth.js'
+import { addressOf } from '../helpers/address.js'
 
 test.describe('CSoC statement submit not met obligations', () => {
   test('shows material not-met status without overall banner on submit', async ({
@@ -19,7 +20,7 @@ test.describe('CSoC statement submit not met obligations', () => {
     await visitAuthenticatedPath(page, statementAboutUrl)
     await page.getByRole('button', { name: 'Continue' }).click()
     await expect(page).toHaveURL(
-      new RegExp(`${submitUrl.replace('?', '\\?')}$`)
+      new RegExp(`${addressOf(submitUrl).replace('?', '\\?')}$`)
     )
 
     await expect(page.getByText('Not met').first()).toBeVisible()
