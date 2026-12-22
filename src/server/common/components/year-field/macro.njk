@@ -1,0 +1,6 @@
+{#- The year the page is for, posted back with the form so the action applies to it even when another tab has since chosen a different year. -#}
+{% macro appYearField(year) %}
+  {% if year %}
+    <input type="hidden" name="year" value="{{ year }}">
+  {% endif %}
+{% endmacro %}

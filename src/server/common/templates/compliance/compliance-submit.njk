@@ -4,6 +4,7 @@
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "govuk/components/input/macro.njk" import govukInput %}
 {% from "compliance-submit/csrf-field/macro.njk" import appCsrfField %}
+{% from "year-field/macro.njk" import appYearField %}
 {% from "compliance-submit/regulator-inset/macro.njk" import appComplianceSubmitRegulatorInset %}
 {% from "compliance-submit/summary-list/macro.njk" import appComplianceSubmitSummaryList %}
 {% from "compliance-submit/obligations-tables/macro.njk" import appComplianceSubmitObligationsTables %}
@@ -58,6 +59,7 @@
 
       <form method="post" novalidate>
         {{ appCsrfField(csrfToken, csrfCookieName) }}
+        {{ appYearField(pageYear) }}
         {% block formFieldsBeforeDeclaration %}{% endblock %}
         {{ govukInput({
           id: "fullName",
