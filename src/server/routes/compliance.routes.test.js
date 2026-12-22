@@ -1444,9 +1444,9 @@ describe('compliance routes', () => {
     )
     expect(result).toEqual(expect.stringContaining('Example Compliance Scheme'))
     expect(result).toEqual(expect.stringContaining('Scheme Operator Ltd'))
-    expect($('.govuk-summary-list__value .app-spoken-digits').text()).toBe(
-      '1 5 4 9 7 7'
-    )
+    expect(
+      $('.govuk-summary-list__value .app-spoken-digits').text().trim()
+    ).toBe('1 5 4 9 7 7')
     expect($('.govuk-summary-list__value [aria-hidden="true"]').text()).toBe(
       '154977'
     )

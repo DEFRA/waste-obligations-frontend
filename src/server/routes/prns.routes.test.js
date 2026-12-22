@@ -3559,14 +3559,14 @@ describe('prn routes', () => {
 
       expect(statusCode).toBe(statusCodes.ok)
       expect(
-        $('.app-inset-text strong .app-spoken-digits').first().text()
+        $('.app-inset-text strong .app-spoken-digits').first().text().trim()
       ).toBe('P R N 1 2 3')
       expect($('.app-inset-text strong [aria-hidden="true"]').text()).toBe(
         'PRN123'
       )
-      expect($('#accreditation\\ number .app-spoken-digits').text()).toBe(
-        'A C C - 4 5 6 7'
-      )
+      expect(
+        $('#accreditation\\ number .app-spoken-digits').text().trim()
+      ).toBe('A C C - 4 5 6 7')
       expect($('#accreditation\\ number [aria-hidden="true"]').text()).toBe(
         'ACC-4567'
       )
@@ -3581,7 +3581,7 @@ describe('prn routes', () => {
       expect(statusCode).toBe(statusCodes.ok)
       expect(
         $('.app-spoken-digits')
-          .map((_, element) => $(element).text())
+          .map((_, element) => $(element).text().trim())
           .get()
       ).toEqual(['P R N 1 2 3', 'A C C - 4 5 6 7'])
     })
@@ -3609,11 +3609,11 @@ describe('prn routes', () => {
 
       expect(statusCode).toBe(statusCodes.ok)
       expect(
-        $('.app-inset-text strong .app-spoken-digits').first().text()
+        $('.app-inset-text strong .app-spoken-digits').first().text().trim()
       ).toBe('P R N 1 2 3')
-      expect($('#accreditation\\ number .app-spoken-digits').text()).toBe(
-        'A C C - 4 5 6 7'
-      )
+      expect(
+        $('#accreditation\\ number .app-spoken-digits').text().trim()
+      ).toBe('A C C - 4 5 6 7')
     })
 
     test('uses PERN wording in the banner and inset for a PERN', async () => {
@@ -4524,7 +4524,7 @@ describe('prn routes', () => {
 
         expect(statusCode).toBe(statusCodes.ok)
         return $('.app-spoken-digits')
-          .map((_, element) => $(element).text())
+          .map((_, element) => $(element).text().trim())
           .get()
       }
 

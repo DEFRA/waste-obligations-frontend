@@ -11,14 +11,14 @@ describe('spokenDigits', () => {
     const html = String(spokenDigits('EX2069'))
 
     expect(html).toContain(
-      '<span class="govuk-visually-hidden app-spoken-digits">E X 2 0 6 9</span>'
+      '<span class="govuk-visually-hidden app-spoken-digits"> E X 2 0 6 9</span>'
     )
   })
 
   test('keeps hyphens and separates letters and digits in mixed numbers', () => {
     const html = String(spokenDigits('ABC-12-34'))
 
-    expect(html).toContain('>A B C - 1 2 - 3 4<')
+    expect(html).toContain('> A B C - 1 2 - 3 4<')
   })
 
   test('escapes markup in the value', () => {
@@ -34,5 +34,13 @@ describe('spokenDigits', () => {
 
   test('accepts a numeric value', () => {
     expect(String(spokenDigits(42))).toContain('4 2')
+  })
+
+  test('starts the hidden copy with a space so the two copies stay apart without the stylesheet', () => {
+    const html = String(spokenDigits('EX2069'))
+
+    expect(html).toContain(
+      '</span><span class="govuk-visually-hidden app-spoken-digits"> E X 2 0 6 9</span>'
+    )
   })
 })

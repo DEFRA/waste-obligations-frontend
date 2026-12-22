@@ -51,9 +51,9 @@ describe('recycling-note-row Component', () => {
     expect(
       $row('[id="accreditation number"] [aria-hidden="true"]').text()
     ).toBe('ACC-4567')
-    expect($row('[id="accreditation number"] .app-spoken-digits').text()).toBe(
-      'A C C - 4 5 6 7'
-    )
+    expect(
+      $row('[id="accreditation number"] .app-spoken-digits').text().trim()
+    ).toBe('A C C - 4 5 6 7')
   })
 
   test('leaves the value alone unless asked to read it digit by digit', () => {
