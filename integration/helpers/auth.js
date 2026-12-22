@@ -20,6 +20,10 @@ function parseExpectedPath(path) {
   return { expectedPathname, expectedQuery }
 }
 
+// The service keeps the year and language in the session and takes them out of
+// the address, so a page opened with them lands on the address without them.
+const SESSION_QUERY_KEYS = ['year', 'lang']
+
 function matchesExpectedPath(url, expectedPathname, expectedQuery) {
   if (
     url.pathname !== expectedPathname &&
@@ -28,11 +32,15 @@ function matchesExpectedPath(url, expectedPathname, expectedQuery) {
     return false
   }
 
-  if (!expectedQuery) {
-    return true
-  }
+  const remaining = new URLSearchParams(expectedQuery)
+  SESSION_QUERY_KEYS.forEach((key) => remaining.delete(key))
 
-  return url.search === `?${expectedQuery}`
+  // A year the user cannot choose is left in the address for the page to
+  // deal with, so the address as asked for is also accepted.
+  return (
+    url.search === (remaining.size ? `?${remaining}` : '') ||
+    (expectedQuery !== '' && url.search === `?${expectedQuery}`)
+  )
 }
 
 export async function visitAuthenticatedPath(

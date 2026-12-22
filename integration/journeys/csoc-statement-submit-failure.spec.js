@@ -6,6 +6,7 @@ import {
   csoStatementPath
 } from '../fixtures/csoc-scenario.js'
 import { visitAuthenticatedPath } from '../helpers/auth.js'
+import { addressOf } from '../helpers/address.js'
 
 test.describe('CSoC statement submit failure', () => {
   test('shows the service error page when the obligations API cannot save the declaration', async ({
@@ -18,7 +19,7 @@ test.describe('CSoC statement submit failure', () => {
     await visitAuthenticatedPath(page, statementAboutUrl)
     await page.getByRole('button', { name: 'Continue' }).click()
     await expect(page).toHaveURL(
-      new RegExp(`${submitUrl.replace('?', '\\?')}$`)
+      new RegExp(`${addressOf(submitUrl).replace('?', '\\?')}$`)
     )
 
     await page.getByRole('radio', { name: 'Yes' }).check()
@@ -28,7 +29,7 @@ test.describe('CSoC statement submit failure', () => {
     await page.getByRole('button', { name: 'Confirm and submit' }).click()
 
     await expect(page).toHaveURL(
-      new RegExp(`${submitUrl.replace('?', '\\?')}$`)
+      new RegExp(`${addressOf(submitUrl).replace('?', '\\?')}$`)
     )
 
     const main = page.locator('#main-content')

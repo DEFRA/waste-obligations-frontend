@@ -18,7 +18,7 @@ const CHOOSE_YEAR_HEADING =
 test.describe('Producer PRN choose year to accept into', () => {
   const year = INTEGRATION_OBLIGATION_YEAR
   const chooseYearHref = new RegExp(
-    `${producerChooseYearPrnPath(PRODUCER_DECEMBER_WASTE_PRN_ID)}\\?year=${year}$`
+    `${producerChooseYearPrnPath(PRODUCER_DECEMBER_WASTE_PRN_ID)}$`
   )
 
   async function openChooseYear(page) {
@@ -72,7 +72,7 @@ test.describe('Producer PRN choose year to accept into', () => {
 
     await expect(page).toHaveURL(
       new RegExp(
-        `${producerConfirmAcceptPrnPath(PRODUCER_DECEMBER_WASTE_PRN_ID)}\\?year=${year}&acceptYear=2027$`
+        `${producerConfirmAcceptPrnPath(PRODUCER_DECEMBER_WASTE_PRN_ID)}\\?acceptYear=2027$`
       )
     )
     await expect(
@@ -104,7 +104,7 @@ test.describe('Producer PRN choose year to accept into', () => {
 
     await expect(page).toHaveURL(
       new RegExp(
-        `${producerConfirmAcceptPrnPath(PRODUCER_AWAITING_ACCEPTANCE_PRN_ID)}\\?year=${year}$`
+        `${producerConfirmAcceptPrnPath(PRODUCER_AWAITING_ACCEPTANCE_PRN_ID)}$`
       )
     )
     await expect(
