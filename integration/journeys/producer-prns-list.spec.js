@@ -149,6 +149,44 @@ test.describe('Producer PRNs list', () => {
     )
   })
 
+  test('copying the PRN page returns the visible number and not its spoken copy', async ({
+    page
+  }) => {
+    await visitAuthenticatedPath(
+      page,
+      `${producerPrnPath(PRODUCER_AWAITING_ACCEPTANCE_PRN_ID)}?year=${INTEGRATION_OBLIGATION_YEAR}`
+    )
+    await expect(page.locator('.app-spoken-digits').first()).toBeAttached()
+
+    const copied = await page.evaluate(() => {
+      const range = document.createRange()
+      range.selectNodeContents(document.querySelector('main'))
+      const selection = window.getSelection()
+      selection.removeAllRanges()
+      selection.addRange(range)
+      return selection.toString()
+    })
+
+    expect(copied).toContain('PRN001')
+    expect(copied).not.toContain(spokenNumber('PRN001'))
+  })
+
+  test('names each checkbox with the spoken number', async ({ page }) => {
+    await visitAuthenticatedPath(
+      page,
+      `${producerPrnsPath()}?year=${INTEGRATION_OBLIGATION_YEAR}`
+    )
+
+    await expect(
+      page.getByRole('checkbox', {
+        name: new RegExp(`^Select ${spokenNumber('PRN001')}`)
+      })
+    ).toHaveCount(1)
+    await expect(
+      page.getByRole('checkbox', { name: /^Select PRN001/ })
+    ).toHaveCount(0)
+  })
+
   test('accepts the selection and shows the confirmation', async ({ page }) => {
     const year = INTEGRATION_OBLIGATION_YEAR
     const listUrl = `${producerPrnsPath()}?year=${year}`

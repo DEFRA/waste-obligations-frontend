@@ -108,6 +108,35 @@ describe('buildPrnsViewModel', () => {
     expect(model.rows[1].number.html).toContain('value="prn-2" checked>')
   })
 
+  test('names the checkbox with the separated number, not the plain one', () => {
+    const model = buildPrnsViewModel({
+      prns: [buildPrn()],
+      pathId,
+      userType: 'cso',
+      locale: 'en',
+      now
+    })
+
+    expect(model.rows[0].number.html).toContain(
+      '<span class="govuk-visually-hidden">Select P R N 1 2 3</span>'
+    )
+    expect(model.rows[0].number.html).not.toContain('Select PRN123')
+  })
+
+  test('names the checkbox with the separated number in Welsh', () => {
+    const model = buildPrnsViewModel({
+      prns: [buildPrn()],
+      pathId,
+      userType: 'cso',
+      locale: 'cy',
+      now
+    })
+
+    expect(model.rows[0].number.html).toContain(
+      '<span class="govuk-visually-hidden">Select P R N 1 2 3</span>'
+    )
+  })
+
   test('ticks nothing when no PRNs are selected', () => {
     const model = buildPrnsViewModel({
       prns: [buildPrn()],
