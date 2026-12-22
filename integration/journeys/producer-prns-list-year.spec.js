@@ -6,6 +6,7 @@ import {
   producerPrnsPath
 } from '../fixtures/producer-scenario.js'
 import { visitAuthenticatedPath } from '../helpers/auth.js'
+import { spokenNumber } from '../helpers/spoken-number.js'
 
 // The integration clock starts on 15 Dec 2026, inside the December waste
 // window. The API owns the year rule, so the stubs answer per
@@ -40,7 +41,9 @@ test.describe('Producer PRNs list is filtered by year', () => {
 
     await expect(listHeading(page, YEAR)).toBeVisible()
     for (const number of ['PRN001', 'PRN002', 'PRN003', 'PRN004']) {
-      await expect(page.getByRole('link', { name: number })).toHaveCount(1)
+      await expect(
+        page.getByRole('link', { name: spokenNumber(number) })
+      ).toHaveCount(1)
     }
     await expect(page.getByText('Showing 1 to 4 of 4')).toBeVisible()
 
@@ -50,9 +53,13 @@ test.describe('Producer PRNs list is filtered by year', () => {
     )
 
     await expect(listHeading(page, NEXT_YEAR)).toBeVisible()
-    await expect(page.getByRole('link', { name: 'PRN004' })).toBeVisible()
+    await expect(
+      page.getByRole('link', { name: spokenNumber('PRN004') })
+    ).toBeVisible()
     for (const number of ['PRN001', 'PRN002', 'PRN003']) {
-      await expect(page.getByRole('link', { name: number })).toHaveCount(0)
+      await expect(
+        page.getByRole('link', { name: spokenNumber(number) })
+      ).toHaveCount(0)
     }
     await expect(page.getByText('Showing 1 to 1 of 1')).toBeVisible()
   })
@@ -93,6 +100,8 @@ test.describe('Producer PRNs list is filtered by year', () => {
     await expect(page).toHaveURL(/[?&]page=4(&|$)/)
     await expect(listHeading(page, YEAR)).toBeVisible()
     await expect(page.getByText('Showing 4 to 4 of 4')).toBeVisible()
-    await expect(page.getByRole('link', { name: 'PRN004' })).toBeVisible()
+    await expect(
+      page.getByRole('link', { name: spokenNumber('PRN004') })
+    ).toBeVisible()
   })
 })

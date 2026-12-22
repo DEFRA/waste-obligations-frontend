@@ -3,6 +3,7 @@ import { expect, test } from '../fixtures/test.js'
 import { INTEGRATION_OBLIGATION_YEAR } from '../fixtures/shared.js'
 import { csoObligationsPath, csoPrnsPath } from '../fixtures/csoc-scenario.js'
 import { visitAuthenticatedPath } from '../helpers/auth.js'
+import { spokenNumber } from '../helpers/spoken-number.js'
 
 // The integration clock starts on 15 Dec 2026, inside the December waste
 // window. The stubbed awaiting-acceptance list holds one standard 2026 note
@@ -37,15 +38,21 @@ test.describe('CSO PRNs list is filtered by year', () => {
 
     await expect(listHeading(page, YEAR)).toBeVisible()
     for (const number of ['PRN101', 'PRN102']) {
-      await expect(page.getByRole('link', { name: number })).toHaveCount(1)
+      await expect(
+        page.getByRole('link', { name: spokenNumber(number) })
+      ).toHaveCount(1)
     }
     await expect(page.getByText('Showing 1 to 2 of 2')).toBeVisible()
 
     await visitAuthenticatedPath(page, `${csoPrnsPath()}?year=${NEXT_YEAR}`)
 
     await expect(listHeading(page, NEXT_YEAR)).toBeVisible()
-    await expect(page.getByRole('link', { name: 'PRN102' })).toBeVisible()
-    await expect(page.getByRole('link', { name: 'PRN101' })).toHaveCount(0)
+    await expect(
+      page.getByRole('link', { name: spokenNumber('PRN102') })
+    ).toBeVisible()
+    await expect(
+      page.getByRole('link', { name: spokenNumber('PRN101') })
+    ).toHaveCount(0)
     await expect(page.getByText('Showing 1 to 1 of 1')).toBeVisible()
   })
 
@@ -81,6 +88,8 @@ test.describe('CSO PRNs list is filtered by year', () => {
     await expect(page).toHaveURL(/[?&]page=2(&|$)/)
     await expect(listHeading(page, YEAR)).toBeVisible()
     await expect(page.getByText('Showing 2 to 2 of 2')).toBeVisible()
-    await expect(page.getByRole('link', { name: 'PRN102' })).toBeVisible()
+    await expect(
+      page.getByRole('link', { name: spokenNumber('PRN102') })
+    ).toBeVisible()
   })
 })

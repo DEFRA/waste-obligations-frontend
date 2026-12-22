@@ -10,6 +10,7 @@ import {
   csoPrnsPath
 } from '../fixtures/csoc-scenario.js'
 import { visitAuthenticatedPath } from '../helpers/auth.js'
+import { spokenNumber } from '../helpers/spoken-number.js'
 
 test.describe('CSoC PRNs list', () => {
   test('opens from manage obligations, lists awaiting-acceptance notes, and links to the PRN', async ({
@@ -49,7 +50,9 @@ test.describe('CSoC PRNs list', () => {
       page.getByRole('columnheader', { name: 'PRN or PERN number' })
     ).toBeVisible()
     await expect(page.getByRole('checkbox')).toHaveCount(1)
-    await expect(page.getByRole('link', { name: 'PRN101' })).toHaveAttribute(
+    await expect(
+      page.getByRole('link', { name: spokenNumber('PRN101') })
+    ).toHaveAttribute(
       'href',
       new RegExp(
         `/cso/${CSOC_COMPLIANCE_SCHEME_ID}/prns/${CSOC_AWAITING_ACCEPTANCE_PRN_ID}\\?year=${year}$`
@@ -87,14 +90,16 @@ test.describe('CSoC PRNs list', () => {
     await expect(steelTable).toBeVisible()
     await expect(
       steelTable.getByRole('row', {
-        name: /PRN101 01 Jul 2026 Steel Recyclers 10/
+        name: new RegExp(
+          `${spokenNumber('PRN101')} 01 Jul 2026 Steel Recyclers 10`
+        )
       })
     ).toBeVisible()
     await expect(
       steelTable.getByRole('row', { name: /^Total 10/ })
     ).toBeVisible()
 
-    await page.getByRole('link', { name: 'PRN101' }).click()
+    await page.getByRole('link', { name: spokenNumber('PRN101') }).click()
     await expect(page).toHaveURL(new RegExp(`${prnUrl.replace('?', '\\?')}$`))
     await expect(
       page.getByRole('heading', {
@@ -125,9 +130,12 @@ test.describe('CSoC PRNs list', () => {
     await visitAuthenticatedPath(page, `${csoPrnsPath()}?year=${year}`)
 
     const rowFor = (number) =>
-      page
-        .getByRole('row')
-        .filter({ has: page.getByRole('link', { name: number, exact: true }) })
+      page.getByRole('row').filter({
+        has: page.getByRole('link', {
+          name: spokenNumber(number),
+          exact: true
+        })
+      })
     const flashRow = rowFor('PRN102')
     const flashLabel = flashRow.getByTestId('december-waste-label')
 
@@ -148,7 +156,9 @@ test.describe('CSoC PRNs list', () => {
     )
     await expect(standardRow.getByRole('checkbox')).toHaveCount(1)
 
-    await flashRow.getByRole('link', { name: 'PRN102', exact: true }).click()
+    await flashRow
+      .getByRole('link', { name: spokenNumber('PRN102'), exact: true })
+      .click()
 
     await expect(page).toHaveURL(
       new RegExp(
