@@ -1146,7 +1146,7 @@ describe('compliance routes', () => {
       )
     })
 
-    test('an unknown language gives English, and the links back to Packaging then ask for English', async () => {
+    test('an unknown language is ignored, so the language in use stays and the links back to Packaging ask for it', async () => {
       const inWelsh = await injectAuthed(
         server,
         {
@@ -1164,9 +1164,9 @@ describe('compliance routes', () => {
       )
 
       expect(statusCode).toBe(statusCodes.ok)
-      expect(result).toContain('<html lang="en"')
-      expect(result).toContain('/report-data?lang=en')
-      expect(result).not.toContain('/report-data?lang=cy')
+      expect(result).toContain('<html lang="cy"')
+      expect(result).toContain('/report-data?lang=cy')
+      expect(result).not.toContain('/report-data?lang=en')
     })
 
     test('submitting acts on the year the page showed when another tab has since chosen a different year', async () => {

@@ -68,7 +68,7 @@ test.describe('Year and language kept between pages', () => {
     await expect(page.locator('h1')).toContainText(String(year))
   })
 
-  test('an unknown language is removed and the page is shown in English', async ({
+  test('an unknown language is ignored and removed, and the language in use stays', async ({
     page
   }) => {
     await visitAuthenticatedPath(
@@ -79,23 +79,21 @@ test.describe('Year and language kept between pages', () => {
     await visitAuthenticatedPath(page, `${producerObligationsPath()}?lang=fr`)
 
     expect(currentAddress(page).search).toBe('')
-    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+    await expect(page.locator('html')).toHaveAttribute('lang', 'cy')
     await expect(page.locator('h1')).toContainText(String(year))
   })
 
-  test('a year the user cannot choose is not kept', async ({ page }) => {
+  test('a year the user cannot choose is ignored and removed, and the year in use stays', async ({
+    page
+  }) => {
     await visitAuthenticatedPath(
       page,
       `${producerObligationsPath()}?year=${year}`
     )
 
-    await visitAuthenticatedPath(
-      page,
-      `${producerObligationsPath()}?year=1999`,
-      { expectExactPath: false, keepsAddress: true }
-    )
-    await visitAuthenticatedPath(page, producerObligationsPath())
+    await visitAuthenticatedPath(page, `${producerObligationsPath()}?year=1999`)
 
+    expect(currentAddress(page).search).toBe('')
     await expect(page.locator('h1')).toContainText(String(year))
   })
 
