@@ -1,3 +1,4 @@
+import { isSafeReturnPath } from '#/config/paths.js'
 import { now } from '#/server/common/helpers/clock.js'
 import { USER_LOCALE_SESSION_KEY } from '#/server/common/helpers/i18n/get-locale.js'
 import {
@@ -83,6 +84,13 @@ function giveRequestYear(request, year) {
 }
 
 function onReadRequest(request, h) {
+  // The address is sent back as a redirect, so a path that a browser could
+  // read as another website's address ("//example.org" or "/\example.org") is
+  // left alone for the route to answer, and nothing is kept from it.
+  if (!isSafeReturnPath(request.path)) {
+    return h.continue
+  }
+
   const removed = new Set()
 
   if ('lang' in request.query) {

@@ -24,7 +24,12 @@ function parseExpectedPath(path) {
 // the address, so a page opened with them lands on the address without them.
 const SESSION_QUERY_KEYS = ['year', 'lang']
 
-function matchesExpectedPath(url, expectedPathname, expectedQuery) {
+function matchesExpectedPath(
+  url,
+  expectedPathname,
+  expectedQuery,
+  { keepsAddress = false } = {}
+) {
   if (
     url.pathname !== expectedPathname &&
     !url.pathname.endsWith(expectedPathname)
@@ -35,18 +40,19 @@ function matchesExpectedPath(url, expectedPathname, expectedQuery) {
   const remaining = new URLSearchParams(expectedQuery)
   SESSION_QUERY_KEYS.forEach((key) => remaining.delete(key))
 
-  // A year the user cannot choose is left in the address for the page to
-  // deal with, so the address as asked for is also accepted.
+  // The year and language are taken out of the address. The one case that
+  // keeps them is a year the user cannot choose, which a journey says it
+  // expects with `keepsAddress`.
   return (
     url.search === (remaining.size ? `?${remaining}` : '') ||
-    (expectedQuery !== '' && url.search === `?${expectedQuery}`)
+    (keepsAddress && expectedQuery !== '' && url.search === `?${expectedQuery}`)
   )
 }
 
 export async function visitAuthenticatedPath(
   page,
   path,
-  { expectExactPath = true } = {}
+  { expectExactPath = true, keepsAddress = false } = {}
 ) {
   const { expectedPathname, expectedQuery } = parseExpectedPath(path)
 
@@ -54,7 +60,9 @@ export async function visitAuthenticatedPath(
 
   if (page.url().includes('/signin-oidc')) {
     await page.waitForURL((url) =>
-      matchesExpectedPath(url, expectedPathname, expectedQuery)
+      matchesExpectedPath(url, expectedPathname, expectedQuery, {
+        keepsAddress
+      })
     )
   }
 
@@ -65,7 +73,11 @@ export async function visitAuthenticatedPath(
   }
 
   const currentUrl = new URL(page.url())
-  if (!matchesExpectedPath(currentUrl, expectedPathname, expectedQuery)) {
+  if (
+    !matchesExpectedPath(currentUrl, expectedPathname, expectedQuery, {
+      keepsAddress
+    })
+  ) {
     throw new Error(
       `Expected to land on ${path} but got ${page.url()}. Check the integration server entry point and stack.`
     )

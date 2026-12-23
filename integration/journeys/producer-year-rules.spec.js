@@ -90,7 +90,11 @@ test.describe('Producer obligations year rules', () => {
   })
 
   test('a year that is not a whole number is rejected', async ({ page }) => {
-    await visitAuthenticatedPath(page, `${producerObligationsPath()}?year=abc`)
+    await visitAuthenticatedPath(
+      page,
+      `${producerObligationsPath()}?year=abc`,
+      { keepsAddress: true }
+    )
 
     await expect(
       page.getByRole('heading', { name: 'Bad Request' })
@@ -100,7 +104,9 @@ test.describe('Producer obligations year rules', () => {
   test('the PRN list does not offer a year beyond next year', async ({
     page
   }) => {
-    await visitAuthenticatedPath(page, `${producerPrnsPath()}?year=2028`)
+    await visitAuthenticatedPath(page, `${producerPrnsPath()}?year=2028`, {
+      keepsAddress: true
+    })
 
     await expect(
       page.getByRole('heading', { name: 'Bad Request' })

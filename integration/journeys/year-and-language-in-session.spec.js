@@ -1,10 +1,15 @@
 import { expect, test } from '../fixtures/test.js'
 
+import { csoStatementPath } from '../fixtures/csoc-scenario.js'
 import {
   INTEGRATION_OBLIGATION_YEAR,
+  PRODUCER_AWAITING_ACCEPTANCE_PRN_ID,
   PRODUCER_ORGANISATION_ID,
   producerCertificatePath,
-  producerObligationsPath
+  producerConfirmAcceptPrnPath,
+  producerConfirmRejectPrnPath,
+  producerObligationsPath,
+  producerPrnsPath
 } from '../fixtures/producer-scenario.js'
 import { visitAuthenticatedPath } from '../helpers/auth.js'
 
@@ -87,7 +92,7 @@ test.describe('Year and language kept between pages', () => {
     await visitAuthenticatedPath(
       page,
       `${producerObligationsPath()}?year=1999`,
-      { expectExactPath: false }
+      { expectExactPath: false, keepsAddress: true }
     )
     await visitAuthenticatedPath(page, producerObligationsPath())
 
@@ -138,5 +143,48 @@ test.describe('Year and language kept between pages', () => {
 
     await expect(page).toHaveTitle(/Certificate of compliance submitted/)
     expect(await declarationRequestYearsSince(startedAt)).toEqual([year])
+  })
+  test.describe('every form that acts on a year carries the year of its page', () => {
+    const formYear = (page) =>
+      page.locator('form input[type="hidden"][name="year"]')
+
+    test('the accept and reject confirmations', async ({ page }) => {
+      await visitAuthenticatedPath(
+        page,
+        `${producerConfirmAcceptPrnPath(PRODUCER_AWAITING_ACCEPTANCE_PRN_ID)}?year=${year}`
+      )
+      await expect(formYear(page)).toHaveValue(String(year))
+
+      await visitAuthenticatedPath(
+        page,
+        `${producerConfirmRejectPrnPath(PRODUCER_AWAITING_ACCEPTANCE_PRN_ID)}?year=${year}`
+      )
+      await expect(formYear(page)).toHaveValue(String(year))
+    })
+
+    test('the check selection page', async ({ page }) => {
+      await visitAuthenticatedPath(page, `${producerPrnsPath()}?year=${year}`)
+      await page.getByRole('checkbox').first().check()
+      await page
+        .getByRole('button', { name: 'Accept selected PRNs and PERNs' })
+        .click()
+
+      await expect(page).toHaveTitle(/Check your selection before accepting/)
+      await expect(formYear(page)).toHaveValue(String(year))
+    })
+
+    test('the certificate and statement of compliance', async ({ page }) => {
+      await visitAuthenticatedPath(
+        page,
+        `${producerCertificatePath('/submit')}?year=${year}`
+      )
+      await expect(formYear(page)).toHaveValue(String(year))
+
+      await visitAuthenticatedPath(
+        page,
+        `${csoStatementPath('/submit')}?year=${year}`
+      )
+      await expect(formYear(page)).toHaveValue(String(year))
+    })
   })
 })
