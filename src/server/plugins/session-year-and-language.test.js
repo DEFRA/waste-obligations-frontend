@@ -171,7 +171,7 @@ describe('sessionYearAndLanguage plugin', () => {
   })
 
   describe('a value that is not valid', () => {
-    test('an unknown language is removed and English replaces the language in use', async () => {
+    test('an unknown language is ignored and removed, and the language in use stays', async () => {
       const { get } = await browse()
 
       await get('/without-year?lang=cy')
@@ -180,27 +180,60 @@ describe('sessionYearAndLanguage plugin', () => {
 
       expect(unknown.statusCode).toBe(302)
       expect(unknown.headers.location).toBe('/without-year')
+      expect(next.result.locale).toBe('cy')
+    })
+
+    test('an unknown language with no language in use leaves the default', async () => {
+      const { get } = await browse()
+
+      const unknown = await get('/without-year?lang=fr')
+      const next = await get('/without-year')
+
+      expect(unknown.headers.location).toBe('/without-year')
       expect(next.result.locale).toBe('en')
     })
 
-    test('a year that cannot be chosen is left for the route to decide and the saved year stays', async () => {
+    test.each([
+      ['a year too far away', '2030'],
+      ['a year long past', '1999'],
+      ['a value that is not a year', 'abc'],
+      ['a year that is not four digits', '202'],
+      ['an empty year', '']
+    ])(
+      '%s is ignored and removed, and the saved year stays',
+      async (_, value) => {
+        const { get } = await browse()
+
+        await get('/with-year?year=2025')
+        const invalid = await get(`/with-year?year=${value}&from=search`)
+        const next = await get('/with-year')
+
+        expect(invalid.statusCode).toBe(302)
+        expect(invalid.headers.location).toBe('/with-year?from=search')
+        expect(next.result.year).toBe(2025)
+      }
+    )
+
+    test('a year that cannot be chosen is left for the route when none is saved', async () => {
       const { get } = await browse()
 
-      await get('/with-year?year=2026')
       const unchoosable = await get('/with-year?year=1999')
-      const next = await get('/with-year')
+      const notAYear = await get('/with-year?year=abc')
 
       expect(unchoosable.statusCode).toBe(200)
       expect(unchoosable.result.year).toBe(1999)
-      expect(next.result.year).toBe(2026)
+      expect(notAYear.statusCode).toBe(400)
     })
 
-    test('a year that is not a whole number is left for the route to decide', async () => {
+    test('a year repeated in the address is ignored and removed', async () => {
       const { get } = await browse()
 
-      const response = await get('/with-year?year=abc')
+      await get('/with-year?year=2025')
+      const repeated = await get('/with-year?year=2026&year=2025')
+      const next = await get('/with-year')
 
-      expect(response.statusCode).toBe(400)
+      expect(repeated.headers.location).toBe('/with-year')
+      expect(next.result.year).toBe(2025)
     })
   })
 

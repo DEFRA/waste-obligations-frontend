@@ -2,7 +2,6 @@ import { isSafeReturnPath } from '#/config/paths.js'
 import { now } from '#/server/common/helpers/clock.js'
 import { USER_LOCALE_SESSION_KEY } from '#/server/common/helpers/i18n/get-locale.js'
 import {
-  DEFAULT_LOCALE,
   isSupportedLocale,
   normaliseLocale
 } from '#/server/common/helpers/i18n/locales.js'
@@ -93,22 +92,30 @@ function onReadRequest(request, h) {
 
   const removed = new Set()
 
+  // A language that is not supported is ignored: the one already in use stays,
+  // and the value is taken out of the address all the same.
   if ('lang' in request.query) {
     const language = normaliseLocale(request.query.lang)
 
-    // An unknown language falls back to English, the default.
-    request.yar.set(
-      USER_LOCALE_SESSION_KEY,
-      isSupportedLocale(language) ? language : DEFAULT_LOCALE
-    )
+    if (isSupportedLocale(language)) {
+      request.yar.set(USER_LOCALE_SESSION_KEY, language)
+    }
+
     removed.add('lang')
   }
 
-  const year = choosableYear(request.query.year)
+  if ('year' in request.query) {
+    const year = choosableYear(request.query.year)
 
-  if (year !== null) {
-    request.yar.set(SESSION_YEAR_KEY, year)
-    removed.add('year')
+    if (year !== null) {
+      request.yar.set(SESSION_YEAR_KEY, year)
+      removed.add('year')
+    } else if (readSessionYear(request) !== null) {
+      // The year in use stays. With none in use, the route decides what a year
+      // the user cannot choose leads to: the current year, the compliance
+      // record page or an error.
+      removed.add('year')
+    }
   }
 
   if (removed.size > 0) {

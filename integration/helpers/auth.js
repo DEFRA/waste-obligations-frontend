@@ -41,8 +41,9 @@ function matchesExpectedPath(
   SESSION_QUERY_KEYS.forEach((key) => remaining.delete(key))
 
   // The year and language are taken out of the address. The one case that
-  // keeps them is a year the user cannot choose, which a journey says it
-  // expects with `keepsAddress`.
+  // keeps them is a year the user cannot choose when no year is in use yet,
+  // which the route answers itself. A journey says it expects that with
+  // `keepsAddress`.
   return (
     url.search === (remaining.size ? `?${remaining}` : '') ||
     (keepsAddress && expectedQuery !== '' && url.search === `?${expectedQuery}`)
