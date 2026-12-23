@@ -170,6 +170,22 @@ function buildCertificateSubmitRedisPayload(
   }
 }
 
+async function expectNumbersSpokenCharacterByCharacter(html) {
+  const { load } = await import('cheerio')
+  const $ = load(html)
+  const spoken = $('.govuk-summary-list__value .app-spoken-digits')
+
+  expect(spoken.length).toBeGreaterThan(0)
+  spoken.each((_, element) => {
+    const visible = $(element).prev('[aria-hidden="true"]').text()
+
+    expect($(element).text()).toContain(' ')
+    expect($(element).text().replaceAll(' ', '')).toBe(
+      visible.replaceAll(' ', '')
+    )
+  })
+}
+
 describe('compliance routes', () => {
   let server
   let redisStore
@@ -1025,6 +1041,7 @@ describe('compliance routes', () => {
       )
     )
     expect(result).toEqual(expect.stringContaining('Petrie and Tew Limited'))
+    await expectNumbersSpokenCharacterByCharacter(result)
     expect(result).not.toEqual(
       expect.stringContaining('Recycling obligations have been met')
     )
@@ -1146,6 +1163,7 @@ describe('compliance routes', () => {
       expect.stringContaining('data-document-type="Certificate"')
     )
     expect(result).toEqual(expect.stringContaining('Test User'))
+    await expectNumbersSpokenCharacterByCharacter(result)
   })
 
   test('GET /producer/{organisationId}/compliance/certificate/{complianceDeclarationId} returns 404 when declaration is Cancelled', async () => {
@@ -1551,7 +1569,12 @@ describe('compliance routes', () => {
     )
     expect(result).toEqual(expect.stringContaining('Example Compliance Scheme'))
     expect(result).toEqual(expect.stringContaining('Scheme Operator Ltd'))
-    expect(result).toEqual(expect.stringContaining('154977'))
+    expect(
+      $('.govuk-summary-list__value .app-spoken-digits').text().trim()
+    ).toBe('1 5 4 9 7 7')
+    expect($('.govuk-summary-list__value [aria-hidden="true"]').text()).toBe(
+      '154977'
+    )
     expect(result).toEqual(expect.stringContaining('1 High Street'))
     expect(result).toEqual(expect.stringContaining('BS1 1AA'))
     expect(result).toEqual(expect.stringContaining('Test User'))
@@ -1916,6 +1939,7 @@ describe('compliance routes', () => {
     )
     expect(result).toEqual(expect.stringContaining('Statement verified by:'))
     expect(result).toEqual(expect.stringContaining('Jane Doe'))
+    await expectNumbersSpokenCharacterByCharacter(result)
     expect(result).toEqual(
       expect.stringContaining('Return to your recycling obligations')
     )

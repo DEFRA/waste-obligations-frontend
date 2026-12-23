@@ -3549,7 +3549,11 @@ describe('prn routes', () => {
 
     const insetLines = ($) =>
       $('.app-inset-text > .govuk-heading-m')
-        .map((_, line) => textOf($(line)))
+        .map((_, line) => {
+          const visible = $(line).clone()
+          visible.find('.app-spoken-digits').remove()
+          return textOf(visible)
+        })
         .get()
 
     const buttonTexts = ($) =>
@@ -3572,6 +3576,71 @@ describe('prn routes', () => {
         'Year of issue: 2026',
         'Accepted towards 2026 recycling obligations'
       ])
+    })
+
+    test('announces the PRN and accreditation numbers digit by digit', async () => {
+      const { $, statusCode } = await getAcceptedPrn(
+        { number: 'PRN123', accreditationNumber: 'ACC-4567' },
+        '?year=2026'
+      )
+
+      expect(statusCode).toBe(statusCodes.ok)
+      expect(
+        $('.app-inset-text strong .app-spoken-digits').first().text().trim()
+      ).toBe('P R N 1 2 3')
+      expect($('.app-inset-text strong [aria-hidden="true"]').text()).toBe(
+        'PRN123'
+      )
+      expect(
+        $('#accreditation\\ number .app-spoken-digits').text().trim()
+      ).toBe('A C C - 4 5 6 7')
+      expect($('#accreditation\\ number [aria-hidden="true"]').text()).toBe(
+        'ACC-4567'
+      )
+    })
+
+    test('announces the numbers character by character on the Welsh page', async () => {
+      const { $, statusCode } = await getAcceptedPrn(
+        { number: 'PRN123', accreditationNumber: 'ACC-4567' },
+        '?year=2026&lang=cy'
+      )
+
+      expect(statusCode).toBe(statusCodes.ok)
+      expect(
+        $('.app-spoken-digits')
+          .map((_, element) => $(element).text().trim())
+          .get()
+      ).toEqual(['P R N 1 2 3', 'A C C - 4 5 6 7'])
+    })
+
+    test('announces the numbers character by character behind a reverse proxy prefix', async () => {
+      const { load } = await import('cheerio')
+      getPrnMock.mockResolvedValue(
+        buildPrn({
+          status: 'Accepted',
+          obligationYear: 2026,
+          number: 'PRN123',
+          accreditationNumber: 'ACC-4567'
+        })
+      )
+      const { result, statusCode } = await injectAuthed(
+        server,
+        {
+          method: 'GET',
+          url: `${prnPath}?year=2026`,
+          headers: { 'x-forwarded-prefix': FORWARDED_PREFIX }
+        },
+        authHeaders
+      )
+      const $ = load(result)
+
+      expect(statusCode).toBe(statusCodes.ok)
+      expect(
+        $('.app-inset-text strong .app-spoken-digits').first().text().trim()
+      ).toBe('P R N 1 2 3')
+      expect(
+        $('#accreditation\\ number .app-spoken-digits').text().trim()
+      ).toBe('A C C - 4 5 6 7')
     })
 
     test('uses PERN wording in the banner and inset for a PERN', async () => {
@@ -4465,6 +4534,34 @@ describe('prn routes', () => {
         expect(updatePrnStatusesMock).not.toHaveBeenCalled()
       }
     )
+
+    test('announces the numbers character by character on the PRN list and the check selection page', async () => {
+      const { load } = await import('cheerio')
+      const { sessionHeaders } = await selectPrns([
+        secondPlasticPrnId,
+        steelPrnId
+      ])
+      const spokenNumbers = async (url) => {
+        const { result, statusCode } = await server.inject({
+          method: 'GET',
+          url,
+          headers: sessionHeaders
+        })
+        const $ = load(result)
+
+        expect(statusCode).toBe(statusCodes.ok)
+        return $('.app-spoken-digits')
+          .map((_, element) => $(element).text().trim())
+          .get()
+      }
+
+      expect(await spokenNumbers(listUrl)).toEqual(
+        expect.arrayContaining(['P R N 7 8 9', 'P E R N 4 5 6'])
+      )
+      expect(await spokenNumbers(checkSelectionUrl)).toEqual(
+        expect.arrayContaining(['P R N 7 8 9', 'P E R N 4 5 6'])
+      )
+    })
 
     test('lists the selected PRNs in one table per material with totals', async () => {
       const { sessionHeaders } = await selectPrns([

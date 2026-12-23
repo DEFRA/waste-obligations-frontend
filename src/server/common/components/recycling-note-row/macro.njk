@@ -9,7 +9,7 @@
     </div>
     <div class="govuk-grid-column-three-quarters">
       <div class="govuk-label govuk-!-font-size-19 {{selector}}" id="{{selector}}">
-        {{params.value}}
+        {{ params.value | spokenDigits if params.spokenDigits else params.value }}
       </div>
     </div>
   </div>

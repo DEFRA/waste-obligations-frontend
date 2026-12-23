@@ -1,3 +1,7 @@
+import {
+  escapeHtml,
+  spokenDescription
+} from '#/config/nunjucks/filters/spoken-digits.js'
 import { translate } from '#/server/common/helpers/i18n/translate.js'
 import { now as applicationNow } from '#/server/common/helpers/clock.js'
 import { withForwardedPrefix } from '#/server/common/helpers/proxy/forwarded-prefix.js'
@@ -37,14 +41,6 @@ const COLUMN_KEYS = [
   'issuerNote'
 ]
 
-function escapeHtml(value) {
-  return String(value)
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-}
-
 function decemberWasteText(locale, prn) {
   return prn.decemberWaste
     ? translate(locale, 'prns.list.yes')
@@ -80,25 +76,30 @@ function buildNumberCellHtml({
   selected,
   locale
 }) {
-  const number = escapeHtml(prn.number)
-  const link = `<a class="govuk-link" href="${viewHref}">${number}</a>`
+  const number = String(prn.number ?? '')
+  const descriptionId = `prn-spoken-${prn.id}`
+  const describedBy = `aria-describedby="${escapeHtml(descriptionId)}"`
+  const link = `<a class="govuk-link" href="${viewHref}" ${describedBy}>${escapeHtml(number)}</a>`
+  const description = spokenDescription(number, descriptionId)
 
   if (!canMultiSelect) {
-    return link
+    return `${link}${description}`
   }
 
   const checkboxId = `prn-select-${escapeHtml(prn.id)}`
+  // The link inside the label supplies the number, so the hidden text leaves it out
   const hint = escapeHtml(
-    translate(locale, 'prns.list.selectPrnHiddenText', { number: prn.number })
+    translate(locale, 'prns.list.selectPrnHiddenText', { number: '' })
   )
 
   return `<div class="govuk-checkboxes govuk-checkboxes--small" data-module="govuk-checkboxes">
   <div class="govuk-checkboxes__item">
-    <input class="govuk-checkboxes__input" id="${checkboxId}" name="selectedPrnIds" type="checkbox" value="${escapeHtml(prn.id)}"${selected ? ' checked' : ''}>
+    <input class="govuk-checkboxes__input" id="${checkboxId}" name="selectedPrnIds" type="checkbox" ${describedBy} value="${escapeHtml(prn.id)}"${selected ? ' checked' : ''}>
     <label class="govuk-label govuk-checkboxes__label" for="${checkboxId}">
       <span class="govuk-visually-hidden">${hint}</span>
       ${link}
     </label>
+    ${description}
   </div>
 </div>`
 }

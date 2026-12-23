@@ -20,7 +20,7 @@
   },
   {
     key: { text: p.ct('summaryList', 'organisationId') },
-    value: { text: organisationNumber }
+    value: { html: organisationNumber | spokenDigits }
   },
   {
     key: { text: p.ct('summaryList', 'address') },

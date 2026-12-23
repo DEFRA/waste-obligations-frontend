@@ -10,6 +10,7 @@ import {
   producerPrnsPath
 } from '../fixtures/producer-scenario.js'
 import { visitAuthenticatedPath } from '../helpers/auth.js'
+import { spokenNumber } from '../helpers/spoken-number.js'
 
 test.describe('Producer PRNs list', () => {
   test('opens from manage obligations, lists awaiting-acceptance notes, and links to the PRN', async ({
@@ -144,6 +145,44 @@ test.describe('Producer PRNs list', () => {
     )
   })
 
+  test('copying the PRN page returns the visible number and not its spoken copy', async ({
+    page
+  }) => {
+    await visitAuthenticatedPath(
+      page,
+      `${producerPrnPath(PRODUCER_AWAITING_ACCEPTANCE_PRN_ID)}?year=${INTEGRATION_OBLIGATION_YEAR}`
+    )
+    await expect(page.locator('.app-spoken-digits').first()).toBeAttached()
+
+    const copied = await page.evaluate(() => {
+      const range = document.createRange()
+      range.selectNodeContents(document.querySelector('main'))
+      const selection = window.getSelection()
+      selection.removeAllRanges()
+      selection.addRange(range)
+      return selection.toString()
+    })
+
+    expect(copied).toContain('PRN001')
+    expect(copied).not.toContain(spokenNumber('PRN001'))
+  })
+
+  test('names each link and checkbox by the number and describes it spoken', async ({
+    page
+  }) => {
+    await visitAuthenticatedPath(
+      page,
+      `${producerPrnsPath()}?year=${INTEGRATION_OBLIGATION_YEAR}`
+    )
+
+    await expect(
+      page.getByRole('link', { name: 'PRN001', exact: true })
+    ).toHaveAccessibleDescription(spokenNumber('PRN001'))
+    await expect(
+      page.getByRole('checkbox', { name: 'Select PRN001', exact: true })
+    ).toHaveAccessibleDescription(spokenNumber('PRN001'))
+  })
+
   test('accepts the selection and shows the confirmation', async ({ page }) => {
     const year = INTEGRATION_OBLIGATION_YEAR
     const listUrl = `${producerPrnsPath()}?year=${year}`
@@ -203,7 +242,9 @@ test.describe('Producer PRNs list', () => {
     await expect(page).toHaveTitle(/Check your selection before accepting/)
 
     await page
-      .getByRole('button', { name: 'Remove from selection PRN001' })
+      .getByRole('button', {
+        name: `Remove from selection ${spokenNumber('PRN001')}`
+      })
       .click()
 
     await expect(page).toHaveURL(new RegExp(`${listUrl.replace('?', '\\?')}$`))
@@ -231,7 +272,9 @@ test.describe('Producer PRNs list', () => {
       page.getByLabel('Filter by').selectOption({ label: 'Plastic' })
     ])
 
-    const tick = page.getByRole('checkbox', { name: /PRN001/ })
+    const tick = page.getByRole('checkbox', {
+      name: /PRN001/
+    })
     await Promise.all([
       page.waitForResponse(
         (response) =>
@@ -393,9 +436,9 @@ test.describe('Producer PRNs list', () => {
     await visitAuthenticatedPath(page, `${producerPrnsPath()}?year=${year}`)
 
     const rowFor = (number) =>
-      page
-        .getByRole('row')
-        .filter({ has: page.getByRole('link', { name: number, exact: true }) })
+      page.getByRole('row').filter({
+        has: page.getByRole('link', { name: number, exact: true })
+      })
     const flashRow = rowFor('PRN004')
     const flashLabel = flashRow.getByTestId('december-waste-label')
 
