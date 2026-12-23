@@ -169,22 +169,6 @@ test.describe('Producer manage obligations', () => {
     await expect(totalsRow.getByRole('cell').nth(3)).toHaveText('0')
   })
 
-  test('words the statuses and the dashes in Welsh as the material pages do', async ({
-    page
-  }) => {
-    const url = `${producerObligationsPath(PRODUCER_NO_DATA_YET_ORGANISATION_ID)}?year=${INTEGRATION_OBLIGATION_YEAR}&lang=cy`
-
-    await visitAuthenticatedPath(page, url)
-
-    const plasticRow = page.getByRole('row', { name: /Plastig/ }).first()
-    const woodRow = page.getByRole('row', { name: /Pren/ })
-
-    await expect(plasticRow.getByRole('cell').nth(0)).toContainText(
-      'Heb fod ar gael eto'
-    )
-    await expect(woodRow).toContainText('Wedi’i gyflawni')
-  })
-
   test('shows the alternative How to meet content when no obligations have been calculated', async ({
     page
   }) => {

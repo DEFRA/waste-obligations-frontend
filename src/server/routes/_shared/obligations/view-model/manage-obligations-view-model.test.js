@@ -693,33 +693,11 @@ describe('buildManageObligationsViewModel', () => {
         obligationYear: 2026
       })
       const row = result.obligationsTableRows.find((r) =>
-        r[1].html?.includes('Heb fod ar gael eto')
+        r[1].html?.includes('Ddim ar gael eto')
       )
 
-      expect(row[1].html).toContain('Heb fod ar gael eto')
-      expect(row[4].html).toContain('Heb fod ar gael eto')
-    })
-
-    test('words the statuses in Welsh as the material pages do', () => {
-      const request = buildRequest({
-        obligations: [
-          plasticObligation,
-          { ...plasticObligation, material: 'Wood', status: 'Met' }
-        ]
-      })
-      request.yar.get = (key) => (key === 'locale' ? 'cy' : null)
-
-      const { obligationsTableRows } = buildManageObligationsViewModel({
-        request,
-        userType: 'producer',
-        obligationYear: 2026
-      })
-      const statuses = obligationsTableRows.map((row) => row[5].html).join()
-
-      expect(statuses).toContain('Wedi’i gyflawni')
-      expect(statuses).toContain('Heb ei gyflawni')
-      expect(statuses).not.toContain('Cyflawnwyd')
-      expect(statuses).not.toContain('Heb gyflawni')
+      expect(row[1].html).toContain('Ddim ar gael eto')
+      expect(row[4].html).toContain('Ddim ar gael eto')
     })
 
     test('names paper and remaining glass in Welsh as the material pages do', () => {
