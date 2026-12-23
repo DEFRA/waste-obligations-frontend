@@ -773,7 +773,7 @@
         "totalHeading": "Cyfanswm y rhwymedigaeth gwydr",
         "totalIntro": "Fe ddefnyddion ni'r fformwla yma i gyfrifo cyfanswm eich rhwymedigaeth gwydr",
         "xDefinition": "yw {{tonnage}} {{obligationUnit}} (cyfanswm y gwydr y rhoesoch chi wybod amdano ar gyfer {{reportedYear}}, i'r dunnell agosaf)",
-        "yDefinition": "yw {{percent}} (y targed ailgylchu ar gyfer {{regulationsYear}} ar gyfer gwydr)",
+        "yDefinition": "yw {{percent}}% (y targed ailgylchu ar gyfer gwydr a osodwyd gan reoliadau {{regulationsYear}})",
         "totalSummary": "Eich rhwymedigaeth gwydr (Z) yw",
         "tonnes": "o dunelli",
         "tonne": "tonne",
@@ -782,7 +782,7 @@
         "isLabel": "yw",
         "remainingHeading": "Rhwymedigaeth gweddill y gwydr",
         "remainingIntro": "I bennu'ch rhwymedigaeth ar gyfer gweddill y gwydr, rydyn ni'n tynnu'r rhwymedigaeth gwydr aildoddi o gyfanswm eich rhwymedigaeth.",
-        "remainingSummary": "Cyfanswm eich rhwymedigaeth ailgylchu gwydr yw",
+        "remainingSummary": "Eich rhwymedigaeth gweddill y gwydr yw",
         "tDefinition": "yw {{percent}}% (y targed ailgylchu ar gyfer gwydr aildoddi a osodwyd gan reoliadau 2024)"
       },
       "components": {
