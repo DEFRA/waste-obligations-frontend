@@ -693,11 +693,53 @@ describe('buildManageObligationsViewModel', () => {
         obligationYear: 2026
       })
       const row = result.obligationsTableRows.find((r) =>
-        r[1].html?.includes('Ddim ar gael eto')
+        r[1].html?.includes('Heb fod ar gael eto')
       )
 
-      expect(row[1].html).toContain('Ddim ar gael eto')
-      expect(row[4].html).toContain('Ddim ar gael eto')
+      expect(row[1].html).toContain('Heb fod ar gael eto')
+      expect(row[4].html).toContain('Heb fod ar gael eto')
+    })
+
+    test('words the statuses in Welsh as the material pages do', () => {
+      const request = buildRequest({
+        obligations: [
+          plasticObligation,
+          { ...plasticObligation, material: 'Wood', status: 'Met' }
+        ]
+      })
+      request.yar.get = (key) => (key === 'locale' ? 'cy' : null)
+
+      const { obligationsTableRows } = buildManageObligationsViewModel({
+        request,
+        userType: 'producer',
+        obligationYear: 2026
+      })
+      const statuses = obligationsTableRows.map((row) => row[5].html).join()
+
+      expect(statuses).toContain('Wedi’i gyflawni')
+      expect(statuses).toContain('Heb ei gyflawni')
+      expect(statuses).not.toContain('Cyflawnwyd')
+      expect(statuses).not.toContain('Heb gyflawni')
+    })
+
+    test('names paper and remaining glass in Welsh as the material pages do', () => {
+      const request = buildRequest({
+        obligations: [noData('Paper'), noData('Glass')]
+      })
+      request.yar.get = (key) => (key === 'locale' ? 'cy' : null)
+
+      const { obligationsTableRows, glassTableRows } =
+        buildManageObligationsViewModel({
+          request,
+          userType: 'producer',
+          obligationYear: 2026
+        })
+      const names = (rows) => rows.map((row) => row[0].html).join()
+
+      expect(names(obligationsTableRows)).toContain(
+        ">Papur, bwrdd neu ddeunydd cyfansawdd sy'n seiliedig ar ffeibrau</a>"
+      )
+      expect(names(glassTableRows)).toContain('>Gweddill y gwydr</a>')
     })
 
     test('sums the glass row when only one glass type has no data yet', () => {

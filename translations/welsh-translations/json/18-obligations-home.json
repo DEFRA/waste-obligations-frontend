@@ -555,6 +555,30 @@
       "english": "As the deadline of 31 January {{year}} has now passed, you can no longer resubmit your statement. {{regulator}} will contact you to discuss what happens next.",
       "welsh": "",
       "figmaUrl": ""
+    },
+    {
+      "translationKey": "obligations.home.components.obligationsTable.notAvailableYet",
+      "parentKey": "obligations-home",
+      "section": "Manage recycling obligations home page for producer and CSO users",
+      "english": "Not available yet",
+      "welsh": "Heb fod ar gael eto",
+      "figmaUrl": ""
+    },
+    {
+      "translationKey": "obligations.home.components.obligationsTable.obligationStatus.met",
+      "parentKey": "obligations-home",
+      "section": "Manage recycling obligations home page for producer and CSO users",
+      "english": "Met",
+      "welsh": "Wedi’i gyflawni",
+      "figmaUrl": ""
+    },
+    {
+      "translationKey": "obligations.home.components.obligationsTable.obligationStatus.notMet",
+      "parentKey": "obligations-home",
+      "section": "Manage recycling obligations home page for producer and CSO users",
+      "english": "Not met",
+      "welsh": "Heb ei gyflawni",
+      "figmaUrl": ""
     }
   ]
 }

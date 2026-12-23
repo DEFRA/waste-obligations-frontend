@@ -479,6 +479,20 @@ describe('obligation material calculation routes', () => {
       })
     })
 
+    test('words the glass targets and the remaining glass result in Welsh', async () => {
+      const { result, statusCode } = await get(`${url('glass')}&lang=cy`)
+      const text = pageText(result)
+
+      expect(statusCode).toBe(statusCodes.ok)
+      expect(
+        text.match(
+          /yw 76% \(y targed ailgylchu ar gyfer gwydr a osodwyd gan reoliadau 2024\)/g
+        )
+      ).toHaveLength(2)
+      expect(text).toContain('Eich rhwymedigaeth gweddill y gwydr yw:')
+      expect(text).not.toContain('Cyfanswm eich rhwymedigaeth ailgylchu gwydr')
+    })
+
     test('returns 400 for a year that is not a whole number', async () => {
       const { statusCode } = await get(
         `/producer/${organisationId}/obligations/aluminium?year=abc`
