@@ -1,6 +1,5 @@
 import { vi } from 'vitest'
 
-import { config } from '#/config/config.js'
 import {
   EPR_PACKAGING_APPROVED_PERSON_SERVICE_ROLE,
   EPR_PACKAGING_BASIC_USER_SERVICE_ROLE,
@@ -98,14 +97,11 @@ function mockObligationApis(server) {
 describe('obligation material calculation routes', () => {
   let server
   let authHeaders
-  let previousManageObligationsFlag
 
   const get = (url, headers) =>
     injectAuthed(server, { method: 'GET', url, headers }, authHeaders)
 
   beforeAll(async () => {
-    previousManageObligationsFlag = config.get('features.manageObligations')
-    config.set('features.manageObligations', true)
     ;({ server, authHeaders } = await startAuthenticatedTestServer())
   })
 
@@ -115,7 +111,6 @@ describe('obligation material calculation routes', () => {
 
   afterAll(async () => {
     await stopTestServer(server)
-    config.set('features.manageObligations', previousManageObligationsFlag)
   })
 
   describe('producer', () => {
@@ -641,11 +636,8 @@ describe('obligation material calculation routes', () => {
 
 describe('obligation material calculation routes for every service role', () => {
   let server
-  let previousManageObligationsFlag
 
   beforeAll(async () => {
-    previousManageObligationsFlag = config.get('features.manageObligations')
-    config.set('features.manageObligations', true)
     ;({ server } = await startAuthenticatedTestServer())
   })
 
@@ -656,7 +648,6 @@ describe('obligation material calculation routes for every service role', () => 
   afterAll(async () => {
     server.app.backendAccountApi = createMockBackendAccountApiService()
     await stopTestServer(server)
-    config.set('features.manageObligations', previousManageObligationsFlag)
   })
 
   const serviceRoles = [
@@ -695,11 +686,8 @@ describe('obligation material calculation routes for every service role', () => 
 
 describe('obligation material calculation routes for a user without a recognised service role', () => {
   let server
-  let previousManageObligationsFlag
 
   beforeAll(async () => {
-    previousManageObligationsFlag = config.get('features.manageObligations')
-    config.set('features.manageObligations', true)
     ;({ server } = await startAuthenticatedTestServer())
   })
 
@@ -710,7 +698,6 @@ describe('obligation material calculation routes for a user without a recognised
   afterAll(async () => {
     server.app.backendAccountApi = createMockBackendAccountApiService()
     await stopTestServer(server)
-    config.set('features.manageObligations', previousManageObligationsFlag)
   })
 
   test.each([
@@ -746,44 +733,6 @@ describe('obligation material calculation routes for a user without a recognised
 
       expect(statusCode).toBe(statusCodes.redirect)
       expect(headers.location).toBe('/signin-oidc')
-    }
-  )
-})
-
-describe('obligation material calculation routes when manageObligations is disabled', () => {
-  let server
-  let authHeaders
-  let previousManageObligationsFlag
-
-  beforeAll(async () => {
-    previousManageObligationsFlag = config.get('features.manageObligations')
-    config.set('features.manageObligations', false)
-    ;({ server, authHeaders } = await startAuthenticatedTestServer())
-  })
-
-  afterAll(async () => {
-    await stopTestServer(server)
-    config.set('features.manageObligations', previousManageObligationsFlag)
-  })
-
-  test.each([
-    [
-      'producer',
-      `/producer/${organisationId}/obligations/aluminium?year=${currentYear}`
-    ],
-    ['CSO', `/cso/${schemeId}/obligations/aluminium?year=${currentYear}`]
-  ])(
-    'shows the page not found error on the %s material route',
-    async (_label, url) => {
-      const { result, statusCode } = await injectAuthed(
-        server,
-        { method: 'GET', url },
-        authHeaders
-      )
-
-      expect(result).toContain('Page not found')
-
-      expect(statusCode).toBe(statusCodes.notFound)
     }
   )
 })

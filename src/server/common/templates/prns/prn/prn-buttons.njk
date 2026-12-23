@@ -35,7 +35,7 @@
         {{ govukButton({
             text: p.t("obligationProgressButton" if obligationsYear else "obligationProgressButtonNoYear", { year: obligationsYear }),
             classes: "govuk-button--secondary",
-            href: obligationsLink if obligationsLinkOnCdp else packagingObligationsLink
+            href: obligationsLink
         })}}
       {% endif %}
       </div>

@@ -4,7 +4,6 @@ import { formatOrganisationAddress } from '#/server/routes/_shared/compliance/co
 import { presentObligationsForCertificateSubmit } from '#/server/routes/producer/compliance/certificate-submit/obligation-presenter.js'
 
 import { resolveStatementComplianceStatus } from './statement-compliance-status.js'
-import { dashWhenNoDataYet } from '#/server/routes/_shared/compliance/no-data-yet.js'
 import {
   formatSubmissionDate,
   formatWholeTonnes,
@@ -13,17 +12,13 @@ import {
 
 const STATEMENT_VIEW_LOCALE = 'compliance.statementView'
 
-function mapRowForView(row, dashWhenNoData) {
-  const formatNullable = dashWhenNoData
-    ? formatWholeTonnesOrNull
-    : formatWholeTonnes
-
+function mapRowForView(row) {
   return {
     ...row,
-    obligationToMeet: formatNullable(row.obligationToMeet),
+    obligationToMeet: formatWholeTonnesOrNull(row.obligationToMeet),
     awaitingAcceptance: formatWholeTonnes(row.awaitingAcceptance),
     accepted: formatWholeTonnes(row.accepted),
-    outstanding: formatNullable(row.outstanding)
+    outstanding: formatWholeTonnesOrNull(row.outstanding)
   }
 }
 
@@ -34,20 +29,17 @@ export function buildStatementViewModel({ declaration, locale = 'en' }) {
 
   const organisation = declaration.organisation
   const complianceSchemeName = organisation.complianceSchemeName ?? ''
-  const dashWhenNoData = dashWhenNoDataYet()
   const { overallStatus, obligationsRows, glassRows } =
     presentObligationsForCertificateSubmit(declaration.obligations, {
       locale,
       pageLocaleBase: STATEMENT_VIEW_LOCALE,
-      dashWhenNoData
+      dashWhenNoData: true
     })
   const obligationStatus = declaration.obligationStatus ?? overallStatus
   const presentedObligationRows = obligationsRows.map((row) =>
-    mapRowForView(row, dashWhenNoData)
+    mapRowForView(row)
   )
-  const presentedGlassRows = glassRows.map((row) =>
-    mapRowForView(row, dashWhenNoData)
-  )
+  const presentedGlassRows = glassRows.map((row) => mapRowForView(row))
   const complianceStatus = resolveStatementComplianceStatus(declaration)
 
   return {

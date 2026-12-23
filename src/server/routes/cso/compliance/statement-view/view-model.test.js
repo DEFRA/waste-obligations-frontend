@@ -1,6 +1,4 @@
-import { afterEach, beforeEach, describe, expect, test } from 'vitest'
-
-import { config } from '#/config/config.js'
+import { describe, expect, test } from 'vitest'
 
 import { buildStatementViewModel } from './view-model.js'
 
@@ -167,16 +165,6 @@ describe('buildStatementViewModel for materials with no data yet', () => {
   const DASH = 'aria-hidden="true">-</span>'
   const rowFor = (rows, name) => rows.find((row) => name.test(row[0].text))
 
-  let previousFlag
-
-  beforeEach(() => {
-    previousFlag = config.get('features.manageObligations')
-  })
-
-  afterEach(() => {
-    config.set('features.manageObligations', previousFlag)
-  })
-
   const build = (obligations) =>
     buildStatementViewModel({
       declaration: buildDeclaration({
@@ -186,10 +174,6 @@ describe('buildStatementViewModel for materials with no data yet', () => {
     })
 
   describe('with the Manage Obligations feature on', () => {
-    beforeEach(() => {
-      config.set('features.manageObligations', true)
-    })
-
     test('shows dashes in the obligation and outstanding columns for a No data yet material', () => {
       const { obligationsTableRows } = build([noDataYet('Plastic')])
       const row = rowFor(obligationsTableRows, /plastic/i)
@@ -249,20 +233,6 @@ describe('buildStatementViewModel for materials with no data yet', () => {
 
       expect(row[1].html).toContain('Ddim ar gael eto')
       expect(row[4].html).toContain('Ddim ar gael eto')
-    })
-  })
-
-  describe('with the Manage Obligations feature off', () => {
-    beforeEach(() => {
-      config.set('features.manageObligations', false)
-    })
-
-    test('keeps showing 0 for a No data yet material, as before', () => {
-      const { obligationsTableRows } = build([noDataYet('Plastic')])
-      const row = rowFor(obligationsTableRows, /plastic/i)
-
-      expect(row[1]).toMatchObject({ text: '0' })
-      expect(row[4]).toMatchObject({ text: '0' })
     })
   })
 })

@@ -1,4 +1,3 @@
-import { config } from '#/config/config.js'
 import { withForwardedPrefix } from '#/server/common/helpers/proxy/forwarded-prefix.js'
 import { obligationMaterialSlug } from '#/server/routes/_shared/obligations/obligation-materials.js'
 import {
@@ -21,9 +20,7 @@ export function buildPageLinks(request, pathId, isProducer, obligationYear) {
   const prnsPath = isProducer
     ? producerPrnsPath(pathId, obligationYear)
     : csoPrnsPath(pathId, obligationYear)
-  const acceptRejectPath = config.get('features.showPrns')
-    ? withForwardedPrefix(request, prnsPath)
-    : null
+  const acceptRejectPath = withForwardedPrefix(request, prnsPath)
   const submitPath = isProducer
     ? `/producer/${pathId}/compliance/certificate?year=${obligationYear}`
     : `/cso/${pathId}/compliance/statement?year=${obligationYear}`
@@ -71,10 +68,6 @@ export function buildAcceptRejectPath(
   request,
   { isProducer, pathId, obligationYear }
 ) {
-  if (!config.get('features.showPrns')) {
-    return null
-  }
-
   const prnsPath = isProducer
     ? producerPrnsPath(pathId, obligationYear)
     : csoPrnsPath(pathId, obligationYear)

@@ -1,5 +1,4 @@
 import { organisationForMissingDeclaration } from '#/server/routes/_shared/obligations/_middlewares/organisation-for-missing-declaration.js'
-import { config } from '#/config/config.js'
 import {
   startAuthenticatedTestServer,
   stopTestServer
@@ -76,11 +75,8 @@ function checkPrerequisites(pre) {
 }
 
 test('all registered routes group independent reads after access and redirect checks', async () => {
-  const flags = ['features.showPrns', 'features.manageObligations']
-  const previous = flags.map((key) => config.get(key))
   let server
   try {
-    for (const key of flags) config.set(key, true)
     const started = await startAuthenticatedTestServer()
     server = started.server
     const routes = server.table().filter((route) => route.settings.pre?.length)
@@ -92,7 +88,6 @@ test('all registered routes group independent reads after access and redirect ch
       ).not.toThrow()
     }
   } finally {
-    flags.forEach((key, i) => config.set(key, previous[i]))
     if (server) await stopTestServer(server)
   }
 })

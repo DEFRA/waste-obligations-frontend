@@ -106,7 +106,6 @@ function buildOrganisation(overrides = {}) {
 describe('prn routes', () => {
   let server
   let authHeaders
-  let previousShowPrnsFlag
 
   const getOrganisationMock = vi.fn()
   const getOrganisationPrnsMock = vi.fn()
@@ -115,8 +114,6 @@ describe('prn routes', () => {
   const updatePrnStatusesMock = vi.fn()
 
   beforeAll(async () => {
-    previousShowPrnsFlag = config.get('features.showPrns')
-    config.set('features.showPrns', true)
     ;({ server, authHeaders } = await startAuthenticatedTestServer())
   })
 
@@ -142,7 +139,6 @@ describe('prn routes', () => {
 
   afterAll(async () => {
     await stopTestServer(server)
-    config.set('features.showPrns', previousShowPrnsFlag)
   })
 
   test.each([
@@ -996,95 +992,50 @@ describe('prn routes', () => {
       )
     })
 
-    test('shows the obligations button for a resolved PRN when manageObligations is enabled, prefixed for a reverse proxy', async () => {
-      const previousManageObligationsFlag = config.get(
-        'features.manageObligations'
-      )
-      config.set('features.manageObligations', true)
+    test('shows the obligations button for a resolved PRN when a year is resolved, prefixed for a reverse proxy', async () => {
       getPrnMock.mockResolvedValue(
         buildPrn({ status: 'Accepted', obligationYear: 2026 })
       )
 
-      try {
-        const { result, statusCode } = await injectAuthed(
-          server,
-          {
-            method: 'GET',
-            url,
-            headers: { 'x-forwarded-prefix': FORWARDED_PREFIX }
-          },
-          authHeaders
-        )
+      const { result, statusCode } = await injectAuthed(
+        server,
+        {
+          method: 'GET',
+          url,
+          headers: { 'x-forwarded-prefix': FORWARDED_PREFIX }
+        },
+        authHeaders
+      )
 
-        expect(statusCode).toBe(statusCodes.ok)
-        expect(result).toEqual(
-          expect.stringContaining(
-            'View your 2026 recycling obligations progress'
-          )
+      expect(statusCode).toBe(statusCodes.ok)
+      expect(result).toEqual(
+        expect.stringContaining('View your 2026 recycling obligations progress')
+      )
+      expect(result).toEqual(
+        expect.stringContaining(
+          `href="${FORWARDED_PREFIX}/producer/${organisationId}/obligations?year=2026"`
         )
-        expect(result).toEqual(
-          expect.stringContaining(
-            `href="${FORWARDED_PREFIX}/producer/${organisationId}/obligations?year=2026"`
-          )
-        )
-      } finally {
-        config.set('features.manageObligations', previousManageObligationsFlag)
-      }
+      )
     })
 
-    test('hides the obligations button for a resolved PRN when manageObligations is disabled', async () => {
-      const previousManageObligationsFlag = config.get(
-        'features.manageObligations'
-      )
-      config.set('features.manageObligations', false)
-      getPrnMock.mockResolvedValue(
-        buildPrn({ status: 'Accepted', obligationYear: 2026 })
-      )
-
-      try {
-        const { result, statusCode } = await injectAuthed(
-          server,
-          { method: 'GET', url },
-          authHeaders
-        )
-
-        expect(statusCode).toBe(statusCodes.ok)
-        expect(result).not.toEqual(
-          expect.stringContaining(
-            'View your 2026 recycling obligations progress'
-          )
-        )
-      } finally {
-        config.set('features.manageObligations', previousManageObligationsFlag)
-      }
-    })
-
-    test('hides the obligations button when no year is resolved, even if manageObligations is enabled', async () => {
-      const previousManageObligationsFlag = config.get(
-        'features.manageObligations'
-      )
-      config.set('features.manageObligations', true)
+    test('hides the obligations button when no year is resolved', async () => {
       getPrnMock.mockResolvedValue(
         buildPrn({ status: 'Accepted', obligationYear: undefined })
       )
 
-      try {
-        const { result, statusCode } = await injectAuthed(
-          server,
-          {
-            method: 'GET',
-            url: `/producer/${organisationId}/prns/${prnId}`
-          },
-          authHeaders
-        )
+      const { result, statusCode } = await injectAuthed(
+        server,
+        {
+          method: 'GET',
+          url: `/producer/${organisationId}/prns/${prnId}`
+        },
+        authHeaders
+      )
 
-        expect(statusCode).toBe(statusCodes.ok)
-        expect(result).not.toEqual(
-          expect.stringContaining('recycling obligations progress')
-        )
-      } finally {
-        config.set('features.manageObligations', previousManageObligationsFlag)
-      }
+      expect(statusCode).toBe(statusCodes.ok)
+      expect(result).not.toEqual(
+        expect.stringContaining('recycling obligations progress')
+      )
     })
 
     test('returns 403 when the user is not enrolled in the organisation', async () => {
@@ -1592,40 +1543,6 @@ describe('prn routes', () => {
       const $ = await openCancelledNote('producer', 'PRN', '&lang=cy')
 
       expect(textOf($('[data-prn-print]'))).toBe("Lawrlwytho'r PRN yma fel PDF")
-    })
-
-    describe('with the PRN pages switched off', () => {
-      let flagOffServer
-      let flagOffAuthHeaders
-
-      beforeAll(async () => {
-        config.set('features.showPrns', false)
-        ;({ server: flagOffServer, authHeaders: flagOffAuthHeaders } =
-          await startAuthenticatedTestServer())
-      })
-
-      afterAll(async () => {
-        await stopTestServer(flagOffServer)
-        config.set('features.showPrns', true)
-      })
-
-      test.each(['producer', 'cso'])(
-        "the %s's cancelled note page is not there",
-        async (account) => {
-          const base =
-            account === 'cso'
-              ? `/cso/${schemeId}/prns/${prnId}`
-              : `/producer/${organisationId}/prns/${prnId}`
-          const { statusCode } = await injectAuthed(
-            flagOffServer,
-            { method: 'GET', url: `${base}?year=2026` },
-            flagOffAuthHeaders
-          )
-
-          expect(statusCode).toBe(statusCodes.notFound)
-          expect(getPrnMock).not.toHaveBeenCalled()
-        }
-      )
     })
   })
 
@@ -2692,95 +2609,50 @@ describe('prn routes', () => {
       )
     })
 
-    test('shows the obligations button for a resolved PRN when manageObligations is enabled, prefixed for a reverse proxy', async () => {
-      const previousManageObligationsFlag = config.get(
-        'features.manageObligations'
-      )
-      config.set('features.manageObligations', true)
+    test('shows the obligations button for a resolved PRN when a year is resolved, prefixed for a reverse proxy', async () => {
       getPrnMock.mockResolvedValue(
         buildPrn({ status: 'Accepted', obligationYear: 2026 })
       )
 
-      try {
-        const { result, statusCode } = await injectAuthed(
-          server,
-          {
-            method: 'GET',
-            url,
-            headers: { 'x-forwarded-prefix': FORWARDED_PREFIX }
-          },
-          authHeaders
-        )
+      const { result, statusCode } = await injectAuthed(
+        server,
+        {
+          method: 'GET',
+          url,
+          headers: { 'x-forwarded-prefix': FORWARDED_PREFIX }
+        },
+        authHeaders
+      )
 
-        expect(statusCode).toBe(statusCodes.ok)
-        expect(result).toEqual(
-          expect.stringContaining(
-            'View your 2026 recycling obligations progress'
-          )
+      expect(statusCode).toBe(statusCodes.ok)
+      expect(result).toEqual(
+        expect.stringContaining('View your 2026 recycling obligations progress')
+      )
+      expect(result).toEqual(
+        expect.stringContaining(
+          `href="${FORWARDED_PREFIX}/cso/${schemeId}/obligations?year=2026"`
         )
-        expect(result).toEqual(
-          expect.stringContaining(
-            `href="${FORWARDED_PREFIX}/cso/${schemeId}/obligations?year=2026"`
-          )
-        )
-      } finally {
-        config.set('features.manageObligations', previousManageObligationsFlag)
-      }
+      )
     })
 
-    test('hides the obligations button for a resolved PRN when manageObligations is disabled', async () => {
-      const previousManageObligationsFlag = config.get(
-        'features.manageObligations'
-      )
-      config.set('features.manageObligations', false)
-      getPrnMock.mockResolvedValue(
-        buildPrn({ status: 'Accepted', obligationYear: 2026 })
-      )
-
-      try {
-        const { result, statusCode } = await injectAuthed(
-          server,
-          { method: 'GET', url },
-          authHeaders
-        )
-
-        expect(statusCode).toBe(statusCodes.ok)
-        expect(result).not.toEqual(
-          expect.stringContaining(
-            'View your 2026 recycling obligations progress'
-          )
-        )
-      } finally {
-        config.set('features.manageObligations', previousManageObligationsFlag)
-      }
-    })
-
-    test('hides the obligations button when no year is resolved, even if manageObligations is enabled', async () => {
-      const previousManageObligationsFlag = config.get(
-        'features.manageObligations'
-      )
-      config.set('features.manageObligations', true)
+    test('hides the obligations button when no year is resolved', async () => {
       getPrnMock.mockResolvedValue(
         buildPrn({ status: 'Accepted', obligationYear: undefined })
       )
 
-      try {
-        const { result, statusCode } = await injectAuthed(
-          server,
-          {
-            method: 'GET',
-            url: `/cso/${schemeId}/prns/${prnId}`
-          },
-          authHeaders
-        )
+      const { result, statusCode } = await injectAuthed(
+        server,
+        {
+          method: 'GET',
+          url: `/cso/${schemeId}/prns/${prnId}`
+        },
+        authHeaders
+      )
 
-        expect(statusCode).toBe(statusCodes.ok)
-        expect(result).not.toEqual(
-          expect.stringContaining('recycling obligations progress')
-        )
-      } finally {
-        config.set('features.manageObligations', previousManageObligationsFlag)
-      }
+      expect(statusCode).toBe(statusCodes.ok)
+      expect(result).not.toEqual(
+        expect.stringContaining('recycling obligations progress')
+      )
     })
 
     test('returns 403 when the user does not operate the scheme', async () => {
@@ -3859,11 +3731,7 @@ describe('prn routes', () => {
       expect($('.pern-view').text()).toMatch(/December Waste\?\s*Yes/)
     })
 
-    test('shows the accepted-confirmation actions, using the CDP obligations page when it is enabled', async () => {
-      const previousManageObligationsFlag = config.get(
-        'features.manageObligations'
-      )
-      config.set('features.manageObligations', true)
+    test('shows the accepted-confirmation actions, using the CDP obligations page', async () => {
       const obligationsPath = prnPath.replace(
         `/prns/${prnId}`,
         '/obligations?year=2026'
@@ -3873,123 +3741,76 @@ describe('prn routes', () => {
         '/prns?year=2026'
       )
 
-      try {
-        const { load } = await import('cheerio')
-        getPrnMock.mockResolvedValue(
-          buildPrn({ status: 'Rejected', obligationYear: 2026 })
-        )
-        const { result, statusCode } = await injectAuthed(
-          server,
-          {
-            method: 'GET',
-            url: `${prnPath}?year=2026`,
-            headers: { 'x-forwarded-prefix': FORWARDED_PREFIX }
-          },
-          authHeaders
-        )
-        const $ = load(result)
-        const button = (label) =>
-          $('.govuk-button').filter(
-            (_, element) => textOf($(element)) === label
-          )
-
-        expect(statusCode).toBe(statusCodes.ok)
-        expect($('.notification-banner')).toHaveLength(0)
-        expect(
-          button('Accept or reject more PRNs and PERNs for 2026').attr('href')
-        ).toBe(`${FORWARDED_PREFIX}${acceptMorePath}`)
-        expect(
-          button('View your 2026 recycling obligations progress').attr('class')
-        ).toContain('govuk-button--secondary')
-        expect(
-          button('View your 2026 recycling obligations progress').attr('href')
-        ).toBe(`${FORWARDED_PREFIX}${obligationsPath}`)
-      } finally {
-        config.set('features.manageObligations', previousManageObligationsFlag)
-      }
-    })
-
-    test('links View recycling obligations to Azure in Welsh, for the year, when the CDP obligations page is disabled', async () => {
-      const previousManageObligationsFlag = config.get(
-        'features.manageObligations'
+      const { load } = await import('cheerio')
+      getPrnMock.mockResolvedValue(
+        buildPrn({ status: 'Rejected', obligationYear: 2026 })
       )
-      config.set('features.manageObligations', false)
-
-      try {
-        const { load } = await import('cheerio')
-        getPrnMock.mockResolvedValue(
-          buildPrn({ status: 'Rejected', obligationYear: 2026 })
-        )
-        const azureUrl = config.get(
-          'eprPackaging.manageYourRecyclingObligationsUrl'
-        )
-        const { result, statusCode } = await injectAuthed(
-          server,
-          { method: 'GET', url: `${prnPath}?year=2026&lang=cy` },
-          authHeaders
-        )
-        const $ = load(result)
-
-        expect(statusCode).toBe(statusCodes.ok)
-        expect($(`a.govuk-button[href^="${azureUrl}"]`).attr('href')).toBe(
-          `${azureUrl}?year=2026&lang=cy`
-        )
-      } finally {
-        config.set('features.manageObligations', previousManageObligationsFlag)
-      }
-    })
-
-    test('links View recycling obligations to Azure when the CDP obligations page is disabled', async () => {
-      const previousManageObligationsFlag = config.get(
-        'features.manageObligations'
+      const { result, statusCode } = await injectAuthed(
+        server,
+        {
+          method: 'GET',
+          url: `${prnPath}?year=2026`,
+          headers: { 'x-forwarded-prefix': FORWARDED_PREFIX }
+        },
+        authHeaders
       )
-      config.set('features.manageObligations', false)
+      const $ = load(result)
+      const button = (label) =>
+        $('.govuk-button').filter((_, element) => textOf($(element)) === label)
 
-      try {
-        const { load } = await import('cheerio')
-        getPrnMock.mockResolvedValue(
-          buildPrn({ status: 'Rejected', obligationYear: 2026 })
-        )
-        const { result, statusCode } = await injectAuthed(
-          server,
-          {
-            method: 'GET',
-            url: `${prnPath}?year=2026`,
-            headers: { 'x-forwarded-prefix': FORWARDED_PREFIX }
-          },
-          authHeaders
-        )
-        const $ = load(result)
-        const obligations = $('.govuk-button').filter(
-          (_, element) =>
-            textOf($(element)) ===
-            'View your 2026 recycling obligations progress'
-        )
-
-        expect(statusCode).toBe(statusCodes.ok)
-        expect(obligations.attr('href')).toBe(
-          `${config.get('eprPackaging.manageYourRecyclingObligationsUrl')}?year=2026`
-        )
-        expect(
-          getNonPrefixedServiceLinkHrefs(result, FORWARDED_PREFIX)
-        ).toEqual([])
-      } finally {
-        config.set('features.manageObligations', previousManageObligationsFlag)
-      }
+      expect(statusCode).toBe(statusCodes.ok)
+      expect($('.notification-banner')).toHaveLength(0)
+      expect(
+        button('Accept or reject more PRNs and PERNs for 2026').attr('href')
+      ).toBe(`${FORWARDED_PREFIX}${acceptMorePath}`)
+      expect(
+        button('View your 2026 recycling obligations progress').attr('class')
+      ).toContain('govuk-button--secondary')
+      expect(
+        button('View your 2026 recycling obligations progress').attr('href')
+      ).toBe(`${FORWARDED_PREFIX}${obligationsPath}`)
     })
 
     test('opens the year a December Waste note was accepted into from the accepted confirmation, and keeps accept-or-reject-more on the chosen year', async () => {
-      const previousManageObligationsFlag = config.get(
-        'features.manageObligations'
+      const { load } = await import('cheerio')
+      getPrnMock.mockResolvedValue(
+        buildPrn({
+          status: 'Accepted',
+          obligationYear: 2027,
+          decemberWaste: true
+        })
       )
-      config.set('features.manageObligations', true)
+      const { result, statusCode } = await injectAuthed(
+        server,
+        {
+          method: 'GET',
+          url: `${prnPath}?year=2026&confirmed=1`,
+          headers: { 'x-forwarded-prefix': FORWARDED_PREFIX }
+        },
+        authHeaders
+      )
+      const $ = load(result)
+      const hrefOf = (label) =>
+        $('.govuk-button')
+          .filter((_, element) => textOf($(element)) === label)
+          .attr('href')
 
-      try {
+      expect(statusCode).toBe(statusCodes.ok)
+      expect(hrefOf('View your 2027 recycling obligations progress')).toBe(
+        `${FORWARDED_PREFIX}${prnPath.replace(`/prns/${prnId}`, '/obligations?year=2027')}`
+      )
+      expect(hrefOf('Accept or reject more PRNs and PERNs for 2026')).toBe(
+        `${FORWARDED_PREFIX}${prnPath.replace(`/prns/${prnId}`, '/prns?year=2026')}`
+      )
+    })
+
+    describe('a December Waste note of one year rejected while managing the next', () => {
+      async function obligationsButton(query) {
         const { load } = await import('cheerio')
         getPrnMock.mockResolvedValue(
           buildPrn({
-            status: 'Accepted',
-            obligationYear: 2027,
+            status: 'Rejected',
+            obligationYear: 2026,
             decemberWaste: true
           })
         )
@@ -3997,69 +3818,20 @@ describe('prn routes', () => {
           server,
           {
             method: 'GET',
-            url: `${prnPath}?year=2026&confirmed=1`,
+            url: `${prnPath}${query}`,
             headers: { 'x-forwarded-prefix': FORWARDED_PREFIX }
           },
           authHeaders
         )
         const $ = load(result)
-        const hrefOf = (label) =>
-          $('.govuk-button')
-            .filter((_, element) => textOf($(element)) === label)
-            .attr('href')
 
         expect(statusCode).toBe(statusCodes.ok)
-        expect(hrefOf('View your 2027 recycling obligations progress')).toBe(
-          `${FORWARDED_PREFIX}${prnPath.replace(`/prns/${prnId}`, '/obligations?year=2027')}`
+
+        const button = $('.govuk-button').filter((_, element) =>
+          /recycling obligations progress/.test(textOf($(element)))
         )
-        expect(hrefOf('Accept or reject more PRNs and PERNs for 2026')).toBe(
-          `${FORWARDED_PREFIX}${prnPath.replace(`/prns/${prnId}`, '/prns?year=2026')}`
-        )
-      } finally {
-        config.set('features.manageObligations', previousManageObligationsFlag)
-      }
-    })
 
-    describe('a December Waste note of one year rejected while managing the next', () => {
-      async function obligationsButton(query) {
-        const previousManageObligationsFlag = config.get(
-          'features.manageObligations'
-        )
-        config.set('features.manageObligations', true)
-
-        try {
-          const { load } = await import('cheerio')
-          getPrnMock.mockResolvedValue(
-            buildPrn({
-              status: 'Rejected',
-              obligationYear: 2026,
-              decemberWaste: true
-            })
-          )
-          const { result, statusCode } = await injectAuthed(
-            server,
-            {
-              method: 'GET',
-              url: `${prnPath}${query}`,
-              headers: { 'x-forwarded-prefix': FORWARDED_PREFIX }
-            },
-            authHeaders
-          )
-          const $ = load(result)
-
-          expect(statusCode).toBe(statusCodes.ok)
-
-          const button = $('.govuk-button').filter((_, element) =>
-            /recycling obligations progress/.test(textOf($(element)))
-          )
-
-          return { label: textOf(button), href: button.attr('href') }
-        } finally {
-          config.set(
-            'features.manageObligations',
-            previousManageObligationsFlag
-          )
-        }
+        return { label: textOf(button), href: button.attr('href') }
       }
 
       test('opens the year being managed from the rejection confirmation', async () => {
@@ -4078,54 +3850,35 @@ describe('prn routes', () => {
     })
 
     describe('a rejected PRN with no obligation year, opened without a year', () => {
-      async function obligationsButtonHref(manageObligations) {
-        const previousManageObligationsFlag = config.get(
-          'features.manageObligations'
+      async function obligationsButtonHref() {
+        const { load } = await import('cheerio')
+        getPrnMock.mockResolvedValue(
+          buildPrn({ status: 'Rejected', obligationYear: null })
         )
-        config.set('features.manageObligations', manageObligations)
+        const { result, statusCode } = await injectAuthed(
+          server,
+          {
+            method: 'GET',
+            url: prnPath,
+            headers: { 'x-forwarded-prefix': FORWARDED_PREFIX }
+          },
+          authHeaders
+        )
+        const $ = load(result)
 
-        try {
-          const { load } = await import('cheerio')
-          getPrnMock.mockResolvedValue(
-            buildPrn({ status: 'Rejected', obligationYear: null })
-          )
-          const { result, statusCode } = await injectAuthed(
-            server,
-            {
-              method: 'GET',
-              url: prnPath,
-              headers: { 'x-forwarded-prefix': FORWARDED_PREFIX }
-            },
-            authHeaders
-          )
-          const $ = load(result)
+        expect(statusCode).toBe(statusCodes.ok)
 
-          expect(statusCode).toBe(statusCodes.ok)
-
-          return $('.govuk-button')
-            .filter(
-              (_, element) =>
-                textOf($(element)) ===
-                'View your recycling obligations progress'
-            )
-            .attr('href')
-        } finally {
-          config.set(
-            'features.manageObligations',
-            previousManageObligationsFlag
+        return $('.govuk-button')
+          .filter(
+            (_, element) =>
+              textOf($(element)) === 'View your recycling obligations progress'
           )
-        }
+          .attr('href')
       }
 
-      test('links View recycling obligations to the CDP Choose a year page when the CDP obligations page is enabled', async () => {
-        expect(await obligationsButtonHref(true)).toBe(
+      test('links View recycling obligations to the CDP Choose a year page ', async () => {
+        expect(await obligationsButtonHref()).toBe(
           `${FORWARDED_PREFIX}${prnPath.replace(`/prns/${prnId}`, '/obligations/choose-year')}`
-        )
-      })
-
-      test('links View recycling obligations to Azure when the CDP obligations page is disabled', async () => {
-        expect(await obligationsButtonHref(false)).toBe(
-          config.get('eprPackaging.manageYourRecyclingObligationsUrl')
         )
       })
     })
@@ -4827,37 +4580,30 @@ describe('prn routes', () => {
     })
 
     test('prefixes the accepted-selection links for a reverse proxy', async () => {
-      const previousManageObligations = config.get('features.manageObligations')
-      config.set('features.manageObligations', true)
+      const proxyHeaders = { 'x-forwarded-prefix': FORWARDED_PREFIX }
+      const { sessionHeaders } = await selectPrns([prnId], proxyHeaders)
+      const { response, headers } = await postCheckSelection(
+        sessionHeaders,
+        { accept: 'true' },
+        proxyHeaders
+      )
 
-      try {
-        const proxyHeaders = { 'x-forwarded-prefix': FORWARDED_PREFIX }
-        const { sessionHeaders } = await selectPrns([prnId], proxyHeaders)
-        const { response, headers } = await postCheckSelection(
-          sessionHeaders,
-          { accept: 'true' },
-          proxyHeaders
-        )
+      expect(response.headers.location).toBe(
+        `${FORWARDED_PREFIX}${basePath}/accepted-selection?year=2026`
+      )
 
-        expect(response.headers.location).toBe(
-          `${FORWARDED_PREFIX}${basePath}/accepted-selection?year=2026`
-        )
+      const { result } = await server.inject({
+        method: 'GET',
+        url: `${basePath}/accepted-selection?year=2026`,
+        headers: { ...headers, ...proxyHeaders }
+      })
 
-        const { result } = await server.inject({
-          method: 'GET',
-          url: `${basePath}/accepted-selection?year=2026`,
-          headers: { ...headers, ...proxyHeaders }
-        })
-
-        expect(result).toContain(
-          `href="${FORWARDED_PREFIX}${basePath.replace(/\/prns$/, '/obligations')}?year=2026"`
-        )
-        expect(
-          getNonPrefixedServiceLinkHrefs(result, FORWARDED_PREFIX)
-        ).toEqual([])
-      } finally {
-        config.set('features.manageObligations', previousManageObligations)
-      }
+      expect(result).toContain(
+        `href="${FORWARDED_PREFIX}${basePath.replace(/\/prns$/, '/obligations')}?year=2026"`
+      )
+      expect(getNonPrefixedServiceLinkHrefs(result, FORWARDED_PREFIX)).toEqual(
+        []
+      )
     })
 
     // The list and check-selection pages can be reached without ?year. The
@@ -4866,8 +4612,6 @@ describe('prn routes', () => {
     test('shows the acceptance year when the list was opened without ?year', async () => {
       vi.useFakeTimers({ toFake: ['Date'] })
       vi.setSystemTime(new Date('2026-06-15T12:00:00Z'))
-      const previousManageObligations = config.get('features.manageObligations')
-      config.set('features.manageObligations', true)
 
       try {
         const { sessionHeaders } = await selectPrns([prnId], {}, basePath)
@@ -4900,7 +4644,6 @@ describe('prn routes', () => {
           `href="${basePath.replace(/\/prns$/, '/obligations')}?year=2026"`
         )
       } finally {
-        config.set('features.manageObligations', previousManageObligations)
         vi.useRealTimers()
       }
     })
@@ -5950,77 +5693,5 @@ describe('prn routes', () => {
         'You have accepted'
       )
     })
-  })
-})
-
-describe('prn routes when showPrns is disabled', () => {
-  let server
-  let authHeaders
-  let previousShowPrnsFlag
-
-  beforeAll(async () => {
-    previousShowPrnsFlag = config.get('features.showPrns')
-    config.set('features.showPrns', false)
-    ;({ server, authHeaders } = await startAuthenticatedTestServer())
-  })
-
-  afterAll(async () => {
-    await stopTestServer(server)
-    config.set('features.showPrns', previousShowPrnsFlag)
-  })
-
-  test.each([
-    ['producer PRNs list', `/producer/${organisationId}/prns?year=2026`],
-    [
-      'producer PRN detail',
-      `/producer/${organisationId}/prns/${prnId}?year=2026`
-    ],
-    [
-      'producer PRN confirm-accept',
-      `/producer/${organisationId}/prns/${prnId}/confirm-accept?year=2026`
-    ],
-    [
-      'producer PRN confirm-reject',
-      `/producer/${organisationId}/prns/${prnId}/confirm-reject?year=2026`
-    ],
-    ['CSO PRNs list', `/cso/${schemeId}/prns?year=2026`],
-    ['CSO PRN detail', `/cso/${schemeId}/prns/${prnId}?year=2026`],
-    [
-      'CSO PRN confirm-accept',
-      `/cso/${schemeId}/prns/${prnId}/confirm-accept?year=2026`
-    ],
-    [
-      'CSO PRN confirm-reject',
-      `/cso/${schemeId}/prns/${prnId}/confirm-reject?year=2026`
-    ]
-  ])('does not register the %s route', async (_label, url) => {
-    const { statusCode } = await injectAuthed(
-      server,
-      { method: 'GET', url },
-      authHeaders
-    )
-
-    expect(statusCode).toBe(statusCodes.notFound)
-  })
-
-  test.each([
-    ['producer PRNs list', `/producer/${organisationId}/prns?year=2026`],
-    [
-      'producer PRN confirm-reject',
-      `/producer/${organisationId}/prns/${prnId}/confirm-reject?year=2026`
-    ],
-    ['CSO PRNs list', `/cso/${schemeId}/prns?year=2026`],
-    [
-      'CSO PRN confirm-reject',
-      `/cso/${schemeId}/prns/${prnId}/confirm-reject?year=2026`
-    ]
-  ])('does not register the %s POST route', async (_label, url) => {
-    const { statusCode } = await injectAuthed(
-      server,
-      { method: 'POST', url, payload: {} },
-      authHeaders
-    )
-
-    expect(statusCode).toBe(statusCodes.notFound)
   })
 })

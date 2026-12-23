@@ -1,6 +1,5 @@
 import { vi } from 'vitest'
 
-import { config } from '#/config/config.js'
 import { statusCodes } from '#/server/common/constants/status-codes.js'
 import { getComplianceYear } from '#/server/common/helpers/compliance-year.js'
 import {
@@ -47,7 +46,6 @@ function obligation(material, reported, obligated) {
 describe('obligation material calculation routes when a material has no target for the year', () => {
   let server
   let authHeaders
-  let previousManageObligationsFlag
 
   const get = (material) =>
     injectAuthed(
@@ -60,8 +58,6 @@ describe('obligation material calculation routes when a material has no target f
     )
 
   beforeAll(async () => {
-    previousManageObligationsFlag = config.get('features.manageObligations')
-    config.set('features.manageObligations', true)
     ;({ server, authHeaders } = await startAuthenticatedTestServer())
   })
 
@@ -88,7 +84,6 @@ describe('obligation material calculation routes when a material has no target f
 
   afterAll(async () => {
     await stopTestServer(server)
-    config.set('features.manageObligations', previousManageObligationsFlag)
   })
 
   test("shows the generic system error page and no other year's target", async () => {

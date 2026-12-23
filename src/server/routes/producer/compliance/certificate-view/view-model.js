@@ -3,8 +3,6 @@ import { nameOnAccountFromAudit } from '#/server/routes/_shared/compliance/name-
 import { presentObligationsForCertificateSubmit } from '#/server/routes/producer/compliance/certificate-submit/obligation-presenter.js'
 import { formatOrganisationAddress } from '#/server/routes/_shared/compliance/compliance-submit/organisation-formatters.js'
 
-import { dashWhenNoDataYet } from '#/server/routes/_shared/compliance/no-data-yet.js'
-
 import {
   formatSubmissionDate,
   formatWholeTonnes,
@@ -13,17 +11,13 @@ import {
 
 const CERTIFICATE_VIEW_LOCALE = 'compliance.certificateView'
 
-function mapRowForView(row, dashWhenNoData) {
-  const formatNullable = dashWhenNoData
-    ? formatWholeTonnesOrNull
-    : formatWholeTonnes
-
+function mapRowForView(row) {
   return {
     ...row,
-    obligationToMeet: formatNullable(row.obligationToMeet),
+    obligationToMeet: formatWholeTonnesOrNull(row.obligationToMeet),
     awaitingAcceptance: formatWholeTonnes(row.awaitingAcceptance),
     accepted: formatWholeTonnes(row.accepted),
-    outstanding: formatNullable(row.outstanding)
+    outstanding: formatWholeTonnesOrNull(row.outstanding)
   }
 }
 
@@ -33,20 +27,17 @@ export function buildCertificateViewModel({ declaration, locale = 'en' }) {
   }
 
   const organisation = declaration.organisation
-  const dashWhenNoData = dashWhenNoDataYet()
   const { overallStatus, obligationsRows, glassRows } =
     presentObligationsForCertificateSubmit(declaration.obligations, {
       locale,
       pageLocaleBase: CERTIFICATE_VIEW_LOCALE,
-      dashWhenNoData
+      dashWhenNoData: true
     })
   const obligationStatus = declaration.obligationStatus ?? overallStatus
   const presentedObligationRows = obligationsRows.map((row) =>
-    mapRowForView(row, dashWhenNoData)
+    mapRowForView(row)
   )
-  const presentedGlassRows = glassRows.map((row) =>
-    mapRowForView(row, dashWhenNoData)
-  )
+  const presentedGlassRows = glassRows.map((row) => mapRowForView(row))
 
   return {
     year: declaration.obligationYear,

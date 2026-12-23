@@ -1,7 +1,5 @@
 import { afterEach, describe, expect, test, vi } from 'vitest'
 
-import { config } from '#/config/config.js'
-
 import { certificateViewController, certificateViewUrl } from './controller.js'
 
 const complianceDeclarationId = '6830b9d4c7e21f5a8d3e64b2'
@@ -85,7 +83,6 @@ describe('certificateViewUrl', () => {
 describe('certificateViewController return link', () => {
   afterEach(() => {
     vi.useRealTimers()
-    config.set('features.manageObligations', false)
   })
 
   test.each([
@@ -100,7 +97,6 @@ describe('certificateViewController return link', () => {
   ])(
     'on %s the link back to the recycling obligations goes to %s',
     async (date, expected) => {
-      config.set('features.manageObligations', true)
       vi.useFakeTimers({ toFake: ['Date'] })
       vi.setSystemTime(new Date(date))
       const h = { view: vi.fn((_viewName, model) => ({ model })) }

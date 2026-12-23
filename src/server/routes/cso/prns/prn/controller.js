@@ -104,8 +104,7 @@ export const prnSingleController = {
       ...buildPrnObligationsLinks(request, {
         userType: 'cso',
         id: schemeId,
-        year: obligationsYear,
-        locale
+        year: obligationsYear
       }),
       regulatorName: regulator.nameWithArticle,
       regulatorEmail: regulator.email,

@@ -1589,9 +1589,7 @@ describe('compliance routes', () => {
     )
     expect(result).toEqual(
       expect.stringContaining(
-        'href="https://localhost:7084/report-data/manage-your-recycling-obligations?year=' +
-          currentYear +
-          '"'
+        `href="/cso/${schemeId}/obligations?year=${currentYear}"`
       )
     )
     expect(result).toEqual(expect.stringContaining('>Cancel</a>'))
@@ -1957,7 +1955,6 @@ describe('compliance routes', () => {
       'eprPackaging.manageYourRecyclingObligationsUrl'
     )
     const complianceDeclarationId = '6830b9d4c7e21f5a8d3e64b2'
-    let previousManageObligations
 
     function useSchemeDeclaration() {
       wasteObligationsApiMock.getComplianceDeclaration.mockResolvedValue(
@@ -2026,18 +2023,9 @@ describe('compliance routes', () => {
       }
     ]
 
-    beforeEach(() => {
-      previousManageObligations = config.get('features.manageObligations')
-    })
-
-    afterEach(() => {
-      config.set('features.manageObligations', previousManageObligations)
-    })
-
     test.each(pages)(
       'the $page page links to the Manage Obligations page for its year when it is on',
       async ({ setUp, url, obligationsPath }) => {
-        config.set('features.manageObligations', true)
         setUp?.()
 
         const { result, statusCode } = await injectAuthed(
@@ -2056,33 +2044,7 @@ describe('compliance routes', () => {
       }
     )
 
-    test.each(pages)(
-      'the $page page keeps the packaging link when the Manage Obligations page is off',
-      async ({ setUp, url, obligationsPath }) => {
-        config.set('features.manageObligations', false)
-        setUp?.()
-
-        const { result, statusCode } = await injectAuthed(
-          server,
-          { method: 'GET', url: url() },
-          authHeaders
-        )
-
-        expect(statusCode).toBe(statusCodes.ok)
-        expect(result).toEqual(
-          expect.stringContaining(
-            `href="${azureManageObligationsUrl}?year=${currentYear}"`
-          )
-        )
-        expect(result).not.toEqual(
-          expect.stringContaining(`href="${obligationsPath()}"`)
-        )
-      }
-    )
-
     test('keeps the Welsh language on the link', async () => {
-      config.set('features.manageObligations', true)
-
       const { result, statusCode } = await injectAuthed(
         server,
         {
@@ -2101,8 +2063,6 @@ describe('compliance routes', () => {
     })
 
     test('keeps the forwarded prefix on the link', async () => {
-      config.set('features.manageObligations', true)
-
       const { result, statusCode } = await injectAuthed(
         server,
         {
