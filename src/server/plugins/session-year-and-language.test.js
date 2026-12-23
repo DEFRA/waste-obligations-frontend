@@ -49,6 +49,12 @@ async function createServer() {
       handler: (request) => describeRequest(request)
     },
     {
+      // Like the service's catch-all page, which anyone can reach.
+      method: 'GET',
+      path: '/{any*}',
+      handler: (request) => describeRequest(request)
+    },
+    {
       method: 'POST',
       path: '/with-year',
       options: { validate: { query: yearQuery } },
@@ -134,6 +140,33 @@ describe('sessionYearAndLanguage plugin', () => {
 
       expect(arrival.headers.location).toBe('/without-year')
       expect(next.result.locale).toBe('cy')
+    })
+  })
+
+  describe('an address that could be read as another website', () => {
+    test.each([
+      ['two slashes', '//example.org?lang=cy'],
+      ['a slash and a backslash', '/\\example.org?lang=cy'],
+      ['two backslashes after the slash', '/\\\\example.org?year=2026']
+    ])(
+      'is not redirected, so it cannot send the user elsewhere (%s)',
+      async (_, url) => {
+        const { get } = await browse()
+
+        const response = await get(url)
+
+        expect(response.statusCode).not.toBe(302)
+        expect(response.headers.location).toBeUndefined()
+      }
+    )
+
+    test('a year in it is not saved', async () => {
+      const { get } = await browse()
+
+      await get('//example.org?year=2026')
+      const next = await get('/with-year')
+
+      expect(next.statusCode).toBe(400)
     })
   })
 
