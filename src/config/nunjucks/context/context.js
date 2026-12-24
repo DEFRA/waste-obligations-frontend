@@ -15,6 +15,7 @@ import { resolveBackLinkHref } from '#/server/common/helpers/navigation/back-lin
 import { createLogger } from '#/server/common/helpers/logging/logger.js'
 import { getLocale } from '#/server/common/helpers/i18n/get-locale.js'
 import { packagingLink } from '#/server/common/helpers/packaging-link.js'
+import { govUkLink } from '#/server/common/helpers/gov-uk-link.js'
 import {
   getAnalyticsCookiePath,
   withForwardedPrefix
@@ -50,6 +51,7 @@ export function context(request) {
     config.get('googleAnalytics.measurementId')
   )
   const analyticsEnabled = isGoogleAnalyticsEnabled()
+  const locale = getLocale(request)
 
   return {
     assetPath: `${externalAssetPath}/assets`,
@@ -62,21 +64,19 @@ export function context(request) {
     ...(analyticsEnabled ? { cookiesPolicy: getCurrentPolicy(request) } : {}),
     googleTagManagerKey,
     googleAnalyticsMeasurementId,
-    locale: getLocale(request),
+    locale,
     serviceName: config.get('serviceName'),
-    serviceUrl: packagingLink(config.get(EPR_PACKAGING_HOME_URL), {
-      locale: getLocale(request)
-    }),
+    serviceUrl: packagingLink(config.get(EPR_PACKAGING_HOME_URL), { locale }),
     eprPackaging: {
-      homeUrl: packagingLink(config.get(EPR_PACKAGING_HOME_URL), {
-        locale: getLocale(request)
+      homeUrl: packagingLink(config.get(EPR_PACKAGING_HOME_URL), { locale }),
+      accessibilityUrl: govUkLink(config.get('eprPackaging.accessibilityUrl'), {
+        locale
       }),
-      accessibilityUrl: config.get('eprPackaging.accessibilityUrl'),
       feedbackUrl: config.get('eprPackaging.feedbackUrl'),
       manageYourRecyclingObligationsUrl: config.get(
         'eprPackaging.manageYourRecyclingObligationsUrl'
       ),
-      privacyUrl: config.get('eprPackaging.privacyUrl'),
+      privacyUrl: govUkLink(config.get('eprPackaging.privacyUrl'), { locale }),
       serviceNowUrl: config.get('eprPackaging.serviceNowUrl'),
       supportEmail: config.get('eprPackaging.supportEmail'),
       supportTelephone: config.get('eprPackaging.supportTelephone')
