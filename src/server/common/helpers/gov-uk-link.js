@@ -19,8 +19,9 @@ export function govUkLink(url, { locale }) {
   }
 
   const parsed = new URL(url)
-  if (!parsed.pathname.endsWith(WELSH_SUFFIX)) {
-    parsed.pathname += WELSH_SUFFIX
+  const path = parsed.pathname.replace(/\/$/, '')
+  if (!path.endsWith(WELSH_SUFFIX)) {
+    parsed.pathname = `${path}${WELSH_SUFFIX}`
   }
 
   return parsed.href

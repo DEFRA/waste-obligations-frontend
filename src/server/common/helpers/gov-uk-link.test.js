@@ -23,6 +23,10 @@ describe('govUkLink', () => {
     )
   })
 
+  test('ignores a slash at the end of the configured address', () => {
+    expect(govUkLink(`${URL_EN}/`, { locale: 'cy' })).toBe(`${URL_EN}.cy`)
+  })
+
   test('does not add the language twice', () => {
     expect(govUkLink(`${URL_EN}.cy`, { locale: 'cy' })).toBe(`${URL_EN}.cy`)
   })
