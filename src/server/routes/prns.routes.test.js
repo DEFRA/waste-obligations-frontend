@@ -1472,7 +1472,7 @@ describe('prn routes', () => {
               Accepted: (type) =>
                 `Cafodd y ${type} ei dderbyn gan y cynhyrchydd neu'r cynllun cydymffurfio.`,
               Rejected: (type) =>
-                `Cafodd y ${type} ei wrthod gan y cynhyrchydd neu'r cynllun cydymffurfio.`,
+                `Gwrthododd y cynhyrchydd neu'r cynllun cydymffurfio y ${type}.`,
               // No Welsh translation has been supplied for this one yet.
               Cancelled: (type) =>
                 `The reprocessor, exporter or regulator cancelled the ${type}.`
@@ -5948,6 +5948,78 @@ describe('prn routes', () => {
 
       expect(textOf($('.govuk-notification-banner--success'))).not.toContain(
         'You have accepted'
+      )
+    })
+  })
+  describe.each([
+    { label: 'producer', prnPath: `/producer/${organisationId}/prns/${prnId}` },
+    { label: 'CSO', prnPath: `/cso/${schemeId}/prns/${prnId}` }
+  ])('$label confirmation messages in Welsh', ({ prnPath }) => {
+    const textOf = (element) => element.text().replace(/\s+/g, ' ').trim()
+
+    async function loadWelshPage(prnOverrides, query) {
+      const { load } = await import('cheerio')
+      getPrnMock.mockResolvedValue(buildPrn(prnOverrides))
+      const { result, statusCode } = await injectAuthed(
+        server,
+        { method: 'GET', url: `${prnPath}${query}` },
+        authHeaders
+      )
+      expect(statusCode).toBe(statusCodes.ok)
+
+      return load(result)
+    }
+
+    const banner = '.govuk-notification-banner--success'
+    const heading = ($) =>
+      textOf($(`${banner} .govuk-notification-banner__heading`))
+    const description = ($) =>
+      textOf($(`${banner} .govuk-notification-banner__heading + p`))
+
+    test.each([
+      [
+        75,
+        'Rydych chi wedi derbyn 75 tunnell tuag at eich rhwymedigaeth ailgylchu ar gyfer 2026 ar gyfer deunydd plastig.'
+      ],
+      [
+        1,
+        'Rydych chi wedi derbyn 1 tunnell tuag at eich rhwymedigaeth ailgylchu ar gyfer 2026 ar gyfer deunydd plastig.'
+      ]
+    ])(
+      'describes what was accepted for a tonnage of %s',
+      async (tonnage, sentence) => {
+        const $ = await loadWelshPage(
+          { status: 'Accepted', tonnage },
+          '?year=2026&confirmed=1&lang=cy'
+        )
+
+        expect(description($)).toBe(sentence)
+      }
+    )
+
+    test.each(['PRN', 'PERN'])(
+      'heads the acceptance of a %s when no year is known',
+      async (type) => {
+        const $ = await loadWelshPage(
+          { status: 'Accepted', type, obligationYear: undefined },
+          '?confirmed=1&lang=cy'
+        )
+
+        expect(heading($)).toBe(
+          `Fe dderbynioch chi’r ${type} yma tuag at eich rhwymedigaethau ailgylchu.`
+        )
+      }
+    )
+
+    test.each(['PRN', 'PERN'])('confirms a %s was rejected', async (type) => {
+      const $ = await loadWelshPage(
+        { status: 'Rejected', type },
+        '?year=2026&confirmed=1&lang=cy'
+      )
+
+      expect(heading($)).toBe(`Rydych chi wedi gwrthod y ${type} yma.`)
+      expect(textOf($('main'))).toContain(
+        `Gwrthododd y cynhyrchydd neu'r cynllun cydymffurfio y ${type}.`
       )
     })
   })

@@ -470,7 +470,7 @@
       "statusMeaningText": {
         "awaitingAcceptance": "Mae'r cynhyrchydd neu'r cynllun cydymffurfio heb dderbyn y {{prnOrPern}} eto.",
         "accepted": "Cafodd y {{prnOrPern}} ei dderbyn gan y cynhyrchydd neu'r cynllun cydymffurfio.",
-        "rejected": "Cafodd y {{prnOrPern}} ei wrthod gan y cynhyrchydd neu'r cynllun cydymffurfio.",
+        "rejected": "Gwrthododd y cynhyrchydd neu'r cynllun cydymffurfio y {{prnOrPern}}.",
         "cancelled": "The reprocessor, exporter or regulator cancelled the {{prnOrPern}}."
       },
       "statusTypes": {
@@ -494,10 +494,13 @@
       "obligationProgressButtonNoYear": "View your recycling obligations progress",
       "success": {
         "title": "Llwyddiant",
-        "headingNoYear": "You accepted this {{type}} towards your recycling obligations",
+        "headingNoYear": "Fe dderbynioch chi’r {{type}} yma tuag at eich rhwymedigaethau ailgylchu.",
         "heading": "Derbynioch chi y {{type}} yma at eich rhwymedigaethau ailgylchu {{year}}",
-        "description": "You have accepted {{tonnage}} tonnes towards your {{year}} recycling obligation for {{material}}.",
-        "description-one-tonne": "You have accepted {{tonnage}} tonne towards your {{year}} recycling obligation for {{material}}."
+        "description": "Rydych chi wedi derbyn {{tonnage}} tunnell tuag at eich rhwymedigaeth ailgylchu ar gyfer {{year}} ar gyfer deunydd {{material}}.",
+        "description-one-tonne": "Rydych chi wedi derbyn {{tonnage}} tunnell tuag at eich rhwymedigaeth ailgylchu ar gyfer {{year}} ar gyfer deunydd {{material}}."
+      },
+      "rejected": {
+        "heading": "Rydych chi wedi gwrthod y {{type}} yma."
       },
       "downloadThisAcceptedPrn": "Lawrlwytho'r PRN yma fel PDF",
       "downloadThisAcceptedPern": "Lawrlwytho'r PERN yma fel PDF"
