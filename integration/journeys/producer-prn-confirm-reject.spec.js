@@ -87,5 +87,18 @@ test.describe('Producer PRN confirm-reject', () => {
         url.searchParams.get('confirmed') === '1'
     )
     await expectRejectionConfirmation(page, { type: 'PRN', year })
+
+    await page.getByRole('link', { name: 'Cymraeg' }).click()
+
+    await expect(
+      page.locator(
+        '.govuk-notification-banner--success .govuk-notification-banner__heading'
+      )
+    ).toHaveText('Rydych chi wedi gwrthod y PRN yma.')
+    await expect(
+      page.getByText(
+        "Gwrthododd y cynhyrchydd neu'r cynllun cydymffurfio y PRN."
+      )
+    ).toBeVisible()
   })
 })

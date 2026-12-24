@@ -2,6 +2,7 @@ import { expect, test } from '../fixtures/test.js'
 
 import {
   INTEGRATION_OBLIGATION_YEAR,
+  PRODUCER_ACCEPTED_PRN_ID,
   PRODUCER_AWAITING_ACCEPTANCE_PRN_ID,
   producerConfirmAcceptPrnPath,
   producerPrnPath
@@ -50,5 +51,19 @@ test.describe('Producer PRN confirm-accept', () => {
         level: 1
       })
     ).toBeVisible()
+  })
+  test('shows the accepted confirmation message in Welsh', async ({ page }) => {
+    const year = INTEGRATION_OBLIGATION_YEAR
+
+    await visitAuthenticatedPath(
+      page,
+      `${producerPrnPath(PRODUCER_ACCEPTED_PRN_ID)}?year=${year}&confirmed=1&lang=cy`
+    )
+
+    await expect(
+      page.locator('.govuk-notification-banner--success')
+    ).toContainText(
+      `Rydych chi wedi derbyn 50 tunnell tuag at eich rhwymedigaeth ailgylchu ar gyfer ${year} ar gyfer deunydd plastig.`
+    )
   })
 })
