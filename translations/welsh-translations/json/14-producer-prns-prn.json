@@ -393,7 +393,7 @@
       "parentKey": "producer-prns-prn",
       "section": "Single PRN/PERN detail page for producer with accept or reject submission when status is awaiting accepted.",
       "english": "You have accepted {{tonnage}} tonne towards your {{year}} recycling obligation for {{material}}.",
-      "welsh": "",
+      "welsh": "Rydych chi wedi derbyn {{tonnage}} tunnell tuag at eich rhwymedigaeth ailgylchu ar gyfer {{year}} ar gyfer deunydd {{material}}.",
       "figmaUrl": ""
     },
     {
@@ -401,7 +401,7 @@
       "parentKey": "producer-prns-prn",
       "section": "Single PRN/PERN detail page for producer with accept or reject submission when status is awaiting accepted.",
       "english": "You have accepted {{tonnage}} tonnes towards your {{year}} recycling obligation for {{material}}.",
-      "welsh": "",
+      "welsh": "Rydych chi wedi derbyn {{tonnage}} tunnell tuag at eich rhwymedigaeth ailgylchu ar gyfer {{year}} ar gyfer deunydd {{material}}.",
       "figmaUrl": ""
     },
     {
@@ -409,7 +409,7 @@
       "parentKey": "producer-prns-prn",
       "section": "Single PRN/PERN detail page for producer with accept or reject submission when status is awaiting accepted.",
       "english": "You have rejected this {{type}}.",
-      "welsh": "",
+      "welsh": "Rydych chi wedi gwrthod y {{type}} yma.",
       "figmaUrl": ""
     },
     {
@@ -497,7 +497,7 @@
       "parentKey": "producer-prns-prn",
       "section": "Single PRN/PERN detail page for producer with accept or reject submission when status is awaiting accepted.",
       "english": "The producer or compliance scheme rejected the {{prnOrPern}}.",
-      "welsh": "Cafodd y {{prnOrPern}} ei wrthod gan y cynhyrchydd neu'r cynllun cydymffurfio.",
+      "welsh": "Gwrthododd y cynhyrchydd neu'r cynllun cydymffurfio y {{prnOrPern}}.",
       "figmaUrl": ""
     },
     {
@@ -529,7 +529,7 @@
       "parentKey": "producer-prns-prn",
       "section": "Single PRN/PERN detail page for producer with accept or reject submission when status is awaiting accepted.",
       "english": "You accepted this {{type}} towards your recycling obligations",
-      "welsh": "",
+      "welsh": "Fe dderbynioch chi’r {{type}} yma tuag at eich rhwymedigaethau ailgylchu.",
       "figmaUrl": ""
     }
   ]
