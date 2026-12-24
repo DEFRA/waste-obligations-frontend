@@ -185,6 +185,29 @@ describe('context and cache', () => {
     })
   })
 
+  describe('#context footer links', () => {
+    const privacy =
+      'https://www.gov.uk/guidance/extended-producer-responsibility-for-packaging-privacy-policy'
+    const accessibility =
+      'https://www.gov.uk/guidance/extended-producer-responsibility-for-packaging-accessibility-statement'
+
+    test.each([
+      ['en', privacy, accessibility],
+      ['cy', `${privacy}.cy`, `${accessibility}.cy`]
+    ])(
+      'links to the privacy notice and accessibility statement in %s',
+      async (lang, privacyUrl, accessibilityUrl) => {
+        const { context } = await import('./context.js')
+
+        const { eprPackaging } = context(
+          authenticatedRequest({ query: { lang } })
+        )
+
+        expect(eprPackaging).toMatchObject({ privacyUrl, accessibilityUrl })
+      }
+    )
+  })
+
   describe('#context cache', () => {
     const mockRequest = authenticatedRequest()
     let contextResult
