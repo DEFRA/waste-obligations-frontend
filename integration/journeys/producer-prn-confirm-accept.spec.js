@@ -52,6 +52,7 @@ test.describe('Producer PRN confirm-accept', () => {
       })
     ).toBeVisible()
   })
+
   test('shows the accepted confirmation message in Welsh', async ({ page }) => {
     const year = INTEGRATION_OBLIGATION_YEAR
 

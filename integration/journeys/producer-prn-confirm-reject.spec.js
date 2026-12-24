@@ -87,8 +87,23 @@ test.describe('Producer PRN confirm-reject', () => {
         url.searchParams.get('confirmed') === '1'
     )
     await expectRejectionConfirmation(page, { type: 'PRN', year })
+  })
 
-    await page.getByRole('link', { name: 'Cymraeg' }).click()
+  test('rejects the PRN in Welsh and shows the confirmation', async ({
+    page,
+    request
+  }) => {
+    const year = INTEGRATION_OBLIGATION_YEAR
+    const prnUrl = `${producerPrnPath(PRODUCER_REJECT_FLOW_PRN_ID)}?year=${year}&lang=cy`
+
+    await resetWireMockScenario(request, PRODUCER_PRN_REJECT_SCENARIO)
+    await visitAuthenticatedPath(page, prnUrl)
+
+    await page
+      .getByRole('button', { name: 'Gwrthod y PRN yma', exact: true })
+      .click()
+    await page.getByRole('radio', { name: 'Ydw, gwrthodwch y PRN yma' }).check()
+    await page.getByRole('button', { name: 'Parhau' }).click()
 
     await expect(
       page.locator(
