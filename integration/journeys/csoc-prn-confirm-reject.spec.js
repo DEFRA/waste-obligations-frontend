@@ -17,6 +17,7 @@ import {
 } from '../helpers/prn-confirm-reject.js'
 import { expectRejectionConfirmation } from '../helpers/prn-rejection.js'
 import { resetWireMockScenario } from '../helpers/wiremock-scenarios.js'
+import { addressOf } from '../helpers/address.js'
 
 test.describe('CSoC PRN confirm-reject', () => {
   test('asks to confirm the rejection, needs a choice, and returns to the awaiting PRN on No, go back', async ({
@@ -27,7 +28,13 @@ test.describe('CSoC PRN confirm-reject', () => {
     const prnUrl = `${csoPrnPath(prnId)}?year=${year}`
     const confirmUrl = `${csoConfirmRejectPrnPath(prnId)}?year=${year}`
     const prnHref = new RegExp(`${prnUrl.replace('?', '\\?')}$`)
+    const prnHrefAddress = new RegExp(
+      `${addressOf(prnUrl).replace('?', '\\?')}$`
+    )
     const confirmHref = new RegExp(`${confirmUrl.replace('?', '\\?')}$`)
+    const confirmHrefAddress = new RegExp(
+      `${addressOf(confirmUrl).replace('?', '\\?')}$`
+    )
 
     await visitAuthenticatedPath(page, prnUrl)
 
@@ -39,7 +46,7 @@ test.describe('CSoC PRN confirm-reject', () => {
     await expect(reject).toHaveAttribute('href', confirmHref)
 
     await reject.click()
-    await expect(page).toHaveURL(confirmHref)
+    await expect(page).toHaveURL(confirmHrefAddress)
     await expect(page).toHaveTitle(
       /^Are you sure you want to reject this PRN\?/
     )
@@ -49,11 +56,11 @@ test.describe('CSoC PRN confirm-reject', () => {
     await expect(backLink).toHaveAttribute('href', prnHref)
 
     await page.getByRole('button', { name: 'Continue' }).click()
-    await expect(page).toHaveURL(confirmHref)
+    await expect(page).toHaveURL(confirmHrefAddress)
     await expectChooseOptionError(page)
 
     await answerRejectQuestion(page, 'No, go back')
-    await expect(page).toHaveURL(prnHref)
+    await expect(page).toHaveURL(prnHrefAddress)
     await expect(
       page.getByRole('heading', {
         name: 'Packaging waste recycling note',
@@ -82,7 +89,7 @@ test.describe('CSoC PRN confirm-reject', () => {
     await expect(page).toHaveURL(
       (url) =>
         url.pathname.endsWith(`/prns/${prnId}`) &&
-        url.searchParams.get('year') === String(year) &&
+        !url.searchParams.has('year') &&
         url.searchParams.get('confirmed') === '1'
     )
     await expectRejectionConfirmation(page, { type: 'PERN', year })

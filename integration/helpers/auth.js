@@ -20,7 +20,16 @@ function parseExpectedPath(path) {
   return { expectedPathname, expectedQuery }
 }
 
-function matchesExpectedPath(url, expectedPathname, expectedQuery) {
+// The service keeps the year and language in the session and takes them out of
+// the address, so a page opened with them lands on the address without them.
+const SESSION_QUERY_KEYS = ['year', 'lang']
+
+function matchesExpectedPath(
+  url,
+  expectedPathname,
+  expectedQuery,
+  { keepsAddress = false } = {}
+) {
   if (
     url.pathname !== expectedPathname &&
     !url.pathname.endsWith(expectedPathname)
@@ -28,17 +37,23 @@ function matchesExpectedPath(url, expectedPathname, expectedQuery) {
     return false
   }
 
-  if (!expectedQuery) {
-    return true
-  }
+  const remaining = new URLSearchParams(expectedQuery)
+  SESSION_QUERY_KEYS.forEach((key) => remaining.delete(key))
 
-  return url.search === `?${expectedQuery}`
+  // The year and language are taken out of the address. The one case that
+  // keeps them is a year the user cannot choose when no year is in use yet,
+  // which the route answers itself. A journey says it expects that with
+  // `keepsAddress`.
+  return (
+    url.search === (remaining.size ? `?${remaining}` : '') ||
+    (keepsAddress && expectedQuery !== '' && url.search === `?${expectedQuery}`)
+  )
 }
 
 export async function visitAuthenticatedPath(
   page,
   path,
-  { expectExactPath = true } = {}
+  { expectExactPath = true, keepsAddress = false } = {}
 ) {
   const { expectedPathname, expectedQuery } = parseExpectedPath(path)
 
@@ -46,7 +61,9 @@ export async function visitAuthenticatedPath(
 
   if (page.url().includes('/signin-oidc')) {
     await page.waitForURL((url) =>
-      matchesExpectedPath(url, expectedPathname, expectedQuery)
+      matchesExpectedPath(url, expectedPathname, expectedQuery, {
+        keepsAddress
+      })
     )
   }
 
@@ -57,7 +74,11 @@ export async function visitAuthenticatedPath(
   }
 
   const currentUrl = new URL(page.url())
-  if (!matchesExpectedPath(currentUrl, expectedPathname, expectedQuery)) {
+  if (
+    !matchesExpectedPath(currentUrl, expectedPathname, expectedQuery, {
+      keepsAddress
+    })
+  ) {
     throw new Error(
       `Expected to land on ${path} but got ${page.url()}. Check the integration server entry point and stack.`
     )

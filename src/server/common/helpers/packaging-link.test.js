@@ -3,10 +3,10 @@ import { describe, expect, test } from 'vitest'
 import { packagingLink } from './packaging-link.js'
 
 describe('packagingLink', () => {
-  test('adds no language for English, the default', () => {
+  test('tells Packaging to show English, so it does not keep an earlier Welsh choice', () => {
     expect(
       packagingLink('https://packaging.example/report-data', { locale: 'en' })
-    ).toBe('https://packaging.example/report-data')
+    ).toBe('https://packaging.example/report-data?lang=en')
   })
 
   test('tells Packaging to show Welsh', () => {
@@ -32,13 +32,13 @@ describe('packagingLink', () => {
     )
   })
 
-  test('drops a Welsh language already on the link for an English user, and replaces the year', () => {
+  test('replaces a Welsh language already on the link for an English user, and replaces the year', () => {
     expect(
       packagingLink(
         'https://packaging.example/report-data/home?lang=cy&year=2025&x=1',
         { locale: 'en', year: 2026 }
       )
-    ).toBe('https://packaging.example/report-data/home?year=2026&x=1')
+    ).toBe('https://packaging.example/report-data/home?lang=en&year=2026&x=1')
   })
 
   test('leaves a missing or relative link alone', () => {

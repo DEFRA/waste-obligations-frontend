@@ -63,6 +63,8 @@ export function context(request) {
     googleTagManagerKey,
     googleAnalyticsMeasurementId,
     locale: getLocale(request),
+    // The year the page is for, put in a form so an action applies to it.
+    pageYear: request.query?.year,
     serviceName: config.get('serviceName'),
     serviceUrl: packagingLink(config.get(EPR_PACKAGING_HOME_URL), {
       locale: getLocale(request)

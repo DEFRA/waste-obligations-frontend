@@ -100,7 +100,7 @@ describe('resolveBackLinkHref', () => {
     })
 
     expect(resolveBackLinkHref(request)).toBe(
-      'https://localhost:7084/report-data/manage-your-recycling-obligations'
+      'https://localhost:7084/report-data/manage-your-recycling-obligations?lang=en'
     )
   })
 
@@ -120,7 +120,7 @@ describe('resolveBackLinkHref', () => {
 
   test('falls back to EPR packaging home when no safe previous page exists', () => {
     expect(resolveBackLinkHref(mockRequest())).toBe(
-      'https://localhost:7084/report-data'
+      'https://localhost:7084/report-data?lang=en'
     )
   })
 
@@ -155,7 +155,7 @@ describe('resolveBackLinkHref', () => {
           yar: request.yar
         })
       )
-    ).toBe('https://localhost:7084/report-data')
+    ).toBe('https://localhost:7084/report-data?lang=en')
   })
 
   test('keeps the external landing page as back after in-app navigation', () => {
@@ -199,7 +199,7 @@ describe('resolveBackLinkHref', () => {
           yar: request.yar
         })
       )
-    ).toBe(entryReferer)
+    ).toBe(`${entryReferer}?lang=en`)
   })
 
   test('falls back when navigation history lookup throws', () => {
@@ -232,7 +232,7 @@ describe('resolveBackLinkHref', () => {
     })
 
     expect(resolveBackLinkHref(request)).toBe(
-      'https://localhost:7084/report-data'
+      'https://localhost:7084/report-data?lang=en'
     )
   })
 
@@ -253,7 +253,7 @@ describe('resolveBackLinkHref', () => {
     })
 
     expect(resolveBackLinkHref(request)).toBe(
-      'https://localhost:7084/report-data'
+      'https://localhost:7084/report-data?lang=en'
     )
 
     vi.restoreAllMocks()
@@ -282,7 +282,7 @@ describe('resolveBackLinkHref', () => {
     })
 
     expect(resolveBackLinkHref(request)).toBe(
-      'https://localhost:7084/report-data'
+      'https://localhost:7084/report-data?lang=en'
     )
   })
 
@@ -298,7 +298,7 @@ describe('resolveBackLinkHref', () => {
     ])
 
     expect(resolveBackLinkHref(request)).toBe(
-      'https://localhost:7084/report-data'
+      'https://localhost:7084/report-data?lang=en'
     )
   })
 
@@ -314,7 +314,7 @@ describe('resolveBackLinkHref', () => {
     ])
 
     expect(resolveBackLinkHref(request)).toBe(
-      'https://localhost:7084/report-data'
+      'https://localhost:7084/report-data?lang=en'
     )
   })
 
@@ -330,7 +330,7 @@ describe('resolveBackLinkHref', () => {
     ])
 
     expect(resolveBackLinkHref(request)).toBe(
-      'https://localhost:7084/report-data'
+      'https://localhost:7084/report-data?lang=en'
     )
   })
 })
@@ -345,7 +345,7 @@ describe('resolvePackagingEntryBackLink', () => {
   ])('is account home when the request came from %s', (_label, referer) => {
     const request = mockRequest({ headers: { referer } })
 
-    expect(resolvePackagingEntryBackLink(request)).toBe(homeUrl)
+    expect(resolvePackagingEntryBackLink(request)).toBe(`${homeUrl}?lang=en`)
   })
 
   test('is null for this service pages under the forwarded prefix on the Packaging host', () => {
@@ -368,7 +368,7 @@ describe('resolvePackagingEntryBackLink', () => {
       }
     })
 
-    expect(resolvePackagingEntryBackLink(request)).toBe(homeUrl)
+    expect(resolvePackagingEntryBackLink(request)).toBe(`${homeUrl}?lang=en`)
   })
 
   test('asks for Welsh for a Welsh user', () => {

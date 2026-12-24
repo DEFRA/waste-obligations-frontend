@@ -704,7 +704,7 @@ describe('compliance routes', () => {
           )
           expect(
             $('#main-content .govuk-grid-column-two-thirds a').attr('href')
-          ).toBe(config.get('eprPackaging.homeUrl'))
+          ).toBe(`${config.get('eprPackaging.homeUrl')}?lang=en`)
         }
       )
     }
@@ -994,7 +994,7 @@ describe('compliance routes', () => {
       returnedCertificatePage.result
     )?.[0]
 
-    expect(backLink).toContain(`href="${entryReferer}"`)
+    expect(backLink).toContain(`href="${entryReferer}?lang=en"`)
     expect(backLink).not.toContain('/certificate/submit')
   })
 
@@ -1105,6 +1105,109 @@ describe('compliance routes', () => {
     )
 
     expect(statusCode).toBe(statusCodes.forbidden)
+  })
+
+  describe('the year kept in the session', () => {
+    const submitPath = `/producer/${organisationId}/compliance/certificate/submit`
+    const otherYear = currentYear - 1
+
+    test('the submit page carries its year in the form', async () => {
+      const { result } = await injectAuthed(
+        server,
+        { method: 'GET', url: `${submitPath}?year=${currentYear}` },
+        authHeaders
+      )
+
+      expect(result).toContain(
+        `<input type="hidden" name="year" value="${currentYear}">`
+      )
+    })
+
+    test('a page opened without a year in the address shows the year kept from the last page', async () => {
+      const arrived = await injectAuthed(
+        server,
+        { method: 'GET', url: `${submitPath}?year=${currentYear}` },
+        authHeaders
+      )
+      const sessionHeaders = mergeCookieHeaders(
+        cookieHeadersFromResponse(arrived),
+        authHeaders
+      )
+
+      const { result, statusCode } = await injectAuthed(
+        server,
+        { method: 'GET', url: submitPath },
+        sessionHeaders
+      )
+
+      expect(statusCode).toBe(statusCodes.ok)
+      expect(result).toContain(
+        `<input type="hidden" name="year" value="${currentYear}">`
+      )
+    })
+
+    test('an unknown language is ignored, so the language in use stays and the links back to Packaging ask for it', async () => {
+      const inWelsh = await injectAuthed(
+        server,
+        {
+          method: 'GET',
+          url: `${submitPath}?year=${currentYear}&lang=cy`
+        },
+        authHeaders
+      )
+      expect(inWelsh.result).toContain('/report-data?lang=cy')
+
+      const { result, statusCode } = await injectAuthed(
+        server,
+        { method: 'GET', url: `${submitPath}?lang=fr` },
+        mergeCookieHeaders(cookieHeadersFromResponse(inWelsh), authHeaders)
+      )
+
+      expect(statusCode).toBe(statusCodes.ok)
+      expect(result).toContain('<html lang="cy"')
+      expect(result).toContain('/report-data?lang=cy')
+      expect(result).not.toContain('/report-data?lang=en')
+    })
+
+    test('submitting acts on the year the page showed when another tab has since chosen a different year', async () => {
+      const shown = await injectAuthed(
+        server,
+        { method: 'GET', url: `${submitPath}?year=${currentYear}` },
+        authHeaders
+      )
+      const otherTab = await injectAuthed(
+        server,
+        { method: 'GET', url: `${submitPath}?year=${otherYear}` },
+        mergeCookieHeaders(cookieHeadersFromResponse(shown), authHeaders)
+      )
+      const sessionHeaders = mergeCookieHeaders(
+        cookieHeadersFromResponse(otherTab),
+        cookieHeadersFromResponse(shown),
+        authHeaders
+      )
+
+      const { statusCode } = await injectAuthed(
+        server,
+        {
+          method: 'POST',
+          url: submitPath,
+          payload: {
+            fullName: 'Jane Doe',
+            year: String(currentYear),
+            [CSRF_COOKIE_NAME]: extractCrumbFromHtml(shown.result)
+          }
+        },
+        sessionHeaders
+      )
+
+      expect(statusCode).toBe(302)
+      expect(
+        wasteObligationsApiMock.createComplianceDeclaration
+      ).toHaveBeenCalledWith(
+        organisationId,
+        expect.objectContaining({ obligationYear: currentYear })
+      )
+    })
   })
 
   test('POST /producer/{organisationId}/compliance/certificate/submit redirects to certificate success', async () => {
@@ -1479,7 +1582,7 @@ describe('compliance routes', () => {
         .eq(1)
         .find('a')
         .attr('href')
-    ).toBe(config.get('eprPackaging.homeUrl'))
+    ).toBe(`${config.get('eprPackaging.homeUrl')}?lang=en`)
   })
 
   test('GET /cso/{schemeId}/compliance/statement shows continue when no submission exists', async () => {
@@ -1591,7 +1694,7 @@ describe('compliance routes', () => {
       expect.stringContaining(
         'href="https://localhost:7084/report-data/manage-your-recycling-obligations?year=' +
           currentYear +
-          '"'
+          '&amp;lang=en"'
       )
     )
     expect(result).toEqual(expect.stringContaining('>Cancel</a>'))
@@ -1816,7 +1919,7 @@ describe('compliance routes', () => {
         .eq(1)
         .find('a')
         .attr('href')
-    ).toBe(config.get('eprPackaging.homeUrl'))
+    ).toBe(`${config.get('eprPackaging.homeUrl')}?lang=en`)
   })
 
   test('GET /cso/{schemeId}/compliance/statement/{complianceDeclarationId}/success renders success page', async () => {
@@ -2071,7 +2174,7 @@ describe('compliance routes', () => {
         expect(statusCode).toBe(statusCodes.ok)
         expect(result).toEqual(
           expect.stringContaining(
-            `href="${azureManageObligationsUrl}?year=${currentYear}"`
+            `href="${azureManageObligationsUrl}?year=${currentYear}&amp;lang=en"`
           )
         )
         expect(result).not.toEqual(

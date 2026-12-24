@@ -5,6 +5,7 @@
 {% from "govuk/components/radios/macro.njk" import govukRadios %}
 {% from "govuk/components/warning-text/macro.njk" import govukWarningText %}
 {% from "compliance-submit/csrf-field/macro.njk" import appCsrfField %}
+{% from "year-field/macro.njk" import appYearField %}
 
 {% set p = pageI18n(locale, 'prns.confirmReject') %}
 {% set heading = p.t('heading', { type: prn.type }) %}
@@ -31,6 +32,7 @@
 
       <form method="post" novalidate>
         {{ appCsrfField(csrfToken, csrfCookieName) }}
+        {{ appYearField(pageYear) }}
 
         {# The heading and warning sit above the radios, so the legend repeats
            the question for screen reader users rather than being shown twice. #}

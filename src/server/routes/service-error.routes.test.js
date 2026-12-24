@@ -201,7 +201,7 @@ describe('service error page for server errors', () => {
       'Return to the homepage.'
     )
     expect(paragraphs.eq(1).find('a').attr('href')).toBe(
-      config.get('eprPackaging.homeUrl')
+      `${config.get('eprPackaging.homeUrl')}?lang=en`
     )
   }
 

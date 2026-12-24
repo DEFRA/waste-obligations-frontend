@@ -18,7 +18,7 @@ const CHOOSE_YEAR_HEADING =
 test.describe('CSoC PRN choose year to accept into', () => {
   const year = INTEGRATION_OBLIGATION_YEAR
   const chooseYearHref = new RegExp(
-    `${csoChooseYearPrnPath(CSOC_DECEMBER_WASTE_PRN_ID)}\\?year=${year}$`
+    `${csoChooseYearPrnPath(CSOC_DECEMBER_WASTE_PRN_ID)}$`
   )
 
   async function openChooseYear(page) {
@@ -72,7 +72,7 @@ test.describe('CSoC PRN choose year to accept into', () => {
 
     await expect(page).toHaveURL(
       new RegExp(
-        `${csoConfirmAcceptPrnPath(CSOC_DECEMBER_WASTE_PRN_ID)}\\?year=${year}&acceptYear=2027$`
+        `${csoConfirmAcceptPrnPath(CSOC_DECEMBER_WASTE_PRN_ID)}\\?acceptYear=2027$`
       )
     )
     await expect(
@@ -103,9 +103,7 @@ test.describe('CSoC PRN choose year to accept into', () => {
       .click()
 
     await expect(page).toHaveURL(
-      new RegExp(
-        `${csoConfirmAcceptPrnPath(CSOC_AWAITING_ACCEPTANCE_PRN_ID)}\\?year=${year}$`
-      )
+      new RegExp(`${csoConfirmAcceptPrnPath(CSOC_AWAITING_ACCEPTANCE_PRN_ID)}$`)
     )
     await expect(
       page.getByRole('heading', {

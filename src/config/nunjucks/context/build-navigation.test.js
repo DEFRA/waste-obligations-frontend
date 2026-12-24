@@ -86,11 +86,11 @@ describe('#buildNavigation', () => {
     expect(buildNavigation(request)).toEqual([
       {
         text: 'Home',
-        href: 'https://localhost:7084/report-data'
+        href: 'https://localhost:7084/report-data?lang=en'
       },
       {
         text: 'Manage account',
-        href: 'https://localhost:7084/manage-account'
+        href: 'https://localhost:7084/manage-account?lang=en'
       },
       {
         text: 'Sign out',

@@ -2008,7 +2008,7 @@ describe('prn routes', () => {
         )
         expect(result).toEqual(
           expect.stringContaining(
-            `href="${config.get('eprPackaging.homeUrl')}"`
+            `href="${config.get('eprPackaging.homeUrl')}?lang=en"`
           )
         )
       }
@@ -3121,7 +3121,7 @@ describe('prn routes', () => {
         )
         expect(result).toEqual(
           expect.stringContaining(
-            `href="${config.get('eprPackaging.homeUrl')}"`
+            `href="${config.get('eprPackaging.homeUrl')}?lang=en"`
           )
         )
       }
@@ -3968,7 +3968,7 @@ describe('prn routes', () => {
 
         expect(statusCode).toBe(statusCodes.ok)
         expect(obligations.attr('href')).toBe(
-          `${config.get('eprPackaging.manageYourRecyclingObligationsUrl')}?year=2026`
+          `${config.get('eprPackaging.manageYourRecyclingObligationsUrl')}?year=2026&lang=en`
         )
         expect(
           getNonPrefixedServiceLinkHrefs(result, FORWARDED_PREFIX)
@@ -4125,7 +4125,7 @@ describe('prn routes', () => {
 
       test('links View recycling obligations to Azure when the CDP obligations page is disabled', async () => {
         expect(await obligationsButtonHref(false)).toBe(
-          config.get('eprPackaging.manageYourRecyclingObligationsUrl')
+          `${config.get('eprPackaging.manageYourRecyclingObligationsUrl')}?lang=en`
         )
       })
     })
@@ -4528,7 +4528,7 @@ describe('prn routes', () => {
         )
         expect(response.result).toEqual(
           expect.stringContaining(
-            `href="${config.get('eprPackaging.homeUrl')}"`
+            `href="${config.get('eprPackaging.homeUrl')}?lang=en"`
           )
         )
         expect(updatePrnStatusesMock).not.toHaveBeenCalled()

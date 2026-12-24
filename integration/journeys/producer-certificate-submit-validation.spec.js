@@ -5,6 +5,7 @@ import {
   producerCertificatePath
 } from '../fixtures/producer-scenario.js'
 import { visitAuthenticatedPath } from '../helpers/auth.js'
+import { addressOf } from '../helpers/address.js'
 
 test.describe('Producer certificate submit validation', () => {
   test('shows a validation error when full name is missing', async ({
@@ -17,13 +18,13 @@ test.describe('Producer certificate submit validation', () => {
     await visitAuthenticatedPath(page, certificateAboutUrl)
     await page.getByRole('button', { name: 'Continue' }).click()
     await expect(page).toHaveURL(
-      new RegExp(`${submitUrl.replace('?', '\\?')}$`)
+      new RegExp(`${addressOf(submitUrl).replace('?', '\\?')}$`)
     )
 
     await page.getByRole('button', { name: 'Confirm and submit' }).click()
 
     await expect(page).toHaveURL(
-      new RegExp(`${submitUrl.replace('?', '\\?')}$`)
+      new RegExp(`${addressOf(submitUrl).replace('?', '\\?')}$`)
     )
     await expect(page.locator('#fullName-error')).toContainText(
       'You must enter your full name'

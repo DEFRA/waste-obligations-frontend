@@ -112,10 +112,10 @@ describe.each(journeys)(
       postController.handler(buildRequest({ obligationYear: '' }), postH)
 
       expect(getH.view.mock.calls[0][1].backLink).toBe(
-        config.get('eprPackaging.homeUrl')
+        `${config.get('eprPackaging.homeUrl')}?lang=en`
       )
       expect(postH.view.mock.calls[0][1].backLink).toBe(
-        config.get('eprPackaging.homeUrl')
+        `${config.get('eprPackaging.homeUrl')}?lang=en`
       )
     })
 
@@ -129,7 +129,7 @@ describe.each(journeys)(
       getController.handler(request, h)
 
       expect(h.view.mock.calls[0][1].backLink).toBe(
-        config.get('eprPackaging.homeUrl')
+        `${config.get('eprPackaging.homeUrl')}?lang=en`
       )
     })
 

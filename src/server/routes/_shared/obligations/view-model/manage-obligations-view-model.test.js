@@ -510,7 +510,9 @@ describe('buildManageObligationsViewModel', () => {
     })
 
     test('goes to Packaging account home when the user came from Packaging', () => {
-      expect(backLinkFor(`${new URL(homeUrl).origin}/`)).toBe(homeUrl)
+      expect(backLinkFor(`${new URL(homeUrl).origin}/`)).toBe(
+        `${homeUrl}?lang=en`
+      )
     })
   })
 

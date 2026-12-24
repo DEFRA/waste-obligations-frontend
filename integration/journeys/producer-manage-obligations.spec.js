@@ -15,6 +15,7 @@ import {
   producerObligationsPath
 } from '../fixtures/producer-scenario.js'
 import { visitAuthenticatedPath } from '../helpers/auth.js'
+import { addressOf } from '../helpers/address.js'
 
 test.describe('Producer manage obligations', () => {
   test('shows the manage obligations page with progress and next steps', async ({
@@ -108,6 +109,9 @@ test.describe('Producer manage obligations', () => {
     const year = INTEGRATION_OBLIGATION_YEAR
     const obligationsUrl = `${producerObligationsPath()}?year=${year}`
     const obligationsHref = new RegExp(`${obligationsUrl.replace('?', '\\?')}$`)
+    const obligationsHrefAddress = new RegExp(
+      `${addressOf(obligationsUrl).replace('?', '\\?')}$`
+    )
 
     await visitAuthenticatedPath(page, obligationsUrl)
 
@@ -134,7 +138,7 @@ test.describe('Producer manage obligations', () => {
     await expect(backLink).toHaveAttribute('href', obligationsHref)
 
     await backLink.click()
-    await expect(page).toHaveURL(obligationsHref)
+    await expect(page).toHaveURL(obligationsHrefAddress)
     await expect(page).toHaveTitle(/Manage your recycling obligations/)
     expect(downloadsAfterFirst).toHaveLength(0)
   })
