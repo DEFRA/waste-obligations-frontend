@@ -37,11 +37,8 @@ const prefixes = [
 describe('back link on the year pages', () => {
   let server
   let authHeaders
-  let previousManageObligationsFlag
 
   beforeAll(async () => {
-    previousManageObligationsFlag = config.get('features.manageObligations')
-    config.set('features.manageObligations', true)
     ;({ server, authHeaders } = await startAuthenticatedTestServer())
     server.app.wasteOrganisationsApi = {
       getOrganisation: vi.fn().mockResolvedValue({
@@ -65,7 +62,6 @@ describe('back link on the year pages', () => {
 
   afterAll(async () => {
     await stopTestServer(server)
-    config.set('features.manageObligations', previousManageObligationsFlag)
   })
 
   // Like a browser: keeps the cookies each response sets, follows redirects

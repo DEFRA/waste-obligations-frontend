@@ -54,17 +54,6 @@ const plasticObligation = {
 }
 
 describe('buildManageObligationsViewModel', () => {
-  let previousShowPrnsFlag
-
-  beforeEach(() => {
-    previousShowPrnsFlag = config.get('features.showPrns')
-    config.set('features.showPrns', true)
-  })
-
-  afterEach(() => {
-    config.set('features.showPrns', previousShowPrnsFlag)
-  })
-
   test('builds producer view model with correct fields', () => {
     const request = buildRequest({ obligations: [plasticObligation] })
 
@@ -737,19 +726,6 @@ describe('buildManageObligationsViewModel', () => {
         expect(row[4]).toMatchObject({ text: '25', format: 'numeric' })
       }
     })
-  })
-
-  test('omits the accept/reject path when the feature flag is off', () => {
-    config.set('features.showPrns', false)
-    const request = buildRequest({ obligations: [plasticObligation] })
-
-    const result = buildManageObligationsViewModel({
-      request,
-      userType: 'producer',
-      obligationYear: 2026
-    })
-
-    expect(result.acceptRejectPath).toBeNull()
   })
 
   describe('alternative How to meet content', () => {

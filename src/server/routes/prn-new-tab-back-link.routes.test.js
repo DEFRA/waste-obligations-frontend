@@ -37,11 +37,8 @@ const prn = {
 describe('back link when a page is opened in a new tab', () => {
   let server
   let authHeaders
-  let previousShowPrnsFlag
 
   beforeAll(async () => {
-    previousShowPrnsFlag = config.get('features.showPrns')
-    config.set('features.showPrns', true)
     ;({ server, authHeaders } = await startAuthenticatedTestServer())
     server.app.wasteOrganisationsApi = {
       getOrganisation: vi
@@ -58,7 +55,6 @@ describe('back link when a page is opened in a new tab', () => {
 
   afterAll(async () => {
     await stopTestServer(server)
-    config.set('features.showPrns', previousShowPrnsFlag)
   })
 
   function backLinkHref(result) {

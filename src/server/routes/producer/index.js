@@ -1,4 +1,3 @@
-import { config } from '#/config/config.js'
 import { certificateRoutes } from './compliance/certificate/controller.js'
 import { certificateSubmitRoutes } from './compliance/certificate-submit/controller.js'
 import { certificateSuccessRoutes } from './compliance/certificate-success/controller.js'
@@ -23,21 +22,16 @@ export const producer = {
         ...certificateViewRoutes
       ]
 
-      if (config.get('features.showPrns')) {
-        routes.push(
-          ...prnsListRoutes,
-          ...prnsCheckSelectionRoutes,
-          ...prnsAcceptedSelectionRoutes,
-          ...prnRoutes,
-          ...prnConfirmAcceptRoutes,
-          ...prnConfirmRejectRoutes,
-          ...prnChooseYearRoutes
-        )
-      }
-
-      if (config.get('features.manageObligations')) {
-        routes.push(...obligationsRoutes)
-      }
+      routes.push(
+        ...prnsListRoutes,
+        ...prnsCheckSelectionRoutes,
+        ...prnsAcceptedSelectionRoutes,
+        ...prnRoutes,
+        ...prnConfirmAcceptRoutes,
+        ...prnConfirmRejectRoutes,
+        ...prnChooseYearRoutes,
+        ...obligationsRoutes
+      )
 
       server.route(routes)
     }

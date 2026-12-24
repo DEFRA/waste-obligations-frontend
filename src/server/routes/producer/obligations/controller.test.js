@@ -1,6 +1,5 @@
 import { describe, expect, test, vi } from 'vitest'
 
-import { config } from '#/config/config.js'
 import {
   obligationMaterialController,
   obligationsHomeController
@@ -83,41 +82,14 @@ describe('producer obligationMaterialController', () => {
 })
 
 describe('producer plugin obligations registration', () => {
-  test('registers obligations routes when the feature flag is enabled', () => {
-    const previous = config.get('features.manageObligations')
-    config.set('features.manageObligations', true)
+  test('registers the obligations routes', () => {
     const server = { route: vi.fn() }
 
-    try {
-      producer.plugin.register(server)
+    producer.plugin.register(server)
 
-      const registeredPaths = server.route.mock.calls[0][0].map(
-        (route) => route.path
-      )
-      expect(registeredPaths).toContain(
-        '/producer/{organisationId}/obligations'
-      )
-    } finally {
-      config.set('features.manageObligations', previous)
-    }
-  })
-
-  test('omits obligations routes when the feature flag is disabled', () => {
-    const previous = config.get('features.manageObligations')
-    config.set('features.manageObligations', false)
-    const server = { route: vi.fn() }
-
-    try {
-      producer.plugin.register(server)
-
-      const registeredPaths = server.route.mock.calls[0][0].map(
-        (route) => route.path
-      )
-      expect(registeredPaths).not.toContain(
-        '/producer/{organisationId}/obligations'
-      )
-    } finally {
-      config.set('features.manageObligations', previous)
-    }
+    const registeredPaths = server.route.mock.calls[0][0].map(
+      (route) => route.path
+    )
+    expect(registeredPaths).toContain('/producer/{organisationId}/obligations')
   })
 })

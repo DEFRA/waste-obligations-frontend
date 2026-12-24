@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, test, vi } from 'vitest'
 
-import { config } from '#/config/config.js'
 import { REGULATION_43_URL } from '#/config/constants.js'
 import { setStoredNavigationPreviousUrl } from '#/server/common/helpers/navigation/navigation-history-store.js'
 import { getRegulatorDetails } from '#/server/routes/_shared/compliance/regulator.js'
@@ -228,74 +227,37 @@ describe('prnSingleController', () => {
     )
   })
 
-  test('shows the obligations link when the manageObligations feature flag is enabled', async () => {
-    const previous = config.get('features.manageObligations')
-    config.set('features.manageObligations', true)
-
-    try {
-      const h = { view: vi.fn((_viewName, model) => ({ model })) }
-      const request = {
-        params: { organisationId, prnId: 'prn-1' },
-        query: { year: 2026 },
-        pre: {
-          organisation: { name: 'Example Operator Ltd' },
-          prn: { id: 'prn-1', status: 'Accepted' }
-        }
+  test('shows the obligations link when a year is resolved', async () => {
+    const h = { view: vi.fn((_viewName, model) => ({ model })) }
+    const request = {
+      params: { organisationId, prnId: 'prn-1' },
+      query: { year: 2026 },
+      pre: {
+        organisation: { name: 'Example Operator Ltd' },
+        prn: { id: 'prn-1', status: 'Accepted' }
       }
-
-      const { model } = await prnSingleController.handler(request, h)
-
-      expect(model.showObligationsLink).toBe(true)
-    } finally {
-      config.set('features.manageObligations', previous)
     }
+
+    const { model } = await prnSingleController.handler(request, h)
+
+    expect(model.showObligationsLink).toBe(true)
   })
 
-  test('hides the obligations link when the manageObligations feature flag is disabled', async () => {
-    const previous = config.get('features.manageObligations')
-    config.set('features.manageObligations', false)
-
-    try {
-      const h = { view: vi.fn((_viewName, model) => ({ model })) }
-      const request = {
-        params: { organisationId, prnId: 'prn-1' },
-        query: { year: 2026 },
-        pre: {
-          organisation: { name: 'Example Operator Ltd' },
-          prn: { id: 'prn-1', status: 'Accepted' }
-        }
+  test('hides the obligations link when no year is resolved', async () => {
+    const h = { view: vi.fn((_viewName, model) => ({ model })) }
+    const request = {
+      params: { organisationId, prnId: 'prn-1' },
+      query: {},
+      pre: {
+        organisation: { name: 'Example Operator Ltd' },
+        prn: { id: 'prn-1', status: 'Accepted' }
       }
-
-      const { model } = await prnSingleController.handler(request, h)
-
-      expect(model.showObligationsLink).toBe(false)
-    } finally {
-      config.set('features.manageObligations', previous)
     }
-  })
 
-  test('hides the obligations link when no year is resolved, even if the manageObligations feature flag is enabled', async () => {
-    const previous = config.get('features.manageObligations')
-    config.set('features.manageObligations', true)
+    const { model } = await prnSingleController.handler(request, h)
 
-    try {
-      const h = { view: vi.fn((_viewName, model) => ({ model })) }
-      const request = {
-        params: { organisationId, prnId: 'prn-1' },
-        query: {},
-        pre: {
-          organisation: { name: 'Example Operator Ltd' },
-          prn: { id: 'prn-1', status: 'Accepted' }
-        }
-      }
-
-      const { model } = await prnSingleController.handler(request, h)
-
-      expect(model.year).toBeUndefined()
-      expect(model.showObligationsLink).toBe(false)
-    } finally {
-      config.set('features.manageObligations', previous)
-    }
+    expect(model.year).toBeUndefined()
+    expect(model.showObligationsLink).toBe(false)
   })
 
   test('uses the PRN obligation year for display, but keeps the browsed query year for the back link', async () => {
@@ -357,32 +319,6 @@ describe('prnSingleController', () => {
       `/producer/${organisationId}/obligations/choose-year`
     )
   })
-
-  test.each([true, false])(
-    'uses the CDP obligations link only when the manageObligations feature flag is %s',
-    async (enabled) => {
-      const previous = config.get('features.manageObligations')
-      config.set('features.manageObligations', enabled)
-
-      try {
-        const h = { view: vi.fn((_viewName, model) => ({ model })) }
-        const request = {
-          params: { organisationId, prnId: 'prn-1' },
-          query: {},
-          pre: {
-            organisation: { name: 'Example Operator Ltd' },
-            prn: { id: 'prn-1', status: 'Rejected' }
-          }
-        }
-
-        const { model } = await prnSingleController.handler(request, h)
-
-        expect(model.obligationsLinkOnCdp).toBe(enabled)
-      } finally {
-        config.set('features.manageObligations', previous)
-      }
-    }
-  )
 
   test("links the obligations button to the chosen year, not the note's year", async () => {
     const h = { view: vi.fn((_viewName, model) => ({ model })) }
@@ -578,31 +514,25 @@ describe('obligations link for a year past its deadline', () => {
   })
 
   test('goes to the previous year page', async () => {
-    const previous = config.get('features.manageObligations')
-    config.set('features.manageObligations', true)
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date('2027-02-01T12:00:00Z'))
     const h = { view: vi.fn((_viewName, model) => ({ model })) }
 
-    try {
-      const { model } = await prnSingleController.handler(
-        {
-          params: { organisationId, prnId: 'prn-1' },
-          query: { year: 2026 },
-          headers: {},
-          pre: {
-            organisation: { name: 'Example Operator Ltd' },
-            prn: { id: 'prn-1', status: 'Accepted', obligationYear: 2026 }
-          }
-        },
-        h
-      )
+    const { model } = await prnSingleController.handler(
+      {
+        params: { organisationId, prnId: 'prn-1' },
+        query: { year: 2026 },
+        headers: {},
+        pre: {
+          organisation: { name: 'Example Operator Ltd' },
+          prn: { id: 'prn-1', status: 'Accepted', obligationYear: 2026 }
+        }
+      },
+      h
+    )
 
-      expect(model.obligationsLink).toBe(
-        `/producer/${organisationId}/obligations/previous-year?year=2026`
-      )
-    } finally {
-      config.set('features.manageObligations', previous)
-    }
+    expect(model.obligationsLink).toBe(
+      `/producer/${organisationId}/obligations/previous-year?year=2026`
+    )
   })
 })

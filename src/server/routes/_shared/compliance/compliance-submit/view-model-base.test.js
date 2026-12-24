@@ -1,6 +1,5 @@
-import { afterEach, beforeEach, describe, expect, test } from 'vitest'
+import { describe, expect, test } from 'vitest'
 
-import { config } from '#/config/config.js'
 import {
   buildOrganisationAddress,
   buildSubmitObligationTables,
@@ -90,16 +89,6 @@ describe('buildSubmitObligationTables for materials with no data yet', () => {
   const DASH = 'aria-hidden="true">-</span>'
   const rowFor = (rows, name) => rows.find((row) => name.test(row[0].text))
 
-  let previousFlag
-
-  beforeEach(() => {
-    previousFlag = config.get('features.manageObligations')
-  })
-
-  afterEach(() => {
-    config.set('features.manageObligations', previousFlag)
-  })
-
   const build = (obligations) =>
     buildSubmitObligationTables(
       obligations,
@@ -108,10 +97,6 @@ describe('buildSubmitObligationTables for materials with no data yet', () => {
     )
 
   describe('with the Manage Obligations feature on', () => {
-    beforeEach(() => {
-      config.set('features.manageObligations', true)
-    })
-
     test('shows dashes in the obligation and outstanding columns for a No data yet material', () => {
       const { obligationsTableRows } = build([noDataYet('Plastic')])
       const row = rowFor(obligationsTableRows, /plastic/i)
@@ -154,28 +139,6 @@ describe('buildSubmitObligationTables for materials with no data yet', () => {
 
       expect(row[1]).toMatchObject({ text: '0', format: 'numeric' })
       expect(row[4]).toMatchObject({ text: '0', format: 'numeric' })
-    })
-  })
-
-  describe('with the Manage Obligations feature off', () => {
-    beforeEach(() => {
-      config.set('features.manageObligations', false)
-    })
-
-    test('keeps showing 0 on the glass and totals rows, as before', () => {
-      const { obligationsTableRows } = build([
-        noDataYet('Plastic'),
-        noDataYet('GlassRemelt'),
-        noDataYet('Glass')
-      ])
-
-      for (const row of [
-        rowFor(obligationsTableRows, /^glass$/i),
-        rowFor(obligationsTableRows, /total/i)
-      ]) {
-        expect(row[1]).toMatchObject({ text: '0' })
-        expect(row[4]).toMatchObject({ text: '0' })
-      }
     })
   })
 })

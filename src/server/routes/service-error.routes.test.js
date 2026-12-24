@@ -117,7 +117,6 @@ const csoPages = pages.map(({ name, url, apis }) => ({
 describe('service error page for server errors', () => {
   let server
   let authHeaders
-  let previousFlags
 
   const mocks = {
     organisation: vi.fn(),
@@ -128,12 +127,6 @@ describe('service error page for server errors', () => {
   }
 
   beforeAll(async () => {
-    previousFlags = {
-      showPrns: config.get('features.showPrns'),
-      manageObligations: config.get('features.manageObligations')
-    }
-    config.set('features.showPrns', true)
-    config.set('features.manageObligations', true)
     ;({ server, authHeaders } = await startAuthenticatedTestServer())
   })
 
@@ -174,8 +167,6 @@ describe('service error page for server errors', () => {
 
   afterAll(async () => {
     await stopTestServer(server)
-    config.set('features.showPrns', previousFlags.showPrns)
-    config.set('features.manageObligations', previousFlags.manageObligations)
   })
 
   async function get(url) {

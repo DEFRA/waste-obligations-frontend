@@ -107,8 +107,6 @@ function buildPrnsResponse() {
 describe('obligations routes', () => {
   let server
   let authHeaders
-  let previousManageObligationsFlag
-  let previousShowPrnsFlag
 
   const getOrganisationMock = vi.fn()
   const getOrganisationObligationsMock = vi.fn()
@@ -116,10 +114,6 @@ describe('obligations routes', () => {
   const getComplianceDeclarationsMock = vi.fn()
 
   beforeAll(async () => {
-    previousManageObligationsFlag = config.get('features.manageObligations')
-    previousShowPrnsFlag = config.get('features.showPrns')
-    config.set('features.manageObligations', true)
-    config.set('features.showPrns', true)
     ;({ server, authHeaders } = await startAuthenticatedTestServer())
   })
 
@@ -151,8 +145,6 @@ describe('obligations routes', () => {
 
   afterAll(async () => {
     await stopTestServer(server)
-    config.set('features.manageObligations', previousManageObligationsFlag)
-    config.set('features.showPrns', previousShowPrnsFlag)
   })
 
   test.each([
@@ -517,25 +509,6 @@ describe('obligations routes', () => {
       expect(result).toEqual(
         expect.stringContaining('Accept or reject PRNs and PERNs')
       )
-    })
-
-    test('hides accept/reject links when the feature flag is off', async () => {
-      config.set('features.showPrns', false)
-
-      try {
-        const { result, statusCode } = await injectAuthed(
-          server,
-          { method: 'GET', url },
-          authHeaders
-        )
-
-        expect(statusCode).toBe(statusCodes.ok)
-        expect(result).not.toEqual(
-          expect.stringContaining('Accept or reject PRNs and PERNs')
-        )
-      } finally {
-        config.set('features.showPrns', true)
-      }
     })
 
     test('prefixes links for a reverse proxy', async () => {
@@ -2781,71 +2754,11 @@ describe('obligations routes', () => {
   })
 })
 
-describe('obligations routes when manageObligations is disabled', () => {
+describe('obligations routes', () => {
   let server
   let authHeaders
-  let previousManageObligationsFlag
 
   beforeAll(async () => {
-    previousManageObligationsFlag = config.get('features.manageObligations')
-    config.set('features.manageObligations', false)
-    ;({ server, authHeaders } = await startAuthenticatedTestServer())
-  })
-
-  afterAll(async () => {
-    await stopTestServer(server)
-    config.set('features.manageObligations', previousManageObligationsFlag)
-  })
-
-  test.each([
-    ['producer', `/producer/${organisationId}/obligations`],
-    ['CSO', `/cso/${schemeId}/obligations`],
-    ['producer', `/producer/${organisationId}/obligations/choose-year`],
-    ['CSO', `/cso/${schemeId}/obligations/choose-year`],
-    ['producer', `/producer/${organisationId}/obligations/compliance-record`],
-    ['CSO', `/cso/${schemeId}/obligations/compliance-record`],
-    ['producer', `/producer/${organisationId}/obligations/prns.csv?year=2026`],
-    ['CSO', `/cso/${schemeId}/obligations/prns.csv?year=2026`],
-    [
-      'producer',
-      `/producer/${organisationId}/obligations/previous-year?year=2026`
-    ],
-    ['CSO', `/cso/${schemeId}/obligations/previous-year?year=2026`]
-  ])('does not register the %s route %s', async (label, url) => {
-    const { statusCode } = await injectAuthed(
-      server,
-      { method: 'GET', url },
-      authHeaders
-    )
-
-    expect(statusCode).toBe(statusCodes.notFound)
-  })
-
-  test.each([
-    ['producer', `/producer/${organisationId}/obligations?year=2026`],
-    ['CSO', `/cso/${schemeId}/obligations?year=2026`]
-  ])(
-    'shows the not found page for %s when the flag is off',
-    async (_label, url) => {
-      const { statusCode } = await injectAuthed(
-        server,
-        { method: 'GET', url },
-        authHeaders
-      )
-
-      expect(statusCode).toBe(statusCodes.notFound)
-    }
-  )
-})
-
-describe('obligations routes when manageObligations is enabled', () => {
-  let server
-  let authHeaders
-  let previousManageObligationsFlag
-
-  beforeAll(async () => {
-    previousManageObligationsFlag = config.get('features.manageObligations')
-    config.set('features.manageObligations', true)
     ;({ server, authHeaders } = await startAuthenticatedTestServer())
   })
 
@@ -2866,7 +2779,6 @@ describe('obligations routes when manageObligations is enabled', () => {
 
   afterAll(async () => {
     await stopTestServer(server)
-    config.set('features.manageObligations', previousManageObligationsFlag)
   })
 
   test.each([

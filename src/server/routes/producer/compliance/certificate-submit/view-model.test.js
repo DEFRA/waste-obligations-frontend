@@ -1,7 +1,5 @@
 import { describe, expect, test } from 'vitest'
 
-import { config } from '#/config/config.js'
-
 import {
   MOCK_AUTH_ORGANISATION_ID,
   MOCK_AUTH_USER_EMAIL,
@@ -91,9 +89,7 @@ describe('buildCertificateSubmitViewModel', () => {
 
     expect(model).toMatchObject({
       year: 2026,
-      manageObligationsHref: `${config.get(
-        'eprPackaging.manageYourRecyclingObligationsUrl'
-      )}?year=2026`,
+      manageObligationsHref: `/producer/${organisationId}/obligations?year=2026`,
       pageTitle: 'Check and submit your certificate of compliance',
       nameOnAccount: 'Jane Doe',
       fullNameInput: '',

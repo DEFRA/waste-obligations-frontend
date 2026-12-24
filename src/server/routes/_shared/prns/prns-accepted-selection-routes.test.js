@@ -1,6 +1,5 @@
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 
-import { config } from '#/config/config.js'
 import { prnsCheckSelectionRouteOptions } from './prns-route-options.js'
 import { buildPrnsAcceptedSelectionRoute } from './prns-accepted-selection-routes.js'
 
@@ -36,11 +35,6 @@ describe.each(journeys)(
       paramKey,
       userType,
       pre
-    })
-    const previousManageObligations = config.get('features.manageObligations')
-
-    afterEach(() => {
-      config.set('features.manageObligations', previousManageObligations)
     })
 
     function buildRequest({ accepted, query = {}, headers } = {}) {
@@ -87,7 +81,6 @@ describe.each(journeys)(
     })
 
     test('shows the accepted count and tonnage by material, and keeps them for a reload', () => {
-      config.set('features.manageObligations', true)
       const h = buildH()
       const request = buildRequest({ accepted, query: { year: 2026 } })
 
@@ -185,7 +178,6 @@ describe.each(journeys)(
     // The PRNs disagree on the year, so the year comes from the list, then the
     // current compliance year: the obligations button always has a year.
     test('uses the list year when the PRNs disagree and the list gives one', () => {
-      config.set('features.manageObligations', true)
       const mixed = accepted.map((prn, index) => ({
         ...prn,
         acceptanceYear: 2026 + index
@@ -200,7 +192,6 @@ describe.each(journeys)(
     })
 
     test('falls back to the current compliance year when the PRNs disagree and the list gives none', () => {
-      config.set('features.manageObligations', true)
       vi.useFakeTimers()
       vi.setSystemTime(new Date('2026-06-15T12:00:00Z'))
 
@@ -221,43 +212,7 @@ describe.each(journeys)(
       }
     })
 
-    // MO-471 AC5: without the CDP obligations page, the button goes to the
-    // configured Azure obligations page, for the year accepted into, instead
-    // of being hidden. That is another service, so it never gets the
-    // forwarded prefix.
-    test('links to the Azure obligations page for the accepted year when manage obligations is off', () => {
-      config.set('features.manageObligations', false)
-      const { model } = controller.handler(
-        buildRequest({
-          accepted,
-          query: { year: 2026 },
-          headers: { 'x-forwarded-prefix': '/manage-recycling-obligations' }
-        }),
-        buildH()
-      )
-
-      expect(model.obligationsLink).toBe(
-        `${config.get('eprPackaging.manageYourRecyclingObligationsUrl')}?year=2026`
-      )
-    })
-
-    test('passes the year the PRNs were accepted into to Azure, not the list year', () => {
-      config.set('features.manageObligations', false)
-      const { model } = controller.handler(
-        buildRequest({
-          accepted: [{ material: 'Glass', tonnage: 4, acceptanceYear: 2027 }],
-          query: { year: 2026 }
-        }),
-        buildH()
-      )
-
-      expect(model.obligationsLink).toBe(
-        `${config.get('eprPackaging.manageYourRecyclingObligationsUrl')}?year=2027`
-      )
-    })
-
     test('prefixes the links with the X-Forwarded-Prefix', () => {
-      config.set('features.manageObligations', true)
       const { model } = controller.handler(
         buildRequest({
           accepted,

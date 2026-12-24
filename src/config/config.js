@@ -486,20 +486,6 @@ export const config = convict({
         'https://www.gov.uk/guidance/extended-producer-responsibility-for-packaging-accessibility-statement',
       env: 'EPR_ACCESSIBILITY_URL'
     }
-  },
-  features: {
-    manageObligations: {
-      doc: 'Enable the Manage Obligations page',
-      format: Boolean,
-      default: false,
-      env: 'FEATURE_MANAGE_OBLIGATIONS'
-    },
-    showPrns: {
-      doc: 'Enable the CDP Accept/Reject PRNs and PERNs journey',
-      format: Boolean,
-      default: false,
-      env: 'FEATURE_SHOW_PRNS'
-    }
   }
 })
 

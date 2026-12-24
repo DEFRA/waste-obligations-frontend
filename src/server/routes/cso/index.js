@@ -1,4 +1,3 @@
-import { config } from '#/config/config.js'
 import { statementRoutes } from './compliance/statement/controller.js'
 import { statementSubmitRoutes } from './compliance/statement-submit/controller.js'
 import { statementSuccessRoutes } from './compliance/statement-success/controller.js'
@@ -23,21 +22,16 @@ export const cso = {
         ...statementViewRoutes
       ]
 
-      if (config.get('features.showPrns')) {
-        routes.push(
-          ...prnsListRoutes,
-          ...prnsCheckSelectionRoutes,
-          ...prnsAcceptedSelectionRoutes,
-          ...prnRoutes,
-          ...prnConfirmAcceptRoutes,
-          ...prnConfirmRejectRoutes,
-          ...prnChooseYearRoutes
-        )
-      }
-
-      if (config.get('features.manageObligations')) {
-        routes.push(...obligationsRoutes)
-      }
+      routes.push(
+        ...prnsListRoutes,
+        ...prnsCheckSelectionRoutes,
+        ...prnsAcceptedSelectionRoutes,
+        ...prnRoutes,
+        ...prnConfirmAcceptRoutes,
+        ...prnConfirmRejectRoutes,
+        ...prnChooseYearRoutes,
+        ...obligationsRoutes
+      )
 
       server.route(routes)
     }
