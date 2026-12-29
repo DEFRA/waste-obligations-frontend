@@ -39,4 +39,20 @@ test.describe('CSoC statement already submitted', () => {
     ).toBeVisible()
     await expect(page.getByText('Alex Smith')).toBeVisible()
   })
+
+  test('shows the date of submission in the chosen language', async ({
+    page
+  }) => {
+    const viewUrl = csoStatementPath(
+      CSOC_ALREADY_SUBMITTED_SCHEME_ID,
+      `/${CSOC_ALREADY_SUBMITTED_DECLARATION_ID}`
+    )
+
+    await visitAuthenticatedPath(page, viewUrl)
+    await expect(page.getByText('27 April 2026')).toBeVisible()
+
+    await visitAuthenticatedPath(page, `${viewUrl}?lang=cy`)
+    await expect(page.getByText('Dyddiad cyflwyno')).toBeVisible()
+    await expect(page.getByText('27 Ebrill 2026')).toBeVisible()
+  })
 })

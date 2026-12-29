@@ -46,7 +46,8 @@ export function buildCertificateViewModel({ declaration, locale = 'en' }) {
     organisationAddress: formatOrganisationAddress(organisation.address),
     nameOnAccount: nameOnAccountFromAudit(declaration.audit),
     submissionDate: formatSubmissionDate(
-      declaration.updated ?? declaration.created
+      declaration.updated ?? declaration.created,
+      locale
     ),
     regulatorName: organisation.regulator,
     obligationStatus,

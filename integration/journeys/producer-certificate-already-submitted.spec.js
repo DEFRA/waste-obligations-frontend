@@ -42,4 +42,20 @@ test.describe('Producer certificate already submitted', () => {
       page.getByText(PRODUCER_ALREADY_SUBMITTED_SUBMITTER_NAME)
     ).toBeVisible()
   })
+
+  test('shows the date of submission in the chosen language', async ({
+    page
+  }) => {
+    const viewUrl = producerCertificatePath(
+      PRODUCER_ALREADY_SUBMITTED_ORGANISATION_ID,
+      `/${PRODUCER_ALREADY_SUBMITTED_DECLARATION_ID}`
+    )
+
+    await visitAuthenticatedPath(page, viewUrl)
+    await expect(page.getByText('27 April 2026')).toBeVisible()
+
+    await visitAuthenticatedPath(page, `${viewUrl}?lang=cy`)
+    await expect(page.getByText('Dyddiad cyflwyno')).toBeVisible()
+    await expect(page.getByText('27 Ebrill 2026')).toBeVisible()
+  })
 })
