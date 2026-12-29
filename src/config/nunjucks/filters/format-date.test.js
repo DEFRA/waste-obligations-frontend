@@ -27,6 +27,21 @@ describe('#formatDate', () => {
     })
   })
 
+  describe('With a locale', () => {
+    test('Month should be in Welsh when the locale is cy', () => {
+      expect(formatDate('2023-05-10', 'dd MMM yyyy', 'cy')).toBe('10 Mai 2023')
+    })
+
+    test.each(['en', undefined])(
+      'Month should be in English when the locale is %s',
+      (locale) => {
+        expect(formatDate('2023-09-10', 'dd MMM yyyy', locale)).toBe(
+          '10 Sep 2023'
+        )
+      }
+    )
+  })
+
   describe('With format attribute', () => {
     test('Date should be in provided format', () => {
       expect(

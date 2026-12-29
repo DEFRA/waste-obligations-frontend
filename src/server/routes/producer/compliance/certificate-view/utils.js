@@ -1,12 +1,13 @@
 import { format, parseISO } from 'date-fns'
+import { cy, enGB } from 'date-fns/locale'
 
-export function formatSubmissionDate(value) {
+export function formatSubmissionDate(value, locale = 'en') {
   if (value == null || value === '') {
     return ''
   }
 
   const date = typeof value === 'string' ? parseISO(value) : value
-  return format(date, 'd MMMM yyyy')
+  return format(date, 'd MMMM yyyy', { locale: locale === 'cy' ? cy : enGB })
 }
 
 export function formatWholeTonnes(value) {

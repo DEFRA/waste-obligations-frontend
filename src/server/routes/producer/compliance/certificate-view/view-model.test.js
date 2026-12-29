@@ -95,6 +95,15 @@ describe('buildCertificateViewModel', () => {
     )
   })
 
+  test('gives the submission date in Welsh when Welsh is chosen', () => {
+    const model = buildCertificateViewModel({
+      declaration: buildDeclaration(),
+      locale: 'cy'
+    })
+
+    expect(model.submissionDate).toBe('2 Ebrill 2026')
+  })
+
   test('returns null when declaration is missing', () => {
     expect(buildCertificateViewModel({ declaration: null })).toBeNull()
   })
@@ -142,7 +151,7 @@ describe('buildCertificateViewModel', () => {
       locale: 'cy'
     })
 
-    expect(model.submissionDate).toBe('15 March 2026')
+    expect(model.submissionDate).toBe('15 Mawrth 2026')
     expect(model.glassTableRows.length).toBeGreaterThan(0)
     expect(model.glassRows[0].obligationToMeet).toBe('0')
   })

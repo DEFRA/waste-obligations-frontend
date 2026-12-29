@@ -8,7 +8,7 @@ import {
   prnTonnage
 } from './prn-row-fields.js'
 
-function buildRow({ prn, pathId, userType, request, year }) {
+function buildRow({ prn, pathId, userType, locale, request, year }) {
   return {
     id: prn.id,
     number: prn.number,
@@ -18,7 +18,7 @@ function buildRow({ prn, pathId, userType, request, year }) {
       request,
       prnDetailPath(userType, pathId, prn.id, year ?? prn.obligationYear)
     ),
-    issuedAt: formatPrnIssuedAt(prn),
+    issuedAt: formatPrnIssuedAt(prn, locale),
     issuer: prnIssuerName(prn),
     tonnage: formatTonnage(prnTonnage(prn))
   }
@@ -51,7 +51,7 @@ export function buildCheckSelectedPrnsViewModel({
       ...group,
       totalTonnageText: formatTonnage(group.totalTonnage),
       rows: groupPrns.map((prn) =>
-        buildRow({ prn, pathId, userType, request, year })
+        buildRow({ prn, pathId, userType, locale, request, year })
       )
     })
   )

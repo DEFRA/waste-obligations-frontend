@@ -136,7 +136,7 @@ function buildRow({
     material: {
       text: rowMaterialText(locale, prn)
     },
-    issuedAt: { text: formatPrnIssuedAt(prn) },
+    issuedAt: { text: formatPrnIssuedAt(prn, locale) },
     decemberWaste: { text: decemberWasteText(locale, prn) },
     issuer: { text: prnIssuerName(prn) },
     tonnage: { text: formatTonnage(prnTonnage(prn)), format: 'numeric' },

@@ -5628,6 +5628,12 @@ describe('prn routes', () => {
       }
     )
 
+    test('shows the date issued in Welsh in its details', async () => {
+      const $ = await loadPage({}, '?year=2026&lang=cy')
+
+      expect(textOf($('[id="dyddiad rhoi"]'))).toBe('02 Ebr 2026')
+    })
+
     test('shows the note material in Welsh in its details', async () => {
       const $ = await loadPage(
         { material: 'GlassRemelt' },

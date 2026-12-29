@@ -80,6 +80,15 @@ describe('buildStatementViewModel', () => {
     })
   })
 
+  test('gives the submission date in Welsh when Welsh is chosen', () => {
+    const model = buildStatementViewModel({
+      declaration: buildDeclaration(),
+      locale: 'cy'
+    })
+
+    expect(model.submissionDate).toBe('2 Ebrill 2026')
+  })
+
   test('returns null when declaration is missing', () => {
     expect(buildStatementViewModel({ declaration: null })).toBeNull()
   })

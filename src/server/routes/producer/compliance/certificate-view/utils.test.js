@@ -15,8 +15,34 @@ describe('formatSubmissionDate', () => {
     )
   })
 
+  test.each([
+    ['01', 'Ionawr'],
+    ['02', 'Chwefror'],
+    ['03', 'Mawrth'],
+    ['04', 'Ebrill'],
+    ['05', 'Mai'],
+    ['06', 'Mehefin'],
+    ['07', 'Gorffennaf'],
+    ['08', 'Awst'],
+    ['09', 'Medi'],
+    ['10', 'Hydref'],
+    ['11', 'Tachwedd'],
+    ['12', 'Rhagfyr']
+  ])('names month %s as %s in Welsh', (month, name) => {
+    expect(formatSubmissionDate(`2026-${month}-12T12:00:00Z`, 'cy')).toBe(
+      `12 ${name} 2026`
+    )
+  })
+
+  test('keeps the month in English when English is chosen', () => {
+    expect(formatSubmissionDate('2026-11-12T12:00:00Z', 'en')).toBe(
+      '12 November 2026'
+    )
+  })
+
   test('returns empty string for null or blank values', () => {
     expect(formatSubmissionDate(null)).toBe('')
+    expect(formatSubmissionDate('', 'cy')).toBe('')
     expect(formatSubmissionDate('')).toBe('')
   })
 })

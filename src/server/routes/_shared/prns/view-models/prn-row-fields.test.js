@@ -35,6 +35,12 @@ describe('formatPrnIssuedAt', () => {
     expect(formatPrnIssuedAt({ issuedAt: '2026-04-02' })).toBe('02 Apr 2026')
   })
 
+  test('formats an issued date in Welsh', () => {
+    expect(formatPrnIssuedAt({ issuedAt: '2026-04-02' }, 'cy')).toBe(
+      '02 Ebr 2026'
+    )
+  })
+
   test('returns an empty string when there is no issued date', () => {
     expect(formatPrnIssuedAt({})).toBe('')
   })

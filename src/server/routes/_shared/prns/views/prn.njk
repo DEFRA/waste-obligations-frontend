@@ -214,7 +214,7 @@
                   {% if prn.issuedAt %}
                     {{ recyclingNoteRow({
                         label: p.t("dateIssued"),
-                        value: prn.issuedAt | formatDate("dd MMM yyyy")
+                        value: prn.issuedAt | formatDate("dd MMM yyyy", locale)
                       })
                     }}
                     {% endif %}
