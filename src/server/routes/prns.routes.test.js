@@ -1424,9 +1424,8 @@ describe('prn routes', () => {
                 `Cafodd y ${type} ei dderbyn gan y cynhyrchydd neu'r cynllun cydymffurfio.`,
               Rejected: (type) =>
                 `Gwrthododd y cynhyrchydd neu'r cynllun cydymffurfio y ${type}.`,
-              // No Welsh translation has been supplied for this one yet.
               Cancelled: (type) =>
-                `The reprocessor, exporter or regulator cancelled the ${type}.`
+                `Cafodd y ${type} ei ganslo gan yr ailbrosesydd, yr allforiwr neu'r rheoleiddiwr.`
             }
           ]
         ].flatMap(([lang, label, meanings]) =>

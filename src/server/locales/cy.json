@@ -471,7 +471,7 @@
         "awaitingAcceptance": "Mae'r cynhyrchydd neu'r cynllun cydymffurfio heb dderbyn y {{prnOrPern}} eto.",
         "accepted": "Cafodd y {{prnOrPern}} ei dderbyn gan y cynhyrchydd neu'r cynllun cydymffurfio.",
         "rejected": "Gwrthododd y cynhyrchydd neu'r cynllun cydymffurfio y {{prnOrPern}}.",
-        "cancelled": "The reprocessor, exporter or regulator cancelled the {{prnOrPern}}."
+        "cancelled": "Cafodd y {{prnOrPern}} ei ganslo gan yr ailbrosesydd, yr allforiwr neu'r rheoleiddiwr."
       },
       "statusTypes": {
         "accepted": "WEDI'I DDERBYN",
