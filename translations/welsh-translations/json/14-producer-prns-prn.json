@@ -505,7 +505,7 @@
       "parentKey": "producer-prns-prn",
       "section": "Single PRN/PERN detail page for producer with accept or reject submission when status is awaiting accepted.",
       "english": "The reprocessor, exporter or regulator cancelled the {{prnOrPern}}.",
-      "welsh": "",
+      "welsh": "Cafodd y {{prnOrPern}} ei ganslo gan yr ailbrosesydd, yr allforiwr neu'r rheoleiddiwr.",
       "figmaUrl": ""
     },
     {
