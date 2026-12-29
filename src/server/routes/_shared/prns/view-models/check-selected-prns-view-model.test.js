@@ -99,6 +99,17 @@ describe('buildCheckSelectedPrnsViewModel', () => {
     expect(groups[0].heading).toBe('Gwydr arall')
   })
 
+  test('shows the date issued in Welsh', () => {
+    const { groups } = buildCheckSelectedPrnsViewModel({
+      prns: [buildPrn()],
+      pathId,
+      userType: 'producer',
+      locale: 'cy'
+    })
+
+    expect(groups[0].rows[0].issuedAt).toBe('19 Tach 2026')
+  })
+
   test('totals the tonnage selected for each material', () => {
     const { groups } = buildCheckSelectedPrnsViewModel({
       prns: [

@@ -16,8 +16,8 @@ export function prnDetailPath(userType, pathId, prnId, year) {
     : producerPrnPath(pathId, prnId, year)
 }
 
-export function formatPrnIssuedAt(prn) {
-  return prn.issuedAt ? formatDate(prn.issuedAt, 'dd MMM yyyy') : ''
+export function formatPrnIssuedAt(prn, locale) {
+  return prn.issuedAt ? formatDate(prn.issuedAt, 'dd MMM yyyy', locale) : ''
 }
 
 export function prnIssuerName(prn) {

@@ -128,6 +128,18 @@ describe('buildPrnsViewModel', () => {
     )
   })
 
+  test('shows the date issued in Welsh', () => {
+    const model = buildPrnsViewModel({
+      prns: [buildPrn()],
+      pathId,
+      userType: 'producer',
+      locale: 'cy',
+      now
+    })
+
+    expect(model.rows[0].issuedAt).toEqual({ text: '02 Ebr 2026' })
+  })
+
   test('names and describes the checkbox the same way in Welsh', () => {
     const model = buildPrnsViewModel({
       prns: [buildPrn()],
