@@ -72,12 +72,12 @@ function createBrowser(server) {
   let cookie = ''
 
   return {
-    async request(method, url, payload) {
+    async request(method, url, payload, headers = {}) {
       const response = await server.inject({
         method,
         url,
         payload,
-        headers: cookie ? { cookie } : {}
+        headers: cookie ? { ...headers, cookie } : headers
       })
       const setCookie = response.headers['set-cookie']
 
@@ -307,6 +307,25 @@ describe('sessionYearAndLanguage plugin', () => {
       const response = await post('/with-year', { year: '1999' })
 
       expect(response.result.year).toBe(2026)
+    })
+
+    test('a post whose body is plain text uses the saved year', async () => {
+      const server = await createServer()
+      const browser = createBrowser(server)
+
+      await browser.request('GET', '/with-year?year=2026')
+      const response = await browser.request(
+        'POST',
+        '/with-year',
+        'year=2025',
+        {
+          'content-type': 'text/plain'
+        }
+      )
+
+      expect(response.statusCode).toBe(200)
+      expect(response.result.year).toBe(2026)
+      expect(response.result.payload).toBe('year=2025')
     })
 
     test('a post with a year in its own address keeps using it', async () => {

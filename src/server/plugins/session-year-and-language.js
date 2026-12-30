@@ -164,12 +164,18 @@ function onReadRequest(request, h) {
 
 function onWriteRequest(request, h) {
   const sessionYear = readSessionYear(request)
-  const formYear = choosableYear(request.payload?.year)
+  // A form's fields arrive as an object; any other body (plain text, for
+  // example) carries no year.
+  const form =
+    request.payload !== null && typeof request.payload === 'object'
+      ? request.payload
+      : {}
+  const formYear = choosableYear(form.year)
 
   // The year the page showed is part of the form, so an action applies to
   // that year even when another tab has since chosen a different one.
-  if (request.payload && 'year' in request.payload) {
-    delete request.payload.year
+  if ('year' in form) {
+    delete form.year
   }
 
   const year = formYear ?? sessionYear
