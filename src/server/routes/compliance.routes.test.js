@@ -170,17 +170,20 @@ function buildCertificateSubmitRedisPayload(
   }
 }
 
-async function expectOrganisationDetailsNamedWithoutHiddenHeading(
+async function expectOrganisationDetailsHeading(
   html,
   name = 'Organisation details'
 ) {
   const { load } = await import('cheerio')
   const $ = load(html)
   const section = $('section:has(.govuk-summary-list)')
+  const heading = section.find('h2')
 
-  expect(section.attr('aria-label')).toBe(name)
-  expect(section.attr('aria-labelledby')).toBeUndefined()
-  expect(section.find('h2')).toHaveLength(0)
+  expect(heading).toHaveLength(1)
+  expect(heading.text().trim()).toBe(name)
+  expect(section.attr('aria-labelledby')).toBe(heading.attr('id'))
+  expect(heading.hasClass('app-visually-hidden')).toBe(true)
+  expect(heading.hasClass('govuk-visually-hidden')).toBe(false)
 }
 
 async function expectNumbersSpokenCharacterByCharacter(html) {
@@ -1051,7 +1054,7 @@ describe('compliance routes', () => {
     expect(result).toEqual(
       expect.stringContaining(`name="${CSRF_COOKIE_NAME}"`)
     )
-    await expectOrganisationDetailsNamedWithoutHiddenHeading(result)
+    await expectOrganisationDetailsHeading(result)
     expect(result).toEqual(
       expect.stringContaining(
         `Check and submit your ${currentYear} certificate of compliance`
@@ -1284,7 +1287,7 @@ describe('compliance routes', () => {
     )
     expect(result).toEqual(expect.stringContaining('Test User'))
     await expectNumbersSpokenCharacterByCharacter(result)
-    await expectOrganisationDetailsNamedWithoutHiddenHeading(result)
+    await expectOrganisationDetailsHeading(result)
   })
 
   test('GET /producer/{organisationId}/compliance/certificate/{complianceDeclarationId} names the organisation details in Welsh', async () => {
@@ -1299,10 +1302,7 @@ describe('compliance routes', () => {
 
     expect(statusCode).toBe(statusCodes.ok)
     await expectNumbersSpokenCharacterByCharacter(result)
-    await expectOrganisationDetailsNamedWithoutHiddenHeading(
-      result,
-      'Manylion y sefydliad'
-    )
+    await expectOrganisationDetailsHeading(result, 'Manylion y sefydliad')
   })
 
   test.each([
@@ -1745,7 +1745,7 @@ describe('compliance routes', () => {
       '154977'
     )
     await expectNumbersSpokenCharacterByCharacter(result)
-    await expectOrganisationDetailsNamedWithoutHiddenHeading(result)
+    await expectOrganisationDetailsHeading(result)
     expect(result).toEqual(expect.stringContaining('1 High Street'))
     expect(result).toEqual(expect.stringContaining('BS1 1AA'))
     expect(result).toEqual(expect.stringContaining('Test User'))
@@ -2109,7 +2109,7 @@ describe('compliance routes', () => {
     expect(result).toEqual(expect.stringContaining('Statement verified by:'))
     expect(result).toEqual(expect.stringContaining('Jane Doe'))
     await expectNumbersSpokenCharacterByCharacter(result)
-    await expectOrganisationDetailsNamedWithoutHiddenHeading(result)
+    await expectOrganisationDetailsHeading(result)
     expect(result).toEqual(
       expect.stringContaining('Return to your recycling obligations')
     )

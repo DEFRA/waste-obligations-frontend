@@ -1,9 +1,10 @@
 {% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
 
 {% macro appComplianceSubmitSummaryList(params) %}
-  {#- Named with aria-label, not a visually hidden heading: screen readers read the spaces GOV.UK puts around hidden text. -#}
-  <section class="govuk-grid-row" aria-label="{{ params.i18n.ct('summaryList', 'heading') }}">
+  <section class="govuk-grid-row" aria-labelledby="summary-list-heading">
     <div class="govuk-grid-column-two-thirds">
+      {#- app-visually-hidden, not govuk-visually-hidden: screen readers read the spaces GOV.UK puts around hidden text. -#}
+      <h2 id="summary-list-heading" class="app-visually-hidden">{{ params.i18n.ct('summaryList', 'heading') }}</h2>
       {{ govukSummaryList({
         classes: params.classes or "govuk-!-margin-bottom-0",
         rows: params.rows
