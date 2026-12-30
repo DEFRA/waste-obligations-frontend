@@ -50,16 +50,17 @@ describe.each(journeys)(
       compliancePath: (_id, year) => compliancePath(year)
     })
 
-    function buildRequest(payload = {}, lang, session = new Map()) {
+    function buildRequest(payload = {}, lang, session = new Map(), referer) {
       return {
         params,
         query: lang ? { lang } : {},
         payload,
-        headers: {},
+        headers: referer ? { referer } : {},
         session,
         yar: {
           get: (key) => session.get(key),
-          set: (key, value) => session.set(key, value)
+          set: (key, value) => session.set(key, value),
+          clear: (key) => session.delete(key)
         }
       }
     }
@@ -67,7 +68,14 @@ describe.each(journeys)(
     function buildH() {
       return {
         view: vi.fn(),
-        redirect: vi.fn((to) => ({ redirectedTo: to }))
+        redirect: vi.fn((to) => {
+          const response = { redirectedTo: to, headers: {} }
+          response.header = (name, value) => {
+            response.headers[name] = value
+            return response
+          }
+          return response
+        })
       }
     }
 
@@ -160,6 +168,71 @@ describe.each(journeys)(
       expect(
         model.yearItems.filter((item) => item.checked).map((item) => item.value)
       ).toEqual([2026])
+    })
+
+    // Browsers send only the origin of another site as the referrer.
+    const packagingReferer = `${new URL(config.get('eprPackaging.homeUrl')).origin}/`
+
+    function open(referer, session) {
+      const h = buildH()
+      const response = getController.handler(
+        { ...buildRequest({}, undefined, session, referer), path },
+        h
+      )
+
+      return { h, response }
+    }
+
+    // As a browser does: a redirect with no-referrer is followed without one.
+    function checkedYears(referer, session) {
+      let { h, response } = open(referer, session)
+
+      if (response?.redirectedTo) {
+        ;({ h } = open(undefined, session))
+      }
+
+      return h.view.mock.calls[0][1].yearItems
+        .filter((item) => item.checked)
+        .map((item) => item.value)
+    }
+
+    test.each([2027, 2026])(
+      'GET from account home selects nothing and forgets %i',
+      (year) => {
+        const session = new Map()
+        postController.handler(
+          buildRequest({ obligationYear: String(year) }, undefined, session),
+          buildH()
+        )
+
+        expect(checkedYears(packagingReferer, session)).toEqual([])
+        expect(checkedYears(undefined, session)).toEqual([])
+      }
+    )
+
+    test('GET from account home redirects to the page without a referrer', () => {
+      const { response } = open(packagingReferer, new Map())
+
+      expect(response.redirectedTo).toBe(path)
+      expect(response.headers['Referrer-Policy']).toBe('no-referrer')
+    })
+
+    test('GET does not redirect again when the referrer is still sent, and does on the next arrival', () => {
+      const session = new Map()
+      open(packagingReferer, session)
+
+      expect(open(packagingReferer, session).h.view).toHaveBeenCalled()
+      expect(open(packagingReferer, session).response.redirectedTo).toBe(path)
+    })
+
+    test('GET from a page of this service keeps the chosen year selected', () => {
+      const session = new Map()
+      postController.handler(
+        buildRequest({ obligationYear: '2026' }, undefined, session),
+        buildH()
+      )
+
+      expect(checkedYears('http://localhost:3000/', session)).toEqual([2026])
     })
 
     test('GET selects nothing when the chosen year can no longer be chosen', () => {
