@@ -254,7 +254,7 @@
       }
     },
     "certificateView": {
-      "heading": "tystysgrif cydymffurfio ar gyfer {{year}}",
+      "heading": "Tystysgrif cydymffurfio ar gyfer {{year}}",
       "components": {
         "overallStatus": {
           "overallMet": "Cyflawnwyd y rhwymedigaethau ailgylchu",
@@ -276,7 +276,7 @@
       }
     },
     "statementView": {
-      "heading": "datganiad cydymffurfio ar gyfer {{year}}",
+      "heading": "Datganiad cydymffurfio ar gyfer {{year}}",
       "components": {
         "complianceStatus": {
           "heading": "Statws cydymffurfio",

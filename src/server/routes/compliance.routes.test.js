@@ -1166,6 +1166,36 @@ describe('compliance routes', () => {
     await expectNumbersSpokenCharacterByCharacter(result)
   })
 
+  test.each([
+    [
+      'certificate',
+      `/producer/${organisationId}/compliance/certificate`,
+      'Tystysgrif cydymffurfio'
+    ],
+    [
+      'statement',
+      `/cso/${schemeId}/compliance/statement`,
+      'Datganiad cydymffurfio'
+    ]
+  ])(
+    'starts the Welsh %s view heading and tab title with a capital letter',
+    async (_document, path, name) => {
+      const { load } = await import('cheerio')
+      const { result, statusCode } = await injectAuthed(
+        server,
+        { method: 'GET', url: `${path}/6830b9d4c7e21f5a8d3e64b2?lang=cy` },
+        authHeaders
+      )
+      const $ = load(result)
+
+      expect(statusCode).toBe(statusCodes.ok)
+      expect($('h1').text().trim()).toContain(`${name} ar gyfer ${currentYear}`)
+      expect($('title').text().trim()).toMatch(
+        new RegExp(`^${name} ar gyfer ${currentYear} `)
+      )
+    }
+  )
+
   test('GET /producer/{organisationId}/compliance/certificate/{complianceDeclarationId} returns 404 when declaration is Cancelled', async () => {
     const complianceDeclarationId = '6830b9d4c7e21f5a8d3e64b2'
     wasteObligationsApiMock.getComplianceDeclaration.mockResolvedValue(

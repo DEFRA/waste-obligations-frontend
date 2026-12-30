@@ -9,7 +9,7 @@
       "parentKey": "producer-certificate-view",
       "section": "Certificate of compliance view page",
       "english": "{{year}} certificate of compliance",
-      "welsh": "tystysgrif cydymffurfio ar gyfer {{year}}",
+      "welsh": "Tystysgrif cydymffurfio ar gyfer {{year}}",
       "figmaUrl": "https://www.figma.com/design/eG3Z7k6gmh9ZCtooRy0iBz/Certificate-Statement-of-Certification?node-id=4297-33079&t=i61f1BsSBR1bSqaq-4"
     },
     {
