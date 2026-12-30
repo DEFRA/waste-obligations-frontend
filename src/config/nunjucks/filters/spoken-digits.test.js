@@ -12,11 +12,26 @@ describe('spokenDigits', () => {
     expect(html).toContain('<span aria-hidden="true">EX2069</span>')
   })
 
-  test('adds a visually hidden copy with each letter and digit separated', () => {
+  test('adds a copy with each letter and digit separated for screen readers', () => {
     const html = String(spokenDigits('EX2069'))
 
     expect(html).toContain(
-      '<span class="govuk-visually-hidden app-spoken-digits"> E X 2 0 6 9</span>'
+      '<span class="app-spoken-digits"> E X 2 0 6 9</span>'
+    )
+  })
+
+  test('wraps both copies so the separated copy can sit over the number as written', () => {
+    expect(String(spokenDigits('EX2069'))).toBe(
+      '<span class="app-spoken-number">' +
+        '<span aria-hidden="true">EX2069</span>' +
+        '<span class="app-spoken-digits"> E X 2 0 6 9</span>' +
+        '</span>'
+    )
+  })
+
+  test('does not shrink the separated copy to a hidden 1px box, which VoiceOver in Chrome steps over', () => {
+    expect(String(spokenDigits('EX2069'))).not.toContain(
+      'govuk-visually-hidden'
     )
   })
 
@@ -45,7 +60,7 @@ describe('spokenDigits', () => {
     const html = String(spokenDigits('EX2069'))
 
     expect(html).toContain(
-      '</span><span class="govuk-visually-hidden app-spoken-digits"> E X 2 0 6 9</span>'
+      '</span><span class="app-spoken-digits"> E X 2 0 6 9</span>'
     )
   })
 })

@@ -14,6 +14,24 @@
   speak-as: spell-out digits;
 }
 
+// The number as written is hidden from screen readers; its separated copy lies over it, the same size and
+// invisible, so screen readers have a real box to move to. Neither selecting nor copying the number picks it up.
+.app-spoken-number {
+  position: relative;
+}
+
+.app-spoken-number > .app-spoken-digits {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  color: transparent;
+  forced-color-adjust: none;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
 .recycling-note-section-break {
   margin: govuk-spacing(2) 0;
 }

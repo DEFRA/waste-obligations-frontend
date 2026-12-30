@@ -179,6 +179,10 @@ async function expectNumbersSpokenCharacterByCharacter(html) {
   spoken.each((_, element) => {
     const visible = $(element).prev('[aria-hidden="true"]').text()
 
+    expect($(element).parent().hasClass('app-spoken-number')).toBe(true)
+    expect($(element).closest('.govuk-visually-hidden')).toHaveLength(0)
+    expect($(element).hasClass('govuk-visually-hidden')).toBe(false)
+
     expect($(element).text()).toContain(' ')
     expect($(element).text().replaceAll(' ', '')).toBe(
       visible.replaceAll(' ', '')
@@ -1708,6 +1712,7 @@ describe('compliance routes', () => {
     expect($('.govuk-summary-list__value [aria-hidden="true"]').text()).toBe(
       '154977'
     )
+    await expectNumbersSpokenCharacterByCharacter(result)
     expect(result).toEqual(expect.stringContaining('1 High Street'))
     expect(result).toEqual(expect.stringContaining('BS1 1AA'))
     expect(result).toEqual(expect.stringContaining('Test User'))
