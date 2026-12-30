@@ -2,6 +2,7 @@ import { config } from '#/config/config.js'
 import { now } from '#/server/common/helpers/clock.js'
 import { getLocale } from '#/server/common/helpers/i18n/get-locale.js'
 import { translate } from '#/server/common/helpers/i18n/translate.js'
+import { resolvePackagingEntryBackLink } from '#/server/common/helpers/navigation/back-link.js'
 import { packagingLink } from '#/server/common/helpers/packaging-link.js'
 import { renderValidationFailAction } from '#/server/common/helpers/validation-fail-action.js'
 import {
@@ -14,7 +15,7 @@ const CHOOSE_YEAR_VIEW = '_shared/obligations/views/choose-year'
 const YEAR_FIELD_ID = 'obligationYear'
 
 // The year last chosen, kept per organisation or scheme so the page shows it
-// selected when the user comes back to it.
+// selected when the user goes back to it.
 export function chosenYearSessionKey(paramKey, id) {
   return `obligationsChosenYear:${paramKey}:${id}`
 }
@@ -55,7 +56,7 @@ function buildYearRequiredErrors(request) {
  * year of recycling obligations to manage, and is sent to that year's
  * obligations page (or to the compliance page for a year with no obligations).
  * The chosen year is kept in the session and shown selected on a later visit,
- * while it can still be chosen.
+ * while it can still be chosen, unless that visit comes from account home.
  *
  * @param {object} options
  * @param {string} options.path      Hapi route path for the page.
@@ -88,9 +89,15 @@ export function buildObligationsChooseYearRoutes({
     options,
     handler(request, h) {
       const id = request.params[paramKey]
+      const sessionKey = chosenYearSessionKey(paramKey, id)
+
+      // Opened from account home, the page starts again with no year selected.
+      if (resolvePackagingEntryBackLink(request)) {
+        request.yar.set(sessionKey, null)
+      }
 
       return renderPage(request, h, getSelectableYears(now()), {
-        chosenYear: request.yar.get(chosenYearSessionKey(paramKey, id))
+        chosenYear: request.yar.get(sessionKey)
       })
     }
   }

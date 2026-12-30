@@ -50,12 +50,12 @@ describe.each(journeys)(
       compliancePath: (_id, year) => compliancePath(year)
     })
 
-    function buildRequest(payload = {}, lang, session = new Map()) {
+    function buildRequest(payload = {}, lang, session = new Map(), referer) {
       return {
         params,
         query: lang ? { lang } : {},
         payload,
-        headers: {},
+        headers: referer ? { referer } : {},
         session,
         yar: {
           get: (key) => session.get(key),
@@ -160,6 +160,42 @@ describe.each(journeys)(
       expect(
         model.yearItems.filter((item) => item.checked).map((item) => item.value)
       ).toEqual([2026])
+    })
+
+    // Browsers send only the origin of another site as the referrer.
+    const packagingReferer = `${new URL(config.get('eprPackaging.homeUrl')).origin}/`
+
+    function checkedYears(referer, session) {
+      const h = buildH()
+      getController.handler(buildRequest({}, undefined, session, referer), h)
+
+      return h.view.mock.calls[0][1].yearItems
+        .filter((item) => item.checked)
+        .map((item) => item.value)
+    }
+
+    test.each([2027, 2026])(
+      'GET from account home selects nothing and forgets %i',
+      (year) => {
+        const session = new Map()
+        postController.handler(
+          buildRequest({ obligationYear: String(year) }, undefined, session),
+          buildH()
+        )
+
+        expect(checkedYears(packagingReferer, session)).toEqual([])
+        expect(checkedYears(undefined, session)).toEqual([])
+      }
+    )
+
+    test('GET from a page of this service keeps the chosen year selected', () => {
+      const session = new Map()
+      postController.handler(
+        buildRequest({ obligationYear: '2026' }, undefined, session),
+        buildH()
+      )
+
+      expect(checkedYears('http://localhost:3000/', session)).toEqual([2026])
     })
 
     test('GET selects nothing when the chosen year can no longer be chosen', () => {

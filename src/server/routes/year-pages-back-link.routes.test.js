@@ -171,6 +171,27 @@ describe('back link on the year pages', () => {
       }
     )
 
+    test.each(prefixes)(
+      'selects no year when opened again from account home, $label',
+      async ({ prefix }) => {
+        const { visit, chooseYear, send } = browser(prefix)
+        // Browsers send only the origin of another site as the referrer.
+        const referer = `${new URL(config.get('eprPackaging.homeUrl')).origin}/`
+        await chooseYear(chooseYearUrl, currentYear, await visit(chooseYearUrl))
+
+        const fromBackLink = await visit(chooseYearUrl)
+        expect(fromBackLink('input[checked]').val()).toBe(String(currentYear))
+
+        const fromHome = await send({
+          method: 'GET',
+          url: chooseYearUrl,
+          headers: { referer }
+        })
+        expect(fromHome.statusCode).toBe(200)
+        expect(load(fromHome.result)('input[checked]')).toHaveLength(0)
+      }
+    )
+
     test('keeps Welsh on the account home back link, on the page and on its error', async () => {
       const { visit, send } = browser('')
       const welshHome = `${config.get('eprPackaging.homeUrl')}?lang=cy`
