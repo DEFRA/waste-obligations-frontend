@@ -82,6 +82,51 @@ function giveRequestYear(request, year) {
   request.url.search = params.toString()
 }
 
+/**
+ * Keeps a supported language from the address in the session. A language that
+ * is not supported is ignored: the one already in use stays, and the value is
+ * taken out of the address all the same.
+ *
+ * @returns {boolean} whether `lang` is to be taken out of the address
+ */
+function keepLanguage(request) {
+  if (!('lang' in request.query)) {
+    return false
+  }
+
+  const language = normaliseLocale(request.query.lang)
+
+  if (isSupportedLocale(language)) {
+    request.yar.set(USER_LOCALE_SESSION_KEY, language)
+  }
+
+  return true
+}
+
+/**
+ * Keeps a year the user can choose from the address in the session. A year
+ * they cannot choose is ignored while a year is in use, so that year stays.
+ * With none in use, the route decides what it leads to: the current year, the
+ * compliance record page or an error.
+ *
+ * @returns {boolean} whether `year` is to be taken out of the address
+ */
+function keepYear(request) {
+  if (!('year' in request.query)) {
+    return false
+  }
+
+  const year = choosableYear(request.query.year)
+
+  if (year === null) {
+    return readSessionYear(request) !== null
+  }
+
+  request.yar.set(SESSION_YEAR_KEY, year)
+
+  return true
+}
+
 function onReadRequest(request, h) {
   // The address is sent back as a redirect, so a path that a browser could
   // read as another website's address ("//example.org" or "/\example.org") is
@@ -92,30 +137,12 @@ function onReadRequest(request, h) {
 
   const removed = new Set()
 
-  // A language that is not supported is ignored: the one already in use stays,
-  // and the value is taken out of the address all the same.
-  if ('lang' in request.query) {
-    const language = normaliseLocale(request.query.lang)
-
-    if (isSupportedLocale(language)) {
-      request.yar.set(USER_LOCALE_SESSION_KEY, language)
-    }
-
+  if (keepLanguage(request)) {
     removed.add('lang')
   }
 
-  if ('year' in request.query) {
-    const year = choosableYear(request.query.year)
-
-    if (year !== null) {
-      request.yar.set(SESSION_YEAR_KEY, year)
-      removed.add('year')
-    } else if (readSessionYear(request) !== null) {
-      // The year in use stays. With none in use, the route decides what a year
-      // the user cannot choose leads to: the current year, the compliance
-      // record page or an error.
-      removed.add('year')
-    }
+  if (keepYear(request)) {
+    removed.add('year')
   }
 
   if (removed.size > 0) {
