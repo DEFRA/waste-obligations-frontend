@@ -4409,6 +4409,41 @@ describe('prn routes', () => {
       }
     )
 
+    test('gives each note a remove button in its last column and in a row of its own under it, for narrow screens', async () => {
+      const { sessionHeaders } = await selectPrns([steelPrnId, prnId])
+
+      const { result, statusCode } = await server.inject({
+        method: 'GET',
+        url: checkSelectionUrl,
+        headers: sessionHeaders
+      })
+      const { load } = await import('cheerio')
+      const $ = load(result)
+
+      expect(statusCode).toBe(statusCodes.ok)
+
+      for (const id of [prnId, steelPrnId]) {
+        const noteRow = $(`a[href*="/${id}?"]`).closest('tr')
+        const rowBelow = noteRow.next('tr')
+        const inRow = noteRow.find(`button[name="removePrnId"][value="${id}"]`)
+        const below = rowBelow.find(`button[name="removePrnId"][value="${id}"]`)
+
+        expect(inRow).toHaveLength(1)
+        expect(
+          inRow.closest('td').hasClass('app-check-selection__action')
+        ).toBe(true)
+        expect(below).toHaveLength(1)
+        expect(rowBelow.children('td')).toHaveLength(1)
+        expect(rowBelow.children('td').attr('colspan')).toBe('4')
+        expect(
+          rowBelow.children('td').hasClass('app-check-selection__action-below')
+        ).toBe(true)
+        expect(below.text().replace(/\s+/g, ' ').trim()).toBe(
+          inRow.text().replace(/\s+/g, ' ').trim()
+        )
+      }
+    })
+
     test('prefixes page links for a reverse proxy', async () => {
       const proxyHeaders = { 'x-forwarded-prefix': FORWARDED_PREFIX }
       const { response, sessionHeaders } = await selectPrns(

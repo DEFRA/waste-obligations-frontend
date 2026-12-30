@@ -44,6 +44,33 @@ async function measureLayout(page) {
   })
 }
 
+// Where each note's shown 'Remove from selection' button is, against its
+// note's row and its table's scroll area. A button that is not displayed at
+// this width is left out.
+async function measureRemoveButtons(page) {
+  return page.evaluate(() =>
+    [...document.querySelectorAll('main .app-table-scroll')].flatMap((area) => {
+      const areaBox = area.getBoundingClientRect()
+
+      return [...area.querySelectorAll('button[name="removePrnId"]')]
+        .filter((button) => button.getClientRects().length > 0)
+        .map((button) => {
+          const noteRow = area
+            .querySelector(`a[href*="/${button.value}?"]`)
+            .closest('tr')
+          const box = button.getBoundingClientRect()
+
+          return {
+            inNoteRow: button.closest('tr') === noteRow,
+            belowNoteRow: box.top >= noteRow.getBoundingClientRect().bottom - 1,
+            insideArea:
+              box.left >= areaBox.left - 1 && box.right <= areaBox.right + 1
+          }
+        })
+    })
+  )
+}
+
 async function openCheckSelection(page, path, viewport) {
   await page.setViewportSize(viewport)
   await visitAuthenticatedPath(
@@ -116,6 +143,31 @@ for (const { name, path, materials } of selections) {
       }
     })
 
+    test('on a 320px screen each note can be removed from under its row without scrolling the table', async ({
+      page
+    }) => {
+      await openCheckSelection(page, path, NARROW_PHONE)
+
+      const notes = await page.locator('main .app-table-scroll tbody a').count()
+      const removeButtons = page.getByRole('button', {
+        name: /^Remove from selection /
+      })
+      await expect(removeButtons).toHaveCount(notes)
+
+      const buttons = await measureRemoveButtons(page)
+      expect(buttons).toHaveLength(notes)
+      for (const button of buttons) {
+        expect(button).toEqual({
+          inNoteRow: false,
+          belowNoteRow: true,
+          insideArea: true
+        })
+      }
+
+      await removeButtons.first().click()
+      await expect(removeButtons).toHaveCount(notes - 1)
+    })
+
     test('on a desktop screen neither the page nor the tables scroll sideways', async ({
       page
     }) => {
@@ -128,6 +180,23 @@ for (const { name, path, materials } of selections) {
       // Allow a pixel for the browser rounding the table's width.
       for (const area of layout.tableAreas) {
         expect(area.tableWidth).toBeLessThanOrEqual(area.areaWidth + 1)
+      }
+    })
+
+    test('on a desktop screen each note is removed from its own row', async ({
+      page
+    }) => {
+      await openCheckSelection(page, path, DESKTOP)
+
+      const notes = await page.locator('main .app-table-scroll tbody a').count()
+      await expect(
+        page.getByRole('button', { name: /^Remove from selection / })
+      ).toHaveCount(notes)
+
+      const buttons = await measureRemoveButtons(page)
+      expect(buttons).toHaveLength(notes)
+      for (const button of buttons) {
+        expect(button.inNoteRow).toBe(true)
       }
     })
   })
