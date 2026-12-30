@@ -118,4 +118,32 @@ test.describe('Producer choose a year', () => {
       })
     ).toBeVisible()
   })
+
+  test('keeps the chosen year on reload and browser Back after arriving from account home', async ({
+    page
+  }) => {
+    const year = INTEGRATION_OBLIGATION_YEAR
+    const chooseYearPath = `${producerObligationsPath()}/choose-year`
+    const chosen = page.getByRole('radio', { name: String(year) })
+    // The default account home: a browser sends only its origin to another site.
+    const referer = 'https://localhost:7084/'
+
+    await visitAuthenticatedPath(page, chooseYearPath)
+    await page.goto(chooseYearPath.slice(1), { referer })
+    await chosen.check()
+    await page.getByRole('button', { name: 'Continue' }).click()
+    await expect(
+      page.getByRole('heading', {
+        name: `Manage your ${year} recycling obligations`,
+        level: 1
+      })
+    ).toBeVisible()
+
+    await page.goBack()
+    await page.reload()
+    await expect(chosen).toBeChecked()
+
+    await page.goto(chooseYearPath.slice(1), { referer })
+    await expect(chosen).not.toBeChecked()
+  })
 })

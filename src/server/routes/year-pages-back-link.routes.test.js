@@ -187,8 +187,12 @@ describe('back link on the year pages', () => {
           url: chooseYearUrl,
           headers: { referer }
         })
-        expect(fromHome.statusCode).toBe(200)
-        expect(load(fromHome.result)('input[checked]')).toHaveLength(0)
+        expect(fromHome.statusCode).toBe(302)
+        expect(fromHome.headers.location).toBe(`${prefix}${chooseYearUrl}`)
+        expect(fromHome.headers['referrer-policy']).toBe('no-referrer')
+
+        const page = await visit(chooseYearUrl)
+        expect(page('input[checked]')).toHaveLength(0)
       }
     )
 

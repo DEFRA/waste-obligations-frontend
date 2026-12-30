@@ -91,9 +91,19 @@ export function buildObligationsChooseYearRoutes({
       const id = request.params[paramKey]
       const sessionKey = chosenYearSessionKey(paramKey, id)
 
+      const redirectedKey = `${sessionKey}:redirected`
+      const redirected = request.yar.get(redirectedKey)
+      request.yar.clear(redirectedKey)
+
       // Opened from account home, the page starts again with no year selected.
-      if (resolvePackagingEntryBackLink(request)) {
+      // A browser keeps the referrer for reload and its Back button, so the
+      // redirect drops it: otherwise they would count as opening it again.
+      // The session marker stops a loop if the referrer is still sent.
+      if (!redirected && resolvePackagingEntryBackLink(request)) {
         request.yar.set(sessionKey, null)
+        request.yar.set(redirectedKey, true)
+
+        return h.redirect(request.path).header('Referrer-Policy', 'no-referrer')
       }
 
       return renderPage(request, h, getSelectableYears(now()), {
