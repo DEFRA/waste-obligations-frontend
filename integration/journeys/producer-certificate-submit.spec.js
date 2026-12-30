@@ -8,6 +8,7 @@ import {
   producerCertificatePath
 } from '../fixtures/producer-scenario.js'
 import { visitAuthenticatedPath } from '../helpers/auth.js'
+import { addressOf } from '../helpers/address.js'
 
 test.describe('Producer certificate submit journey', () => {
   test('submits a certificate and views the confirmation', async ({ page }) => {
@@ -22,7 +23,7 @@ test.describe('Producer certificate submit journey', () => {
     await expect(page).toHaveTitle(/About your 2026 certificate of compliance/)
     await page.getByRole('button', { name: 'Continue' }).click()
     await expect(page).toHaveURL(
-      new RegExp(`${submitUrl.replace('?', '\\?')}$`)
+      new RegExp(`${addressOf(submitUrl).replace('?', '\\?')}$`)
     )
 
     await expect(page).toHaveTitle(

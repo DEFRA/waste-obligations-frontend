@@ -29,7 +29,7 @@ test.describe('Page not found', () => {
 
     await page.getByRole('link', { name: 'Cymraeg' }).click()
 
-    await expect(page).toHaveURL(`${serviceRoot}/example.com?lang=cy`)
+    await expect(page).toHaveURL(`${serviceRoot}/example.com`)
     await expect(
       page.getByRole('heading', {
         name: 'Heb ddod o hyd i’r dudalen',

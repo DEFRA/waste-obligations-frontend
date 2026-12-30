@@ -2,6 +2,7 @@
 
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "compliance-submit/csrf-field/macro.njk" import appCsrfField %}
+{% from "year-field/macro.njk" import appYearField %}
 {% from "compliance-submit/declaration-text/macro.njk" import appComplianceSubmitDeclarationText %}
 {% from "govuk/components/input/macro.njk" import govukInput %}
 {% from "govuk/components/radios/macro.njk" import govukRadios %}
@@ -41,6 +42,7 @@
 
   <form method="post" novalidate>
     {{ appCsrfField(csrfToken, csrfCookieName) }}
+    {{ appYearField(pageYear) }}
 
     {{ govukRadios({
       idPrefix: "regulation43Compliant",

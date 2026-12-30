@@ -8,6 +8,7 @@ import {
   csoStatementPath
 } from '../fixtures/csoc-scenario.js'
 import { visitAuthenticatedPath } from '../helpers/auth.js'
+import { addressOf } from '../helpers/address.js'
 
 test.describe('CSoC statement submit regulation 43 no', () => {
   test('submits when regulation 43 is not complied and shows the confirmation', async ({
@@ -22,7 +23,7 @@ test.describe('CSoC statement submit regulation 43 no', () => {
     await visitAuthenticatedPath(page, statementAboutUrl)
     await page.getByRole('button', { name: 'Continue' }).click()
     await expect(page).toHaveURL(
-      new RegExp(`${submitUrl.replace('?', '\\?')}$`)
+      new RegExp(`${addressOf(submitUrl).replace('?', '\\?')}$`)
     )
 
     await page.getByRole('radio', { name: 'No' }).check()

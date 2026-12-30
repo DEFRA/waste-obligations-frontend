@@ -1924,7 +1924,7 @@ describe('prn routes', () => {
         )
         expect(result).toEqual(
           expect.stringContaining(
-            `href="${config.get('eprPackaging.homeUrl')}"`
+            `href="${config.get('eprPackaging.homeUrl')}?lang=en"`
           )
         )
       }
@@ -2992,7 +2992,7 @@ describe('prn routes', () => {
         )
         expect(result).toEqual(
           expect.stringContaining(
-            `href="${config.get('eprPackaging.homeUrl')}"`
+            `href="${config.get('eprPackaging.homeUrl')}?lang=en"`
           )
         )
       }
@@ -4280,7 +4280,7 @@ describe('prn routes', () => {
         )
         expect(response.result).toEqual(
           expect.stringContaining(
-            `href="${config.get('eprPackaging.homeUrl')}"`
+            `href="${config.get('eprPackaging.homeUrl')}?lang=en"`
           )
         )
         expect(updatePrnStatusesMock).not.toHaveBeenCalled()

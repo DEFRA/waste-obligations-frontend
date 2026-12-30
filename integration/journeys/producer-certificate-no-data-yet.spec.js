@@ -7,6 +7,7 @@ import {
   producerCertificatePath
 } from '../fixtures/producer-scenario.js'
 import { visitAuthenticatedPath } from '../helpers/auth.js'
+import { addressOf } from '../helpers/address.js'
 
 // The material is the row header, so the cells run: obligation to meet (0),
 // awaiting acceptance (1), accepted (2), outstanding (3), status (4).
@@ -43,7 +44,7 @@ test.describe('Producer certificate obligations with no data yet', () => {
     await visitAuthenticatedPath(page, aboutUrl)
     await page.getByRole('button', { name: 'Continue' }).click()
     await expect(page).toHaveURL(
-      new RegExp(`${submitUrl.replace('?', '\\?')}$`)
+      new RegExp(`${addressOf(submitUrl).replace('?', '\\?')}$`)
     )
 
     await expectNoDataYetDashesAndLowTonnageZeros(page)

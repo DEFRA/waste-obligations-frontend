@@ -7,6 +7,7 @@ import {
   csoStatementPath
 } from '../fixtures/csoc-scenario.js'
 import { visitAuthenticatedPath } from '../helpers/auth.js'
+import { addressOf } from '../helpers/address.js'
 
 test.describe('CSoC statement submit journey', () => {
   test('submits a statement and views the confirmation', async ({ page }) => {
@@ -21,7 +22,7 @@ test.describe('CSoC statement submit journey', () => {
     await expect(page).toHaveTitle(/About your 2026 statement of compliance/)
     await page.getByRole('button', { name: 'Continue' }).click()
     await expect(page).toHaveURL(
-      new RegExp(`${submitUrl.replace('?', '\\?')}$`)
+      new RegExp(`${addressOf(submitUrl).replace('?', '\\?')}$`)
     )
 
     await expect(page).toHaveTitle(

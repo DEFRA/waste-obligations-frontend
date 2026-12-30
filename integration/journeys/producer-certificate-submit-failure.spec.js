@@ -6,6 +6,7 @@ import {
   producerCertificatePath
 } from '../fixtures/producer-scenario.js'
 import { visitAuthenticatedPath } from '../helpers/auth.js'
+import { addressOf } from '../helpers/address.js'
 
 test.describe('Producer certificate submit failure', () => {
   test('shows the service error page when the obligations API cannot save the declaration', async ({
@@ -18,7 +19,7 @@ test.describe('Producer certificate submit failure', () => {
     await visitAuthenticatedPath(page, certificateAboutUrl)
     await page.getByRole('button', { name: 'Continue' }).click()
     await expect(page).toHaveURL(
-      new RegExp(`${submitUrl.replace('?', '\\?')}$`)
+      new RegExp(`${addressOf(submitUrl).replace('?', '\\?')}$`)
     )
 
     await page
@@ -27,7 +28,7 @@ test.describe('Producer certificate submit failure', () => {
     await page.getByRole('button', { name: 'Confirm and submit' }).click()
 
     await expect(page).toHaveURL(
-      new RegExp(`${submitUrl.replace('?', '\\?')}$`)
+      new RegExp(`${addressOf(submitUrl).replace('?', '\\?')}$`)
     )
 
     const main = page.locator('#main-content')
