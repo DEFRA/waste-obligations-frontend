@@ -41,3 +41,9 @@
 .app-check-selection__action {
   text-align: right;
 }
+
+// The visually hidden text in each row is positioned absolutely. Positioning
+// the scroll area keeps that text inside it, so it cannot widen the page.
+.app-check-selection__table-area {
+  position: relative;
+}
