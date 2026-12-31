@@ -3,7 +3,8 @@
 {% macro appComplianceSubmitSummaryList(params) %}
   <section class="govuk-grid-row" aria-labelledby="summary-list-heading">
     <div class="govuk-grid-column-two-thirds">
-      <h2 id="summary-list-heading" class="govuk-visually-hidden">{{ params.i18n.ct('summaryList', 'heading') }}</h2>
+      {#- app-visually-hidden, not govuk-visually-hidden: screen readers read the spaces GOV.UK puts around hidden text. -#}
+      <h2 id="summary-list-heading" class="app-visually-hidden">{{ params.i18n.ct('summaryList', 'heading') }}</h2>
       {{ govukSummaryList({
         classes: params.classes or "govuk-!-margin-bottom-0",
         rows: params.rows

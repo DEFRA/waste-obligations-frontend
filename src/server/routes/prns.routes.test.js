@@ -3470,6 +3470,28 @@ describe('prn routes', () => {
       )
     })
 
+    test('lays each separated number over the number as written rather than in a hidden 1px box', async () => {
+      const { $, statusCode } = await getAcceptedPrn(
+        { number: 'PRN123', accreditationNumber: 'ACC-4567' },
+        '?year=2026'
+      )
+
+      expect(statusCode).toBe(statusCodes.ok)
+      for (const selector of [
+        '.app-inset-text strong',
+        '#accreditation\\ number'
+      ]) {
+        const number = $(selector).find('.app-spoken-number')
+
+        expect(number).toHaveLength(1)
+        expect(number.children().first().attr('aria-hidden')).toBe('true')
+        expect(number.children().last().hasClass('app-spoken-digits')).toBe(
+          true
+        )
+        expect(number.find('.govuk-visually-hidden')).toHaveLength(0)
+      }
+    })
+
     test('announces the numbers character by character on the Welsh page', async () => {
       const { $, statusCode } = await getAcceptedPrn(
         { number: 'PRN123', accreditationNumber: 'ACC-4567' },

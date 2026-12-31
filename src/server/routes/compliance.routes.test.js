@@ -170,6 +170,22 @@ function buildCertificateSubmitRedisPayload(
   }
 }
 
+async function expectOrganisationDetailsHeading(
+  html,
+  name = 'Organisation details'
+) {
+  const { load } = await import('cheerio')
+  const $ = load(html)
+  const section = $('section:has(.govuk-summary-list)')
+  const heading = section.find('h2')
+
+  expect(heading).toHaveLength(1)
+  expect(heading.text().trim()).toBe(name)
+  expect(section.attr('aria-labelledby')).toBe(heading.attr('id'))
+  expect(heading.hasClass('app-visually-hidden')).toBe(true)
+  expect(heading.hasClass('govuk-visually-hidden')).toBe(false)
+}
+
 async function expectNumbersSpokenCharacterByCharacter(html) {
   const { load } = await import('cheerio')
   const $ = load(html)
@@ -178,6 +194,10 @@ async function expectNumbersSpokenCharacterByCharacter(html) {
   expect(spoken.length).toBeGreaterThan(0)
   spoken.each((_, element) => {
     const visible = $(element).prev('[aria-hidden="true"]').text()
+
+    expect($(element).parent().hasClass('app-spoken-number')).toBe(true)
+    expect($(element).closest('.govuk-visually-hidden')).toHaveLength(0)
+    expect($(element).hasClass('govuk-visually-hidden')).toBe(false)
 
     expect($(element).text()).toContain(' ')
     expect($(element).text().replaceAll(' ', '')).toBe(
@@ -1034,7 +1054,7 @@ describe('compliance routes', () => {
     expect(result).toEqual(
       expect.stringContaining(`name="${CSRF_COOKIE_NAME}"`)
     )
-    expect(result).toEqual(expect.stringContaining('id="summary-list-heading"'))
+    await expectOrganisationDetailsHeading(result)
     expect(result).toEqual(
       expect.stringContaining(
         `Check and submit your ${currentYear} certificate of compliance`
@@ -1267,6 +1287,22 @@ describe('compliance routes', () => {
     )
     expect(result).toEqual(expect.stringContaining('Test User'))
     await expectNumbersSpokenCharacterByCharacter(result)
+    await expectOrganisationDetailsHeading(result)
+  })
+
+  test('GET /producer/{organisationId}/compliance/certificate/{complianceDeclarationId} names the organisation details in Welsh', async () => {
+    const { result, statusCode } = await injectAuthed(
+      server,
+      {
+        method: 'GET',
+        url: `/producer/${organisationId}/compliance/certificate/6830b9d4c7e21f5a8d3e64b2?lang=cy`
+      },
+      authHeaders
+    )
+
+    expect(statusCode).toBe(statusCodes.ok)
+    await expectNumbersSpokenCharacterByCharacter(result)
+    await expectOrganisationDetailsHeading(result, 'Manylion y sefydliad')
   })
 
   test.each([
@@ -1708,6 +1744,8 @@ describe('compliance routes', () => {
     expect($('.govuk-summary-list__value [aria-hidden="true"]').text()).toBe(
       '154977'
     )
+    await expectNumbersSpokenCharacterByCharacter(result)
+    await expectOrganisationDetailsHeading(result)
     expect(result).toEqual(expect.stringContaining('1 High Street'))
     expect(result).toEqual(expect.stringContaining('BS1 1AA'))
     expect(result).toEqual(expect.stringContaining('Test User'))
@@ -2071,6 +2109,7 @@ describe('compliance routes', () => {
     expect(result).toEqual(expect.stringContaining('Statement verified by:'))
     expect(result).toEqual(expect.stringContaining('Jane Doe'))
     await expectNumbersSpokenCharacterByCharacter(result)
+    await expectOrganisationDetailsHeading(result)
     expect(result).toEqual(
       expect.stringContaining('Return to your recycling obligations')
     )
