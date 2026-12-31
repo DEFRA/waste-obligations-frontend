@@ -2357,6 +2357,12 @@ describe('obligations routes', () => {
       const $ = load(result)
 
       expect(statusCode).toBe(statusCodes.badRequest)
+      expect($('header .govuk-header__service-name').text().trim()).toBe(
+        'Report packaging data'
+      )
+      expect($('title').text()).toMatch(
+        /^\s*Page not found \| Report packaging data/
+      )
       expect($('h1').text().trim()).toBe('Page not found')
       expect($('main').text()).toContain(
         'If you typed the web address, check it is correct.'
