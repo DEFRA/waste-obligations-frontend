@@ -31,34 +31,40 @@
                 <span class="govuk-visually-hidden"> {{ row.number | spokenDigits }}</span>
               </button>
             {% endset %}
+            {#- On a narrow screen the button is shown in a row of its own under the note, instead of in the last column. -#}
             {% set tableRows = tableRows.concat([[
               { html: numberHtml },
               { text: row.issuedAt },
               { text: row.issuer },
               { text: row.tonnage },
               { html: removeHtml, classes: "app-check-selection__action" }
+            ], [
+              { html: removeHtml, colspan: 4, classes: "app-check-selection__action-below" }
             ]]) %}
           {% endfor %}
           {% set tableRows = tableRows.concat([[
             { text: p.t('total'), classes: "govuk-!-font-weight-bold", colspan: 3 },
             { text: group.totalTonnageText, classes: "govuk-!-font-weight-bold", attributes: { "data-testid": "material-total-tonnage" } },
-            { text: "" }
+            { text: "", classes: "app-check-selection__action" }
           ]]) %}
 
-          {{ govukTable({
-            caption: group.heading,
-            captionClasses: "govuk-table__caption--m",
-            classes: "app-check-selection-table",
-            attributes: { "data-testid": "check-selection-table" },
-            head: [
-              { text: p.t('table.number') },
-              { text: p.t('table.issuedAt') },
-              { text: p.t('table.issuer') },
-              { text: p.t('table.tonnage') },
-              { html: '<span class="govuk-visually-hidden">' + p.t('table.action') + '</span>' }
-            ],
-            rows: tableRows
-          }) }}
+          {#- On a narrow screen the table scrolls sideways inside its own area, so the page does not. -#}
+          <div class="app-table-scroll app-check-selection__table-area" role="region" tabindex="0" aria-label="{{ group.heading }}">
+            {{ govukTable({
+              caption: group.heading,
+              captionClasses: "govuk-table__caption--m",
+              classes: "app-check-selection-table",
+              attributes: { "data-testid": "check-selection-table" },
+              head: [
+                { text: p.t('table.number') },
+                { text: p.t('table.issuedAt') },
+                { text: p.t('table.issuer') },
+                { text: p.t('table.tonnage') },
+                { html: '<span class="govuk-visually-hidden">' + p.t('table.action') + '</span>', classes: "app-check-selection__action" }
+              ],
+              rows: tableRows
+            }) }}
+          </div>
         {% endfor %}
 
         <div class="govuk-button-group">

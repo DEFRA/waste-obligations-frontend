@@ -23,8 +23,12 @@
   }
 }
 
-// Keep the columns aligned across the per-material tables.
+// On a narrow screen each note's 'Remove from selection' button sits in a row
+// of its own under the note, so it can be reached without scrolling the table.
+// The last column is hidden there, and the row under each note is hidden on
+// wider screens. Hidden with display, so each note has one button at a time.
 .app-check-selection-table {
+  // Keep the columns aligned across the per-material tables.
   @include govuk-media-query($from: tablet) {
     table-layout: fixed;
 
@@ -35,9 +39,38 @@
     .govuk-table__header:nth-child(4) {
       width: 10%;
     }
+
+    .govuk-table__row:has(> .app-check-selection__action-below) {
+      display: none;
+    }
+  }
+
+  @include govuk-media-query($until: tablet) {
+    .app-check-selection__action {
+      display: none;
+    }
+
+    // The note and its button read as one row: no border between them.
+    .govuk-table__row:has(
+        + .govuk-table__row > .app-check-selection__action-below
+      )
+      > .govuk-table__cell {
+      padding-bottom: govuk-spacing(1);
+      border-bottom: 0;
+    }
   }
 }
 
 .app-check-selection__action {
   text-align: right;
+}
+
+.app-check-selection__action-below {
+  padding-top: 0;
+}
+
+// The visually hidden text in each row is positioned absolutely. Positioning
+// the scroll area keeps that text inside it, so it cannot widen the page.
+.app-check-selection__table-area {
+  position: relative;
 }

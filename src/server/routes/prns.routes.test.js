@@ -4393,6 +4393,79 @@ describe('prn routes', () => {
       expect(getPrnMock).not.toHaveBeenCalled()
     })
 
+    test.each([
+      ['English', checkSelectionUrl, ['Plastic', 'Steel']],
+      ['Welsh', `${checkSelectionUrl}&lang=cy`, ['Plastig', 'Dur']]
+    ])(
+      'puts each material table in a scroll area that can be reached with the keyboard and is named by its material (%s)',
+      async (_language, url, expectedNames) => {
+        const { sessionHeaders } = await selectPrns([steelPrnId, prnId])
+
+        const { result, statusCode } = await server.inject({
+          method: 'GET',
+          url,
+          headers: sessionHeaders
+        })
+        const { load } = await import('cheerio')
+        const $ = load(result)
+        const tables = $('[data-testid="check-selection-table"]')
+
+        expect(statusCode).toBe(statusCodes.ok)
+        expect(tables).toHaveLength(2)
+
+        const names = tables
+          .map((_, table) => {
+            const area = $(table).parent('.app-table-scroll')
+            const caption = $(table).find('caption').text().trim()
+
+            expect(area).toHaveLength(1)
+            expect(area.attr('role')).toBe('region')
+            expect(area.attr('tabindex')).toBe('0')
+            expect(area.attr('aria-label')).toBe(caption)
+
+            return caption
+          })
+          .get()
+
+        expect(names).toEqual(expectedNames)
+      }
+    )
+
+    test('gives each note a remove button in its last column and in a row of its own under it, for narrow screens', async () => {
+      const { sessionHeaders } = await selectPrns([steelPrnId, prnId])
+
+      const { result, statusCode } = await server.inject({
+        method: 'GET',
+        url: checkSelectionUrl,
+        headers: sessionHeaders
+      })
+      const { load } = await import('cheerio')
+      const $ = load(result)
+
+      expect(statusCode).toBe(statusCodes.ok)
+
+      for (const id of [prnId, steelPrnId]) {
+        const noteRow = $(`a[href*="/${id}?"]`).closest('tr')
+        const rowBelow = noteRow.next('tr')
+        const inRow = noteRow.find(`button[name="removePrnId"][value="${id}"]`)
+        const below = rowBelow.find(`button[name="removePrnId"][value="${id}"]`)
+
+        expect(inRow).toHaveLength(1)
+        expect(
+          inRow.closest('td').hasClass('app-check-selection__action')
+        ).toBe(true)
+        expect(below).toHaveLength(1)
+        expect(rowBelow.children('td')).toHaveLength(1)
+        expect(rowBelow.children('td').attr('colspan')).toBe('4')
+        expect(
+          rowBelow.children('td').hasClass('app-check-selection__action-below')
+        ).toBe(true)
+        expect(below.text().replace(/\s+/g, ' ').trim()).toBe(
+          inRow.text().replace(/\s+/g, ' ').trim()
+        )
+      }
+    })
+
     test('prefixes page links for a reverse proxy', async () => {
       const proxyHeaders = { 'x-forwarded-prefix': FORWARDED_PREFIX }
       const { response, sessionHeaders } = await selectPrns(
