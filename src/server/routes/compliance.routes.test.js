@@ -867,7 +867,7 @@ describe('compliance routes', () => {
     )
 
     expect(statusCode).toBe(statusCodes.badRequest)
-    expect(result).toEqual(expect.stringContaining('Bad Request'))
+    expect(result).toEqual(expect.stringContaining('Page not found'))
     expect(getOrganisationMock).not.toHaveBeenCalled()
   })
 
@@ -882,7 +882,7 @@ describe('compliance routes', () => {
     )
 
     expect(statusCode).toBe(statusCodes.badRequest)
-    expect(result).toEqual(expect.stringContaining('Bad Request'))
+    expect(result).toEqual(expect.stringContaining('Page not found'))
     expect(getOrganisationMock).not.toHaveBeenCalled()
   })
 
@@ -897,11 +897,11 @@ describe('compliance routes', () => {
     )
 
     expect(statusCode).toBe(statusCodes.badRequest)
-    expect(result).toEqual(expect.stringContaining('Bad Request'))
+    expect(result).toEqual(expect.stringContaining('Page not found'))
     expect(getOrganisationMock).not.toHaveBeenCalled()
   })
 
-  test('GET /producer/{organisationId}/compliance/certificate returns bad request when lang=cy', async () => {
+  test('GET /producer/{organisationId}/compliance/certificate returns the page not found page in Welsh when lang=cy', async () => {
     const { result, statusCode } = await injectAuthed(
       server,
       {
@@ -912,7 +912,14 @@ describe('compliance routes', () => {
     )
 
     expect(statusCode).toBe(statusCodes.badRequest)
-    expect(result).toEqual(expect.stringContaining('Cais Drwg'))
+    expect(result).toEqual(
+      expect.stringContaining('Heb ddod o hyd i’r dudalen')
+    )
+    expect(result).toEqual(
+      expect.stringContaining(
+        'Os oeddech chi wedi teipio’r cyfeiriad gwe, gwnewch yn siŵr ei fod yn gywir.'
+      )
+    )
     expect(getOrganisationMock).not.toHaveBeenCalled()
   })
 
@@ -1544,7 +1551,7 @@ describe('compliance routes', () => {
     })
 
     expect(statusCode).toBe(statusCodes.badRequest)
-    expect(result).toEqual(expect.stringContaining('Bad Request'))
+    expect(result).toEqual(expect.stringContaining('Page not found'))
   })
 
   test.each([

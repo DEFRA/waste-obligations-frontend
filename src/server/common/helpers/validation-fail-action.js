@@ -2,7 +2,9 @@ import { statusCodes } from '../constants/status-codes.js'
 import { getLocale } from './i18n/get-locale.js'
 import { translate } from './i18n/translate.js'
 
-const BAD_REQUEST_PAGE_TITLE_KEY = 'errorPages.400.pageTitle'
+// An address the service rejects is shown as the standard 'Page not found'
+// page, with the bad request status kept.
+const REJECTED_ADDRESS_PAGE_TITLE_KEY = 'errorPages.404.pageTitle'
 
 // Fixed wording per rule: Joi's own messages can repeat submitted values.
 const RULE_EXPLANATIONS = {
@@ -53,7 +55,7 @@ export function renderValidationFailAction(request, h, error) {
   logValidationFailure(request, error)
 
   const locale = getLocale(request)
-  const pageTitle = translate(locale, BAD_REQUEST_PAGE_TITLE_KEY)
+  const pageTitle = translate(locale, REJECTED_ADDRESS_PAGE_TITLE_KEY)
 
   return h
     .view('error/index', {

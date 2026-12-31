@@ -43,14 +43,22 @@ export const MAX_PRNS_PAGE_SIZE = 100
 // The awaiting-acceptance list is always for one year: without a `year` it
 // defaults to the current compliance year, so it only lists notes that can be
 // accepted into it.
+//
+// A sort, material or page the list does not offer (typed or edited in the
+// address) is dropped rather than rejected, so the list opens with its default
+// for that value, as a page past the last one opens the last page.
+function droppedWhenInvalid(schema) {
+  return Joi.alternatives().try(schema, Joi.any().strip())
+}
+
 export const prnsQuerySchema = yearQuerySchema.keys({
   year: yearSchema.default(() => getComplianceYear(now())),
   search: Joi.string().trim().optional(),
   status: prnStatusSchema.optional(),
-  sort: prnSortSchema.optional(),
+  sort: droppedWhenInvalid(prnSortSchema),
   // "All materials" submits an empty value; treat it as no filter.
-  material: prnMaterialSchema.empty('').optional(),
-  page: Joi.number().integer().min(1).optional(),
+  material: droppedWhenInvalid(prnMaterialSchema.empty('')),
+  page: droppedWhenInvalid(Joi.number().integer().min(1)),
   pageSize: Joi.number().integer().min(1).max(MAX_PRNS_PAGE_SIZE).optional()
 })
 

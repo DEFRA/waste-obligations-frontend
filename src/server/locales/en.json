@@ -1,8 +1,5 @@
 {
   "errorPages": {
-    "400": {
-      "pageTitle": "Bad Request"
-    },
     "401": {
       "pageTitle": "Unauthorized"
     },

@@ -26,7 +26,7 @@ function toolkit() {
 }
 
 describe('renderValidationFailAction', () => {
-  test('renders bad request message', () => {
+  test('renders the page not found page with a bad request status', () => {
     const mockView = vi.fn().mockReturnThis()
     const mockCode = vi.fn().mockReturnThis()
     const mockTakeover = vi.fn().mockReturnThis()
@@ -41,16 +41,16 @@ describe('renderValidationFailAction', () => {
     })
 
     expect(mockView).toHaveBeenCalledWith('error/index', {
-      pageTitle: 'Bad Request',
-      heading: 'Bad Request',
-      message: 'Bad Request',
+      pageTitle: 'Page not found',
+      heading: 'Page not found',
+      message: 'Page not found',
       statusCode: statusCodes.badRequest
     })
     expect(mockCode).toHaveBeenCalledWith(statusCodes.badRequest)
     expect(mockTakeover).toHaveBeenCalled()
   })
 
-  test('uses locale for bad request message', () => {
+  test('renders the page not found page in Welsh', () => {
     const mockView = vi.fn().mockReturnThis()
     const mockCode = vi.fn().mockReturnThis()
     const mockTakeover = vi.fn().mockReturnThis()
@@ -65,14 +65,14 @@ describe('renderValidationFailAction', () => {
     })
 
     expect(mockView).toHaveBeenCalledWith('error/index', {
-      pageTitle: 'Cais Drwg',
-      heading: 'Cais Drwg',
-      message: 'Cais Drwg',
+      pageTitle: 'Heb ddod o hyd i’r dudalen',
+      heading: 'Heb ddod o hyd i’r dudalen',
+      message: 'Heb ddod o hyd i’r dudalen',
       statusCode: statusCodes.badRequest
     })
   })
 
-  test('renders bad request when details and message are empty', () => {
+  test('renders the page not found page when details and message are empty', () => {
     const mockView = vi.fn().mockReturnThis()
     const mockCode = vi.fn().mockReturnThis()
     const mockTakeover = vi.fn().mockReturnThis()
@@ -88,9 +88,9 @@ describe('renderValidationFailAction', () => {
     })
 
     expect(mockView).toHaveBeenCalledWith('error/index', {
-      pageTitle: 'Bad Request',
-      heading: 'Bad Request',
-      message: 'Bad Request',
+      pageTitle: 'Page not found',
+      heading: 'Page not found',
+      message: 'Page not found',
       statusCode: statusCodes.badRequest
     })
     expect(mockCode).toHaveBeenCalledWith(statusCodes.badRequest)

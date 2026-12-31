@@ -218,24 +218,38 @@ describe('prnsQuerySchema', () => {
     ).toThrow()
   })
 
-  test('rejects an invalid sort', () => {
-    expect(() =>
-      validateRedisCache(
-        prnsQuerySchema,
-        { sort: 'NotASort', year: currentYear },
-        'prns-query'
-      )
-    ).toThrow()
+  // A sort, material or page the list does not offer (typed or edited in the
+  // address) is dropped, so the list opens with its default for that value.
+  test.each([
+    ['sort', 'NotASort'],
+    ['material', 'abc'],
+    ['page', 'abc'],
+    ['page', 0],
+    ['page', -1],
+    ['page', 1.5]
+  ])('ignores a %s of %j that the list does not offer', (field, value) => {
+    const result = validateRedisCache(
+      prnsQuerySchema,
+      { [field]: value, year: currentYear },
+      'prns-query'
+    )
+
+    expect(result).toEqual({ year: currentYear })
   })
 
-  test('rejects a page below 1', () => {
-    expect(() =>
-      validateRedisCache(
-        prnsQuerySchema,
-        { page: 0, year: currentYear },
-        'prns-query'
-      )
-    ).toThrow()
+  test('keeps the valid values when another one is ignored', () => {
+    const result = validateRedisCache(
+      prnsQuerySchema,
+      {
+        sort: 'abc',
+        material: 'Plastic',
+        page: '2',
+        year: currentYear
+      },
+      'prns-query'
+    )
+
+    expect(result).toEqual({ material: 'Plastic', page: 2, year: currentYear })
   })
 
   test('accepts a pageSize of the largest page size', () => {

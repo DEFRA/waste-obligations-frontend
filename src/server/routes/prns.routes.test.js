@@ -4028,11 +4028,42 @@ describe('prn routes', () => {
       expect($('#filter option:selected').val()).toBe('')
     })
 
-    test('rejects an unknown material value', async () => {
-      const { statusCode } = await getList('?year=2026&material=Cheese')
+    test.each([
+      ['material', '?year=2026&material=Cheese'],
+      ['sort', '?year=2026&sort=NotASort'],
+      ['page', '?year=2026&page=abc'],
+      ['page below 1', '?year=2026&page=0']
+    ])(
+      'opens the list with its defaults when the address has a %s the list does not offer',
+      async (_value, query) => {
+        const { $, statusCode } = await getList(query)
 
-      expect(statusCode).toBe(statusCodes.badRequest)
-      expect(getOrganisationPrnsMock).not.toHaveBeenCalled()
+        expect(statusCode).toBe(statusCodes.ok)
+        expect(getOrganisationPrnsMock).toHaveBeenCalledWith(id, {
+          search: undefined,
+          status: 'AwaitingAcceptance',
+          material: undefined,
+          sort: undefined,
+          acceptableIntoYear: 2026,
+          page: 1,
+          pageSize: 20
+        })
+        expect($('#sort option:selected').val()).toBe('IssuedAtDescending')
+        expect($('#filter option:selected').val()).toBe('')
+      }
+    )
+
+    test('keeps the values the list offers when another value is dropped', async () => {
+      const { $, statusCode } = await getList(
+        '?year=2026&sort=NotASort&material=Plastic'
+      )
+
+      expect(statusCode).toBe(statusCodes.ok)
+      expect(getOrganisationPrnsMock.mock.calls[0][1]).toMatchObject({
+        material: 'Plastic',
+        sort: undefined
+      })
+      expect($('#filter option:selected').val()).toBe('Plastic')
     })
 
     test('passes the sort and the requested page to the API and selects the sort', async () => {
@@ -4079,13 +4110,6 @@ describe('prn routes', () => {
       expect($('#clearSortFilter').attr('href')).toBe(
         `${FORWARDED_PREFIX}${listPath}?year=2026`
       )
-    })
-
-    test('rejects an unknown sort value', async () => {
-      const { statusCode } = await getList('?year=2026&sort=NotASort')
-
-      expect(statusCode).toBe(statusCodes.badRequest)
-      expect(getOrganisationPrnsMock).not.toHaveBeenCalled()
     })
 
     test('renders pagination that keeps the query when there is more than one page', async () => {
