@@ -2342,18 +2342,29 @@ describe('obligations routes', () => {
     })
   })
 
-  test('returns 400 for a year that is not a whole number', async () => {
-    const { statusCode } = await injectAuthed(
-      server,
-      {
-        method: 'GET',
-        url: `/producer/${organisationId}/obligations?year=abc`
-      },
-      authHeaders
-    )
+  test.each([
+    ['producer', `/producer/${organisationId}/obligations?year=abc`],
+    ['compliance scheme', `/cso/${schemeId}/obligations?year=abc`]
+  ])(
+    'shows the page not found page, not another year, for a %s year that is not a whole number',
+    async (_user, url) => {
+      const { load } = await import('cheerio')
+      const { result, statusCode } = await injectAuthed(
+        server,
+        { method: 'GET', url },
+        authHeaders
+      )
+      const $ = load(result)
 
-    expect(statusCode).toBe(statusCodes.badRequest)
-  })
+      expect(statusCode).toBe(statusCodes.badRequest)
+      expect($('h1').text().trim()).toBe('Page not found')
+      expect($('main').text()).toContain(
+        'If you typed the web address, check it is correct.'
+      )
+      expect($('main').text()).not.toContain('Bad Request')
+      expect($('main').text()).not.toContain('recycling obligations')
+    }
+  )
 
   test('returns 400 when year is missing', async () => {
     const { statusCode } = await injectAuthed(

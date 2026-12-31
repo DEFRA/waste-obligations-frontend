@@ -95,4 +95,27 @@ test.describe('Producer PRNs list is filtered by year', () => {
     await expect(page.getByText('Showing 4 to 4 of 4')).toBeVisible()
     await expect(page.getByRole('link', { name: 'PRN004' })).toBeVisible()
   })
+
+  // A value typed or edited in the address that the list does not offer is
+  // dropped, so the list opens with its default for it.
+  for (const [name, value] of [
+    ['sort', 'sort=abc'],
+    ['material', 'material=abc'],
+    ['page', 'page=abc']
+  ]) {
+    test(`a ${name} the list does not offer opens the list with its default`, async ({
+      page
+    }) => {
+      await visitAuthenticatedPath(
+        page,
+        `${producerPrnsPath()}?year=${YEAR}&${value}`,
+        { expectExactPath: false }
+      )
+
+      await expect(listHeading(page, YEAR)).toBeVisible()
+      await expect(page.getByText('Showing 1 to 4 of 4')).toBeVisible()
+      await expect(page.getByLabel('Sort by')).toHaveValue('IssuedAtDescending')
+      await expect(page.getByLabel('Filter by')).toHaveValue('')
+    })
+  }
 })

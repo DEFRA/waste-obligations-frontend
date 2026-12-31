@@ -12,8 +12,11 @@ import { translate } from '#/server/common/helpers/i18n/translate.js'
 import { statusCodes } from '../constants/status-codes.js'
 
 const errorPageKeys = {
+  // A rejected address gets the standard 'Page not found' page; the bad
+  // request status is kept.
   [statusCodes.badRequest]: {
-    pageTitle: 'errorPages.400.pageTitle'
+    pageTitle: 'errorPages.404.pageTitle',
+    heading: 'errorPages.404.heading'
   },
   [statusCodes.unauthorized]: {
     pageTitle: 'errorPages.401.pageTitle'

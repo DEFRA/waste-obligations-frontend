@@ -304,14 +304,14 @@ describe('#catchAll', () => {
     expect(mockToolkitCode).toHaveBeenCalledWith(statusCodes.unauthorized)
   })
 
-  test('Should provide expected "Bad Request" page', () => {
+  test('Should provide the "Page not found" page for a bad request', () => {
     catchAll(mockRequest(statusCodes.badRequest), mockToolkit)
 
     expect(mockErrorLogger).not.toHaveBeenCalledWith(mockStack)
     expect(mockToolkitView).toHaveBeenCalledWith(errorPage, {
-      pageTitle: 'Bad Request',
-      heading: 'Bad Request',
-      message: 'Bad Request',
+      pageTitle: 'Page not found',
+      heading: 'Page not found',
+      message: 'Page not found',
       statusCode: statusCodes.badRequest,
       homeUrl
     })

@@ -9,7 +9,8 @@
 
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
-      {% if statusCode == 404 %}
+      {#- A rejected address (400) gets the same help as a page that is not found. -#}
+      {% if statusCode == 404 or statusCode == 400 %}
         <p>{{ t(locale, "errorPages.404.body1") }}</p>
         <p>{{ t(locale, "errorPages.404.body2") }}</p>
         <p>

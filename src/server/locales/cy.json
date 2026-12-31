@@ -1,8 +1,5 @@
 {
   "errorPages": {
-    "400": {
-      "pageTitle": "Cais Drwg"
-    },
     "401": {
       "pageTitle": "Dim Awdurdod"
     },

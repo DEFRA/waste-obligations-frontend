@@ -70,14 +70,6 @@
       "figmaUrl": ""
     },
     {
-      "translationKey": "errorPages.400.pageTitle",
-      "parentKey": "error-pages",
-      "section": "Error pages",
-      "english": "Bad Request",
-      "welsh": "Cais Drwg",
-      "figmaUrl": ""
-    },
-    {
       "translationKey": "errorPages.401.pageTitle",
       "parentKey": "error-pages",
       "section": "Error pages",

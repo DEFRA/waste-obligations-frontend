@@ -89,7 +89,9 @@ test.describe('Producer obligations year rules', () => {
     ).toBeVisible()
   })
 
-  test('a year that is not a whole number is rejected', async ({ page }) => {
+  test('a year that is not a whole number shows page not found', async ({
+    page
+  }) => {
     await visitAuthenticatedPath(
       page,
       `${producerObligationsPath()}?year=abc`,
@@ -97,7 +99,7 @@ test.describe('Producer obligations year rules', () => {
     )
 
     await expect(
-      page.getByRole('heading', { name: 'Bad Request' })
+      page.getByRole('heading', { name: 'Page not found', level: 1 })
     ).toBeVisible()
   })
 
@@ -109,7 +111,7 @@ test.describe('Producer obligations year rules', () => {
     })
 
     await expect(
-      page.getByRole('heading', { name: 'Bad Request' })
+      page.getByRole('heading', { name: 'Page not found', level: 1 })
     ).toBeVisible()
   })
 })
